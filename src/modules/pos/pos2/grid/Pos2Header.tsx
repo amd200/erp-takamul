@@ -14,10 +14,10 @@ import { useAppSettings } from "@/modules/settings"
 import { CashDrawerButton } from "../../shared/CashDrawerButton"
 import { CustomerPicker } from "../../shared/CustomerPicker"
 
-const toolButton = "size-6.75 rounded-[9px] border-[#dfe8f1] bg-white text-[#17375f] shadow-[0_3px_10px_rgba(18,60,99,0.07)] transition-colors duration-200 hover:bg-[#f3f8fc] dark:bg-background dark:text-foreground"
+const toolButton = "size-6.75 rounded-[9px] border-[#dfe8f1] bg-white text-[#17375f] shadow-[0_3px_10px_rgba(18,60,99,0.07)] transition-colors duration-200 hover:bg-[#f3f8fc] dark:bg-background dark:text-foreground dark:border-border"
 const greenButton = "h-6.75 min-w-0 rounded-full border border-[#0fa95a]/70 bg-gradient-to-b from-[#27c978] to-[#16ae61] px-1.5 text-[11px] font-bold text-white shadow-[0_5px_12px_rgba(22,174,97,0.30),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-200 hover:from-[#20bd6e] hover:to-[#119c54] hover:text-white active:scale-[0.97] sm:px-2.25 sm:text-[12px] xl:px-3 xl:text-[13px]"
 const label = "text-[13px] font-bold text-[#17375f] dark:text-foreground"
-const field = "h-8.25 max-sm:h-10 rounded-[3px] border-[#dfe8f1] bg-white text-[9px] max-sm:text-xs md:text-[10.5px] text-[#17375f] shadow-[0_3px_10px_rgba(18,60,99,0.05)] dark:bg-background dark:text-foreground"
+const field = "h-8.25 max-sm:h-10 rounded-[3px] border-[#dfe8f1] bg-white text-[9px] max-sm:text-xs md:text-[10.5px] text-[#17375f] shadow-[0_3px_10px_rgba(18,60,99,0.05)] dark:bg-background dark:text-foreground dark:border-border"
 
 type Props = {
   invoiceNumber: string
@@ -162,7 +162,7 @@ export function Pos2Header(p: Props) {
             )}
             <div className="flex flex-1 flex-col gap-0.75">
               <span className={label}>{t("pos2.chooseCustomer")}</span>
-              <div className="[&_button]:h-8.25 max-sm:[&_button]:h-10 [&_button]:rounded-[3px] [&_button]:border-[#dfe8f1] [&_button]:bg-white [&_button]:text-[9px] max-sm:[&_button]:text-xs md:[&_button]:text-[10.5px] [&_svg]:size-3! [&_button]:text-[#17375f] [&_button]:shadow-[0_3px_10px_rgba(18,60,99,0.05)] dark:[&_button]:bg-background dark:[&_button]:text-foreground">
+              <div className="[&_button]:h-8.25 max-sm:[&_button]:h-10 [&_button]:rounded-[3px] [&_button]:border-[#dfe8f1] [&_button]:bg-white [&_button]:text-[9px] max-sm:[&_button]:text-xs md:[&_button]:text-[10.5px] [&_svg]:size-3! [&_button]:text-[#17375f] [&_button]:shadow-[0_3px_10px_rgba(18,60,99,0.05)] dark:[&_button]:bg-background dark:[&_button]:text-foreground dark:[&_button]:border-border">
                 <CustomerPicker tools={false} clearable={false} customerId={p.customerId} name={p.customerName} disabled={p.locked} onPick={p.onCustomer} />
               </div>
             </div>

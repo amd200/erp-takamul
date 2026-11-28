@@ -140,7 +140,7 @@ export function SalesLines({ lines, options: o, search, onPick, onCode, onQuery,
         <div className="rounded-xl border border-[#dfe7f1] border-t-2 border-t-[#1db56c] bg-card p-3 shadow-[0_6px_18px_rgba(15,46,87,0.07)] dark:border-border">
           <div className="mb-2 flex items-center justify-between gap-3">
             <span className="text-xs font-extrabold text-[#17375f] dark:text-foreground">{t("pos2.chooseProduct")}</span>
-            <span className="rounded-full bg-[#eef5fb] px-2.5 py-1 text-[10px] font-bold text-[#496683] dark:bg-muted">{lines.length} {t("pos2.items")}</span>
+            <span className="rounded-full bg-[#eef5fb] px-2.5 py-1 text-[10px] font-bold text-[#496683] dark:bg-muted dark:text-muted-foreground">{lines.length} {t("pos2.items")}</span>
           </div>
           <ItemSearch className="rounded-lg border border-[#dfe7f1] bg-background dark:border-border" options={search} onPick={onPick} onCode={onCode} onQuery={onQuery} searching={searching} placeholder={t("pos2.searchPlaceholder")} posStyle />
         </div>
@@ -157,7 +157,7 @@ export function SalesLines({ lines, options: o, search, onPick, onCode, onQuery,
               return (
                 <article key={l.key} className="overflow-hidden rounded-xl border border-[#dfe7f1] bg-card shadow-[0_4px_14px_rgba(15,46,87,0.06)] dark:border-border">
                   <header className="flex items-start gap-3 border-b border-[#e7edf3] bg-[#f8fbfe] px-3 py-2.5 dark:border-border dark:bg-muted/20">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#082b66] text-[11px] font-black text-white">{idx + 1}</span>
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#082b66] text-[11px] font-black text-white dark:bg-primary dark:text-primary-foreground">{idx + 1}</span>
                     <div className="min-w-0 flex-1">
                       <h3 className="truncate text-sm font-extrabold text-[#17375f] dark:text-foreground">{l.productName}</h3>
                       <p className="mt-0.5 truncate text-[10px] text-muted-foreground" dir="ltr">{codeOf(l)}</p>

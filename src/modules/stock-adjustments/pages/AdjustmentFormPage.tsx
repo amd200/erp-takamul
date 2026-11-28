@@ -126,7 +126,7 @@ export default function AdjustmentFormPage() {
             {rows.map((r, i) => {
               const after = r.before + (r.operation === "Add" ? 1 : -1) * r.quantity
               return (
-                <div key={r.key} className={cn("grid grid-cols-1 items-center gap-4 rounded-xl border border-zinc-100 bg-muted/50 p-4 md:rounded-none md:border-none md:bg-transparent md:p-2 mb-8", cols)}>
+                <div key={r.key} className={cn("grid grid-cols-1 items-center gap-4 rounded-xl border border-zinc-100 dark:border-border bg-muted/50 p-4 md:rounded-none md:border-none md:bg-transparent md:p-2 mb-8", cols)}>
                   <div><div className={cap}>{t("adjForm.productName")}</div><div className="px-2 py-2.5 text-sm font-medium">{r.name}</div></div>
                   <div><div className={cap}>{t("adjForm.productCode")}</div><Input readOnly value={r.barcode} className="cursor-not-allowed text-center" /></div>
                   <div><div className={cap}>{t("adjForm.unit")}</div><Input readOnly value={r.unit} className="cursor-not-allowed text-center" /></div>
@@ -147,7 +147,7 @@ export default function AdjustmentFormPage() {
                   </div>
                   <div>
                     <div className={cap}>{t("adjForm.operationQty")}</div>
-                    {isView ? <Input readOnly value={r.quantity} className="cursor-not-allowed bg-gray-50 text-center" /> : (
+                    {isView ? <Input readOnly value={r.quantity} className="cursor-not-allowed bg-gray-50 dark:bg-muted text-center" /> : (
                       <Controller control={form.control} name={`lines.${i}.quantity`} render={({ field, fieldState }) => (
                         <Field data-invalid={fieldState.invalid}>
                           <Input type="number" min={0.000001} step="any" className="text-center" value={field.value === 0 ? "" : field.value} onChange={(e) => field.onChange(Number(e.target.value))} />
@@ -156,7 +156,7 @@ export default function AdjustmentFormPage() {
                       )} />
                     )}
                   </div>
-                  <div><div className={cap}>{t("adjForm.after")}</div><Input readOnly value={after} className={cn("cursor-not-allowed bg-zinc-100 text-center", after < 0 && "text-destructive")} /></div>
+                  <div><div className={cap}>{t("adjForm.after")}</div><Input readOnly value={after} className={cn("cursor-not-allowed bg-zinc-100 dark:bg-muted text-center", after < 0 && "text-destructive")} /></div>
                   {!isView && (
                     <div className="flex justify-end md:justify-center">
                       <button type="button" aria-label={t("common.remove")} onClick={() => lines.remove(i)} className="rounded-md p-2 text-faint transition-colors hover:bg-red-50 hover:text-red-500"><Trash2 size={18} strokeWidth={1.5} /></button>

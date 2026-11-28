@@ -68,7 +68,7 @@ export function QuotationDialog({ open, onOpenChange }: { open: boolean; onOpenC
       </div>
       <div className="flex shrink-0 gap-2 border-t border-border px-4 pt-3">
         <Button variant="outline" size="lg" disabled={quotation.isLoading} onClick={() => close(false)} className="h-11 flex-1">{t("common.cancel")}</Button>
-        <Button size="lg" disabled={!found || !settled || quotation.isLoading} onClick={() => found && quotation.load(found.id)} className={cn("h-11 flex-1 text-[12px]", beauty ? "bg-primary text-primary-foreground hover:opacity-90" : "bg-[#000052] text-white hover:bg-blue-900")}>
+        <Button size="lg" disabled={!found || !settled || quotation.isLoading} onClick={() => found && quotation.load(found.id)} className={cn("h-11 flex-1 text-[12px]", beauty ? "bg-primary text-primary-foreground hover:opacity-90" : "bg-[#000052] text-white hover:bg-blue-900 dark:bg-primary dark:hover:bg-primary/85")}>
           {quotation.isLoading ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}{t("pos2.loadItems")}
         </Button>
       </div>
@@ -110,8 +110,8 @@ export function QuotationDialog({ open, onOpenChange }: { open: boolean; onOpenC
             <hr className="border-border/60" />
 
             <div className="flex gap-2">
-              <Button variant="outline" size="lg" disabled={quotation.isLoading} onClick={() => close(false)} className={cn("h-10 flex-1", beauty ? "border-primary text-primary! hover:bg-primary/10" : "border-[#000052] text-[#000052]! hover:bg-[#000052]/10")}>{t("common.cancel")}</Button>
-              <Button size="lg" disabled={!found || !settled || quotation.isLoading} onClick={() => found && quotation.load(found.id)} className={cn("h-10 flex-1 text-[12px]", beauty ? "bg-primary text-primary-foreground hover:opacity-90" : "bg-[#000052] text-white hover:bg-blue-900")}>
+              <Button variant="outline" size="lg" disabled={quotation.isLoading} onClick={() => close(false)} className={cn("h-10 flex-1", beauty ? "border-primary text-primary! hover:bg-primary/10" : "border-[#000052] text-[#000052]! hover:bg-[#000052]/10 dark:border-primary dark:text-primary! dark:hover:bg-primary/10")}>{t("common.cancel")}</Button>
+              <Button size="lg" disabled={!found || !settled || quotation.isLoading} onClick={() => found && quotation.load(found.id)} className={cn("h-10 flex-1 text-[12px]", beauty ? "bg-primary text-primary-foreground hover:opacity-90" : "bg-[#000052] text-white hover:bg-blue-900 dark:bg-primary dark:hover:bg-primary/85")}>
                 {quotation.isLoading ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}{t("pos2.loadItems")}
               </Button>
             </div>

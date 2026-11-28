@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils"
 import { FISCAL_QUARTERS, FISCAL_YEARS, type useFiscalFilters } from "./useFiscalFilters"
 
 const COLORS = {
-  purple: ["bg-purple-50", "text-purple-600"], blue: ["bg-blue-50", "text-blue-600"], green: ["bg-success-soft", "text-success"],
-  red: ["bg-red-50", "text-red-600"], teal: ["bg-teal-50", "text-teal-600"], slate: ["bg-slate-50", "text-slate-600"], orange: ["bg-orange-50", "text-orange-600"],
+  purple: ["bg-purple-50 dark:bg-purple-500/15", "text-purple-600 dark:text-purple-300"], blue: ["bg-blue-50 dark:bg-blue-500/15", "text-blue-600 dark:text-blue-300"], green: ["bg-success-soft", "text-success"],
+  red: ["bg-red-50 dark:bg-red-500/15", "text-red-600 dark:text-red-300"], teal: ["bg-teal-50 dark:bg-teal-500/15", "text-teal-600 dark:text-teal-300"], slate: ["bg-slate-50 dark:bg-slate-500/15", "text-slate-600 dark:text-slate-300"], orange: ["bg-orange-50 dark:bg-orange-500/15", "text-orange-600 dark:text-orange-300"],
 } as const
 
 export type SummaryCard = { title: string; value: string | number; suffix?: string; icon?: LucideIcon; color?: keyof typeof COLORS }
@@ -29,7 +29,7 @@ export function SummaryCards({ cards }: { cards: SummaryCard[] }) {
               {Icon && <div className={cn("flex size-12 shrink-0 items-center justify-center rounded-2xl", bg)}><Icon size={24} className={fg} /></div>}
               <div className="flex-1 text-start">
                 <p className="mb-1 text-sm font-medium text-slate-500 dark:text-slate-400">{c.title}</p>
-                <h3 className="flex items-baseline gap-1 text-2xl font-bold text-slate-900">
+                <h3 className="flex items-baseline gap-1 text-2xl font-bold text-slate-900 dark:text-foreground">
                   {c.value}{c.suffix && <span className="text-xs font-medium text-slate-400">{c.suffix}</span>}
                 </h3>
               </div>

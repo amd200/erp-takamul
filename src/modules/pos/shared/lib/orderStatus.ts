@@ -18,7 +18,7 @@ export const badgeOf = (status?: string | null) => {
   if (s === "confirmed") return "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400"
   if (s === "unconfirmed") return "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400"
   if (s === "cancelled") return "bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400"
-  return "bg-sky-100 text-sky-600"
+  return "bg-sky-100 text-sky-600 dark:bg-sky-900/40 dark:text-sky-400"
 }
 
 /** The list search box: number, customer or status contains the text (an empty text matches all). */

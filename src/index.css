@@ -56,7 +56,7 @@
   /* The purchase screen's table header and delete button. */
   --pos-purchase: #871d46;
   --pos-purchase-foreground: #ffffff;
-  /* The home page's four "today" cards (their dark values stay the same). */
+  /* The home page's four "today" cards (only the sales card changes in dark). */
   --dashboard-sales: #000052;
   --dashboard-sales-text: #ffffff;
   --dashboard-expenses: #6b7280;
@@ -134,6 +134,9 @@
   --table-header-border: #242d49;
   --table-row-hover: #1d2540;
   --brand-navy: var(--sidebar);
+  /* Lighter than the light values, which sit too close to the dark page. */
+  --pos-purchase: #b83c3f;
+  --dashboard-sales: #5a78cc;
 }
 
 /* The salon (beauty) theme: warm rose over blush, as in the previous system. Switched on for the sales screens

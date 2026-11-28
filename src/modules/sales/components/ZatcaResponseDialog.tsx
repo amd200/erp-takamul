@@ -14,9 +14,9 @@ function parse(raw: string | null | undefined): ZatcaResponse | null {
 }
 
 const statusConfig: Record<StatusType, { label: string; labelAr: string; icon: ElementType; containerClass: string; textClass: string; badgeClass: string }> = {
-  PASS: { label: "PASS", labelAr: "ناجح", icon: ShieldCheck, containerClass: "bg-[#00e6821a] border border-[#09ad9533]", textClass: "text-[#09ad95]", badgeClass: "bg-[#09ad9520] text-[#09ad95]" },
-  WARNING: { label: "WARNING", labelAr: "تحذير", icon: AlertTriangle, containerClass: "bg-[#fff3cd1a] border border-[#ffc10733]", textClass: "text-[#e6a817]", badgeClass: "bg-[#ffc10720] text-[#e6a817]" },
-  ERROR: { label: "ERROR", labelAr: "مرفوض", icon: ShieldX, containerClass: "bg-[#f50b0b1a] border border-[#f50b0b33]", textClass: "text-[#b40b09]", badgeClass: "bg-[#f50b0b20] text-[#b40b09]" },
+  PASS: { label: "PASS", labelAr: "ناجح", icon: ShieldCheck, containerClass: "bg-[#00e6821a] border border-[#09ad9533]", textClass: "text-[#09ad95] dark:text-success", badgeClass: "bg-[#09ad9520] text-[#09ad95] dark:text-success" },
+  WARNING: { label: "WARNING", labelAr: "تحذير", icon: AlertTriangle, containerClass: "bg-[#fff3cd1a] border border-[#ffc10733]", textClass: "text-[#e6a817] dark:text-warning", badgeClass: "bg-[#ffc10720] text-[#e6a817] dark:text-warning" },
+  ERROR: { label: "ERROR", labelAr: "مرفوض", icon: ShieldX, containerClass: "bg-[#f50b0b1a] border border-[#f50b0b33]", textClass: "text-[#b40b09] dark:text-destructive", badgeClass: "bg-[#f50b0b20] text-[#b40b09] dark:text-destructive" },
 }
 
 function MessageList({ icon, label, messages, badgeClass }: { icon: ReactNode; label: string; messages: ZatcaMessage[]; badgeClass?: string }) {
@@ -76,8 +76,8 @@ export function ZatcaResponseDialog({ doc, onOpenChange }: { doc: { number?: str
             <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${config.badgeClass}`}>حالة الرد</span>
           </div>
           <div className="space-y-4">
-            {errors.length > 0 && <MessageList icon={<XCircle size={14} className="text-[#b40b09]" />} label="رسائل الخطأ" messages={errors} />}
-            {warnings.length > 0 && <MessageList icon={<AlertTriangle size={14} className="text-[#e6a817]" />} label="رسائل التحذير" messages={warnings} />}
+            {errors.length > 0 && <MessageList icon={<XCircle size={14} className="text-[#b40b09] dark:text-destructive" />} label="رسائل الخطأ" messages={errors} />}
+            {warnings.length > 0 && <MessageList icon={<AlertTriangle size={14} className="text-[#e6a817] dark:text-warning" />} label="رسائل التحذير" messages={warnings} />}
             {infos.length > 0 && <MessageList icon={<Info size={14} className="text-muted-foreground" />} label="رد زاتكا" messages={infos} badgeClass={config.badgeClass} />}
             {errors.length === 0 && warnings.length === 0 && infos.length === 0 && <p className="py-2 text-center text-sm text-muted-foreground">لا توجد رسائل</p>}
           </div>

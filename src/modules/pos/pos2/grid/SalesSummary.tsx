@@ -83,9 +83,9 @@ export function SalesSummary({ totals, undiscounted, discount, onDiscount, exemp
                 <span className="shrink-0 text-[14px] font-bold text-[#17375f] dark:text-foreground">{t("pos2.invoiceDiscount")}</span>
                 {applied && (
                   <button type="button" disabled={locked} onClick={clear} aria-label={t("pos2.removeDiscount")}
-                    className="flex min-h-[24px] items-center gap-1.125 rounded-full border border-red-200 bg-red-50 px-2.25 py-0.75 transition-colors hover:bg-red-100 active:bg-red-200">
+                    className="flex min-h-[24px] items-center gap-1.125 rounded-full border border-red-200 bg-red-50 px-2.25 py-0.75 transition-colors hover:bg-red-100 active:bg-red-200 dark:border-destructive/30 dark:bg-destructive-soft dark:hover:bg-destructive/20">
                     <span className="text-[13px] font-semibold text-red-500">{discount.kind === "percent" ? `${discount.value}%` : money(discount.value)}</span>
-                    <span className="flex size-3.75 items-center justify-center rounded-full bg-red-200 text-[13px] leading-none text-red-500 hover:bg-red-400 hover:text-white">×</span>
+                    <span className="flex size-3.75 items-center justify-center rounded-full bg-red-200 text-[13px] leading-none text-red-500 hover:bg-red-400 hover:text-white dark:bg-destructive/25 dark:text-destructive">×</span>
                   </button>
                 )}
               </div>
@@ -127,7 +127,7 @@ export function SalesSummary({ totals, undiscounted, discount, onDiscount, exemp
               <span className="flex items-center gap-1.5">
                 {applied && (
                   <>
-                    <button type="button" disabled={locked} onClick={clear} aria-label={t("pos2.removeDiscount")} className="flex size-3 items-center justify-center rounded-full bg-gray-200 text-[13px]/[1.333] leading-none text-gray-500 hover:bg-red-100 hover:text-red-500">×</button>
+                    <button type="button" disabled={locked} onClick={clear} aria-label={t("pos2.removeDiscount")} className="flex size-3 items-center justify-center rounded-full bg-gray-200 text-[13px]/[1.333] leading-none text-gray-500 hover:bg-red-100 hover:text-red-500 dark:bg-muted dark:text-muted-foreground dark:hover:bg-destructive/20">×</button>
                     <span className="text-[11px] text-gray-300 line-through tabular-nums">{money(undiscounted.grandTotal)}</span>
                   </>
                 )}
@@ -176,7 +176,7 @@ export function SalesSummary({ totals, undiscounted, discount, onDiscount, exemp
           <div className="flex flex-wrap items-center gap-2 px-3 py-2">
             <span className="shrink-0 text-gray-500 dark:text-muted-foreground">{t("pos2.discount")}:</span>
             {applied ? (
-              <button type="button" disabled={locked} onClick={clear} className="flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-[13px] font-semibold text-red-500">
+              <button type="button" disabled={locked} onClick={clear} className="flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-[13px] font-semibold text-red-500 dark:border-destructive/30 dark:bg-destructive-soft dark:text-destructive">
                 {discount.kind === "percent" ? `${discount.value}%` : money(discount.value)} ×
               </button>
             ) : (
