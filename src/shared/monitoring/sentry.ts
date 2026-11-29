@@ -59,7 +59,8 @@ export function reportError(error: unknown) {
 export function reportApiFailure(method: string, url: string, status: number) {
   if (!dsn) return
   const route = url.split("?")[0].replace(/\/\d+(?=\/|$)/g, "/:id").replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, ":id")
-  Sentry.captureMessage(`API ${method} ${route} ${status || "network"}`, {
+  // An exception, not a message: Session Replay on error only starts for events that carry an exception.
+  Sentry.captureException(new Error(`API ${method} ${route} ${status || "network"}`), {
     level: status >= 500 || status === 0 ? "error" : "warning",
     tags: { api_status: status || "network" },
     fingerprint: ["api", method, route, String(status)],
