@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { Bell, Check, Globe, KeyRound, LogOut, LayoutGrid, Moon, Package, ShoppingCart, Sun } from "lucide-react"
+import { Bell, Check, Globe, KeyRound, LogOut, LayoutGrid, MessageCircleQuestionMark, Moon, Package, ShoppingCart, Sun } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -13,6 +13,7 @@ import { useSession } from "@/shared/session/session"
 import { useAppSettings } from "@/modules/settings"
 import { useLogout } from "@/modules/auth/queries"
 import { ChangePasswordDialog } from "@/modules/users/components/ChangePasswordDialog"
+import { AssistantPanel } from "@/modules/assistant/components/AssistantPanel"
 import { BranchSwitcher } from "./BranchSwitcher"
 import { Button } from "@/components/ui/button"
 import { SidebarTrigger } from "@/components/ui/sidebar"
@@ -36,6 +37,7 @@ export function Topbar() {
   const posPath = postype === "Pos3" ? "/pos-optics" : postype === "Pos2" ? "/pos2" : "/pos"
   const logout = useLogout()
   const [pwOpen, setPwOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
   return (
     <header className="sticky top-0 z-30 flex flex-wrap items-center gap-x-1 gap-y-2 border-b bg-card px-3 py-2 sm:gap-x-2 sm:px-4 sm:py-3 md:px-6 print:hidden">
       <SidebarTrigger />
@@ -47,6 +49,7 @@ export function Topbar() {
       </div>
 
       <div className="ms-auto flex shrink-0 items-center sm:gap-1">
+        <Button variant="ghost" size="icon-lg" className="rounded-full max-sm:size-9" aria-label={t("assistant.open")} title={t("assistant.title")} onClick={() => setHelpOpen(true)}><MessageCircleQuestionMark /></Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon-lg" className="relative rounded-full max-sm:size-9" aria-label={t("topbar.notifications")}>
@@ -108,6 +111,7 @@ export function Topbar() {
         </DropdownMenu>
       </div>
       <ChangePasswordDialog open={pwOpen} onOpenChange={setPwOpen} />
+      <AssistantPanel open={helpOpen} onOpenChange={setHelpOpen} />
     </header>
   )
 }
