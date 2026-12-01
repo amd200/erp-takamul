@@ -66,6 +66,9 @@ export const returnsApi = {
   create: async (input: ReturnInput) => {
     const items = input.lines.filter((l) => l.quantity > 0).map((l) => ({ originalItemId: l.originalItemId, productId: l.productId, unitId: l.unitId, quantity: l.quantity }))
     const refunds = input.refunds.filter((r) => r.amount > 0)
+    if(input.order.warehouseId === undefined || input.order.warehouseId === null) {
+      throw new Error("Cannot create a return for an order without a warehouse ID.")
+    }
     const warehouseId = await warehouseIdOf(input.order)
     return retryWhileInProgress(() => http<{ id?: number }>("/sales-returns", {
       method: "POST", headers: idempotencyHeaders(input.key),
