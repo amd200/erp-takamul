@@ -74,11 +74,8 @@ export default function ReturnFormPage() {
 
   // A line's server total and tax are for its whole quantity, so the returned part is that share of them.
   const shareOf = (i: number, value: number | null | undefined) => ((value ?? 0) * (rows[i]?.quantity || 0)) / (lineOf(i)?.quantity || 1);
-  // The invoice's own grandTotal and taxAmount already include its discount; the returned part is the share of the lines' value being returned.
-  const linesTotal = items.reduce((s, l) => s + (l.lineTotal ?? 0), 0);
-  const returnedTotal = rows.reduce((s, _, i) => s + shareOf(i, lineOf(i)?.lineTotal), 0);
-  const part = linesTotal > 0 ? returnedTotal / linesTotal : 0;
-  const totals = { grandTotal: (inv?.grandTotal ?? 0) * part, tax: (inv?.taxAmount ?? 0) * part };
+  // The summary shows the invoice's own figures as the server returns them (already after its discount); no per-return preview comes from the server.
+  const totals = { grandTotal: inv?.grandTotal ?? 0, tax: inv?.taxAmount ?? 0 };
   const paid = inv?.totalPaid ?? 0;
   const pays = useWatch({ control: form.control, name: "payments" });
   const refundAmount = pays.reduce((s, p) => s + (p.amount || 0), 0);
