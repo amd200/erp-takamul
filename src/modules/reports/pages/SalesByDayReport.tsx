@@ -5,27 +5,30 @@ import { useAppSettings } from "@/modules/settings"
 import { dailySales } from "../service"
 import type { DailySalesRow } from "../types"
 import { dayText, money } from "../output"
-import { PagedReport } from "../components/PagedReport"
+import { PagedReport, slice } from "../components/PagedReport"
 
-/** Sales totals by day, laid out as in the current system. */
+/** Sales totals by day, laid out as in the current system. The server sends every day (`data`) with its totals; they are paged here. */
 export default function SalesByDayReport() {
   const { t } = useTranslation()
   const exempt = useAppSettings().taxSetting?.taxSetting === "Exempt"
   const sar = t("reports.sar")
   return (
-    <PagedReport<DailySalesRow, Awaited<ReturnType<typeof dailySales>>>
+    <PagedReport<DailySalesRow, { rows: DailySalesRow[]; all: Awaited<ReturnType<typeof dailySales>> }>
       id="sales-by-day" title={t("reports.sales_by_day")} icon={Calendar} withFiscal defaultSort={{ key: "date", desc: true }}
       filterText={(a) => `${t("reports.fiscal_year")}: ${a.fiscalYear} | ${t("reports.from")}: ${a.from} | ${t("reports.to")}: ${a.to}`}
-      read={(a, page, size, s) => dailySales({ branchid: currentBranchId(), from: a.from, to: a.to, Page: page, PageSize: size, SortBy: s.key, SortDescending: s.desc })}
-      rowsOf={(r) => r.items} totalOf={(r) => r.totalCount} rowKey={(r) => r.date}
+      read={async (a, page, size, s) => {
+        const all = await dailySales({ branchid: currentBranchId(), from: a.from, to: a.to, SortBy: s.key, SortDescending: s.desc })
+        return { rows: slice(all.data, page, size), all }
+      }}
+      rowsOf={(r) => r.rows} totalOf={(r) => r.all.totalCount} rowKey={(r) => r.date}
       cards={(r) => [
-        { title: t("reports.total_invoices"), value: (r?.totals.totalInvoices ?? 0).toLocaleString("en-US"), icon: Receipt, color: "blue" },
+        { title: t("reports.total_invoices"), value: (r?.all.totals.totalInvoices ?? 0).toLocaleString("en-US"), icon: Receipt, color: "blue" },
         ...(!exempt ? [
-          { title: t("reports.total_sales_excl_tax"), value: money(r?.totals.totalSales), suffix: sar, icon: TrendingUp, color: "orange" as const },
-          { title: t("reports.total_tax"), value: money(r?.totals.totalTax), suffix: sar, icon: Receipt, color: "blue" as const },
+          { title: t("reports.total_sales_excl_tax"), value: money(r?.all.totals.totalSales), suffix: sar, icon: TrendingUp, color: "orange" as const },
+          { title: t("reports.total_tax"), value: money(r?.all.totals.totalTax), suffix: sar, icon: Receipt, color: "blue" as const },
         ] : []),
-        { title: t("reports.total_discount"), value: money(r?.totals.totalDiscount), suffix: sar, icon: Percent, color: "purple" },
-        { title: t("reports.grand_total_with_tax"), value: money(r?.totals.netSales), suffix: sar, icon: DollarSign, color: "teal" },
+        { title: t("reports.total_discount"), value: money(r?.all.totals.totalDiscount), suffix: sar, icon: Percent, color: "purple" },
+        { title: t("reports.grand_total_with_tax"), value: money(r?.all.totals.netSales), suffix: sar, icon: DollarSign, color: "teal" },
       ]}
       columns={[
         { id: "date", sortable: true, header: t("reports.date"), cell: (r) => <span className="text-sm font-bold">{dayText(r.date)}</span> },

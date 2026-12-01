@@ -5,7 +5,7 @@ import { useAppSettings } from "@/modules/settings"
 import { dailyPurchases } from "../service"
 import type { DailyPurchaseRow } from "../types"
 import { dayText, money } from "../output"
-import { PagedReport } from "../components/PagedReport"
+import { PagedReport, slice } from "../components/PagedReport"
 
 /** Purchases totals by day, laid out as in the current system. The server sends no tax figure, so none is shown. */
 export default function PurchasesByDayReport() {
@@ -13,18 +13,21 @@ export default function PurchasesByDayReport() {
   const exempt = useAppSettings().taxSetting?.taxSetting === "Exempt"
   const sar = t("reports.sar")
   return (
-    <PagedReport<DailyPurchaseRow, Awaited<ReturnType<typeof dailyPurchases>>>
+    <PagedReport<DailyPurchaseRow, { rows: DailyPurchaseRow[]; all: Awaited<ReturnType<typeof dailyPurchases>> }>
       id="purchases-by-day" title={t("reports.purchases_by_day")} icon={Calendar} withFiscal
       filterText={(a) => `${t("reports.fiscal_year")}: ${a.fiscalYear} | ${t("reports.from")}: ${a.from} | ${t("reports.to")}: ${a.to}`}
-      read={(a, page, size) => dailyPurchases({ branchid: currentBranchId(), from: a.from, to: a.to, Page: page, PageSize: size })}
-      rowsOf={(r) => r.items} totalOf={(r) => r.totalCount} rowKey={(r) => r.date}
+      read={async (a, page, size, s) => {
+        const all = await dailyPurchases({ branchid: currentBranchId(), from: a.from, to: a.to, SortBy: s.key, SortDescending: s.desc })
+        return { rows: slice(all.data, page, size), all }
+      }}
+      rowsOf={(r) => r.rows} totalOf={(r) => r.all.totalCount} rowKey={(r) => r.date}
       cards={(r) => [
-        { title: t("reports.total_invoices"), value: (r?.totals.totalInvoices ?? 0).toLocaleString("en-US"), icon: Receipt, color: "blue" },
+        { title: t("reports.total_invoices"), value: (r?.all.totals.totalInvoices ?? 0).toLocaleString("en-US"), icon: Receipt, color: "blue" },
         ...(!exempt ? [
-          { title: t("reports.total_purchases_excl_tax"), value: money(r?.totals.totalPurchases), suffix: sar, icon: TrendingUp, color: "orange" as const },
+          { title: t("reports.total_purchases_excl_tax"), value: money(r?.all.totals.totalPurchases), suffix: sar, icon: TrendingUp, color: "orange" as const },
         ] : []),
-        { title: t("reports.total_discount"), value: money(r?.totals.totalDiscount), suffix: sar, icon: Percent, color: "purple" },
-        { title: t("reports.grand_total_with_tax"), value: money(r?.totals.netPurchases), suffix: sar, icon: DollarSign, color: "teal" },
+        { title: t("reports.total_discount"), value: money(r?.all.totals.totalDiscount), suffix: sar, icon: Percent, color: "purple" },
+        { title: t("reports.grand_total_with_tax"), value: money(r?.all.totals.netPurchases), suffix: sar, icon: DollarSign, color: "teal" },
       ]}
       columns={[
         { id: "date", header: t("reports.date"), cell: (r) => <span className="text-sm font-bold">{dayText(r.date)}</span> },
