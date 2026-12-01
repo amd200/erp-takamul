@@ -31,7 +31,7 @@ export default function ReturnFormPage() {
   const nav = useNavigate();
   const [params] = useSearchParams();
   const invoiceId = Number(params.get("invoice")) || undefined;
-  const { data: inv } = useInvoice(invoiceId);
+  const { data: inv, isLoading } = useInvoice(invoiceId);
   const items = inv?.items ?? [];
   const { data: treasuries = [] } = useTreasuries();
   const exempt = useAppSettings().taxSetting?.taxSetting === "Exempt";
@@ -94,6 +94,7 @@ export default function ReturnFormPage() {
     create.mutate({ key: key.current, order: inv, date: d.date, reason: d.reason, lines: d.lines, refunds: d.payments }, { onSuccess: () => nav("/sales/returns"), onError: renewIfReused(key) });
   });
 
+  if (isLoading) return <div className="h-64 animate-pulse rounded-xl bg-muted" />;
   if (!inv)
     return (
       <EmptyState
