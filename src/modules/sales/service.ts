@@ -5,6 +5,7 @@ import { type PagedResult } from "@/shared/http/paged"
 import { idempotencyHeaders, retryWhileInProgress } from "@/shared/http/idempotency"
 import { lineAmounts } from "./totals"
 import type { InvoicePaymentItem, DebitNoteDto, DebitNoteInput, InvoiceInput, InvoiceLine, Payment, ReturnInput, SalesOrderDto, SalesOrderRow, SalesReturnDto, InvoiceQuery } from "./types"
+import { ApiError } from "@/shared/http/ApiError"
 
 
 // The server takes the unit price before tax and a flat discount per unit, as the POS sends them.
@@ -67,7 +68,7 @@ export const returnsApi = {
     const items = input.lines.filter((l) => l.quantity > 0).map((l) => ({ originalItemId: l.originalItemId, productId: l.productId, unitId: l.unitId, quantity: l.quantity }))
     const refunds = input.refunds.filter((r) => r.amount > 0)
     if(input.order.warehouseId === undefined || input.order.warehouseId === null) {
-      throw new Error("Cannot create a return for an order without a warehouse ID.")
+      throw new  ApiError("Warehouse ID is required for creating a return", 400, { errors: ["Warehouse ID is missing in the order data"] })
     }
     const warehouseId = await warehouseIdOf(input.order)
     return retryWhileInProgress(() => http<{ id?: number }>("/sales-returns", {
