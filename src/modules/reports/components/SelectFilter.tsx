@@ -15,7 +15,7 @@ export function SelectFilter({ label, value, onChange, options, placeholder, all
       <Select value={value} onValueChange={onChange}>
         <SelectTrigger className="w-full"><SelectValue placeholder={placeholder} /></SelectTrigger>
         <SelectContent>
-          {all && <SelectItem value={ALL}>{t("oldReports.all")}</SelectItem>}
+          {all && <SelectItem value={ALL}>{t("reports.all")}</SelectItem>}
           {options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
         </SelectContent>
       </Select>

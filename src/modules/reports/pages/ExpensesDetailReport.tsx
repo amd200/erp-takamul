@@ -20,41 +20,41 @@ export default function ExpensesDetailReport() {
   const [item, setItem] = useState(ALL)
   const [treasury, setTreasury] = useState(ALL)
   const [applied, setApplied] = useState({ item: ALL, treasury: ALL })
-  const nameOf = (list: { id: number; name?: string | null }[], id: string) => (id === ALL ? t("oldReports.all") : list.find((x) => String(x.id) === id)?.name ?? "")
+  const nameOf = (list: { id: number; name?: string | null }[], id: string) => (id === ALL ? t("reports.all") : list.find((x) => String(x.id) === id)?.name ?? "")
 
   const extra = (
     <>
-      <SelectFilter label={t("oldReports.item")} value={item} onChange={setItem} options={items.map((i) => ({ value: String(i.id), label: i.name ?? "" }))} placeholder={t("oldReports.select_item")} all />
-      <SelectFilter label={t("oldReports.treasury")} value={treasury} onChange={setTreasury} options={treasuries.map((x) => ({ value: String(x.id), label: x.name }))} placeholder={t("oldReports.select_treasury")} all />
+      <SelectFilter label={t("reports.item")} value={item} onChange={setItem} options={items.map((i) => ({ value: String(i.id), label: i.name ?? "" }))} placeholder={t("reports.select_item")} all />
+      <SelectFilter label={t("reports.treasury")} value={treasury} onChange={setTreasury} options={treasuries.map((x) => ({ value: String(x.id), label: x.name }))} placeholder={t("reports.select_treasury")} all />
     </>
   )
   return (
     <PagedReport<ExpenseRow, Awaited<ReturnType<typeof expensesReport>>>
-      id="expenses-detail" title={t("oldReports.expenses_report")} icon={Wallet} extra={extra} dep={applied}
+      id="expenses-detail" title={t("reports.expenses_report")} icon={Wallet} extra={extra} dep={applied}
       onSearch={() => setApplied({ item, treasury })} onClear={() => { setItem(ALL); setTreasury(ALL); setApplied({ item: ALL, treasury: ALL }) }}
-      filterText={(a) => `${t("oldReports.item")}: ${nameOf(items, applied.item)} | ${t("oldReports.treasury")}: ${nameOf(treasuries, applied.treasury)} | ${t("oldReports.from")}: ${a.from} | ${t("oldReports.to")}: ${a.to}`}
+      filterText={(a) => `${t("reports.item")}: ${nameOf(items, applied.item)} | ${t("reports.treasury")}: ${nameOf(treasuries, applied.treasury)} | ${t("reports.from")}: ${a.from} | ${t("reports.to")}: ${a.to}`}
       read={(a, page, size) => expensesReport({
         branchid: currentBranchId(), fromDate: a.from, toDate: a.to, Page: page, PageSize: size,
         expenseTypeId: applied.item === ALL ? undefined : applied.item, treasuryId: applied.treasury === ALL ? undefined : applied.treasury,
       })}
       rowsOf={(r) => r.data} totalOf={(r) => r.totalCount} rowKey={(r) => r.id}
       cards={(r) => [
-        { title: t("oldReports.total_expenses"), value: money(r?.totalAmount), icon: Wallet, color: "orange" },
-        { title: t("oldReports.operation_count"), value: String(r?.totalCount ?? 0), icon: Hash, color: "blue" },
+        { title: t("reports.total_expenses"), value: money(r?.totalAmount), icon: Wallet, color: "orange" },
+        { title: t("reports.operation_count"), value: String(r?.totalCount ?? 0), icon: Hash, color: "blue" },
       ]}
       columns={[
-        { id: "date", header: t("oldReports.operation_date"), cell: (r) => <span className="text-sm">{dayText(r.expenseDate)}</span> },
-        { id: "treasury", header: t("oldReports.treasury"), cell: (r) => r.treasuryName },
-        { id: "amount", header: t("oldReports.amount"), cell: (r) => <span className="text-sm font-bold text-red-500">{money(r.amount)}</span> },
-        { id: "item", header: t("oldReports.item"), cell: (r) => <span className="font-medium text-primary">{r.expenseTypeName || "-"}</span> },
-        { id: "notes", header: t("oldReports.statement"), cell: (r) => r.notes },
+        { id: "date", header: t("reports.operation_date"), cell: (r) => <span className="text-sm">{dayText(r.expenseDate)}</span> },
+        { id: "treasury", header: t("reports.treasury"), cell: (r) => r.treasuryName },
+        { id: "amount", header: t("reports.amount"), cell: (r) => <span className="text-sm font-bold text-red-500">{money(r.amount)}</span> },
+        { id: "item", header: t("reports.item"), cell: (r) => <span className="font-medium text-primary">{r.expenseTypeName || "-"}</span> },
+        { id: "notes", header: t("reports.statement"), cell: (r) => r.notes },
       ]}
       outColumns={[
-        { header: t("oldReports.operation_date"), value: (r) => dayText(r.expenseDate) },
-        { header: t("oldReports.treasury"), value: (r) => r.treasuryName },
-        { header: t("oldReports.amount"), value: (r) => money(r.amount) },
-        { header: t("oldReports.item"), value: (r) => r.expenseTypeName || "-" },
-        { header: t("oldReports.statement"), value: (r) => r.notes },
+        { header: t("reports.operation_date"), value: (r) => dayText(r.expenseDate) },
+        { header: t("reports.treasury"), value: (r) => r.treasuryName },
+        { header: t("reports.amount"), value: (r) => money(r.amount) },
+        { header: t("reports.item"), value: (r) => r.expenseTypeName || "-" },
+        { header: t("reports.statement"), value: (r) => r.notes },
       ]} />
   )
 }

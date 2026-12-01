@@ -17,7 +17,7 @@ export function ReportShell({ title, icon: Icon, onPrint, onPdf, onExcel, pdfBus
   return (
     <PageBox icon={Icon} title={title}
       action={<div className="flex items-center gap-4 text-sm font-medium">
-            <button type="button" onClick={onPrint} className={action}><Printer size={16} /><span className="hidden sm:inline">{t("oldReports.print")}</span></button>
+            <button type="button" onClick={onPrint} className={action}><Printer size={16} /><span className="hidden sm:inline">{t("reports.print")}</span></button>
             <button type="button" onClick={onPdf} disabled={pdfBusy} className={action}>{pdfBusy ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />}<span className="hidden sm:inline">PDF</span></button>
             <button type="button" onClick={onExcel} className={action}><FileSpreadsheet size={16} /><span className="hidden sm:inline">Excel</span></button>
       </div>}>
@@ -39,16 +39,16 @@ export function FiscalFilters({ f, loading, extra, withFiscal = true, dates = tr
         {withFiscal && (
           <>
             <div className={field}>
-              <Label className={label}>{t("oldReports.fiscal_year")}</Label>
+              <Label className={label}>{t("reports.fiscal_year")}</Label>
               <Select value={f.filters.fiscalYear} onValueChange={f.setYear}>
-                <SelectTrigger className="w-full"><SelectValue placeholder={t("oldReports.select_year")} /></SelectTrigger>
+                <SelectTrigger className="w-full"><SelectValue placeholder={t("reports.select_year")} /></SelectTrigger>
                 <SelectContent>{FISCAL_YEARS.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className={field}>
-              <Label className={label}>{t("oldReports.fiscal_quarter")}</Label>
+              <Label className={label}>{t("reports.fiscal_quarter")}</Label>
               <Select value={f.filters.fiscalQuarter} onValueChange={f.setQuarter}>
-                <SelectTrigger className="w-full"><SelectValue placeholder={t("oldReports.select_quarter")} /></SelectTrigger>
+                <SelectTrigger className="w-full"><SelectValue placeholder={t("reports.select_quarter")} /></SelectTrigger>
                 <SelectContent>{FISCAL_QUARTERS.map((q) => <SelectItem key={q.value} value={q.value}>{q.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
@@ -58,18 +58,18 @@ export function FiscalFilters({ f, loading, extra, withFiscal = true, dates = tr
         {dates && (
           <>
         <div className={field}>
-          <Label className={label}>{t("oldReports.from_date")}</Label>
+          <Label className={label}>{t("reports.from_date")}</Label>
           <DatePicker value={f.filters.from} onChange={(v) => f.set({ from: v })} />
         </div>
         <div className={field}>
-          <Label className={label}>{t("oldReports.to_date")}</Label>
+          <Label className={label}>{t("reports.to_date")}</Label>
           <DatePicker value={f.filters.to} onChange={(v) => f.set({ to: v })} />
         </div>
           </>
         )}
         <div className="mb-2 flex flex-row items-end gap-2">
-          <Button type="button" onClick={f.search} disabled={loading} className="h-9 flex-1 gap-2 rounded-lg px-4 font-bold shadow-sm"><Search size={16} />{t("oldReports.search")}</Button>
-          <Button type="button" onClick={f.clear} variant="outline" className="h-9 gap-1 px-3" aria-label={t("oldReports.reset")}><RotateCcw size={15} className="text-primary" /></Button>
+          <Button type="button" onClick={f.search} disabled={loading} className="h-9 flex-1 gap-2 rounded-lg px-4 font-bold shadow-sm"><Search size={16} />{t("reports.search")}</Button>
+          <Button type="button" onClick={f.clear} variant="outline" className="h-9 gap-1 px-3" aria-label={t("reports.reset")}><RotateCcw size={15} className="text-primary" /></Button>
         </div>
       </div>
     </div>

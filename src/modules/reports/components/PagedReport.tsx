@@ -60,7 +60,7 @@ export function PagedReport<T extends object, R>({ id, title, icon, extra, withF
 
   const out: Omit<ReportOutput<T>, "rows"> = {
     title, cards: cards(shown), filters: filterText(f.applied),
-    columns: [{ header: t("oldReports.serial"), value: (_, i) => i + 1 }, ...outColumns],
+    columns: [{ header: t("reports.serial"), value: (_, i) => i + 1 }, ...outColumns],
   }
   const all = async () => {
     if (!exportAll) return rows
@@ -78,7 +78,6 @@ export function PagedReport<T extends object, R>({ id, title, icon, extra, withF
     try { await fn({ ...out, rows: await all() }) } finally { setBusy(false) }
   }
 
-  const withSerial: Column<T>[] = [{ id: "serial", header: t("oldReports.serial"), cell: (r) => <span className="text-sm font-semibold">{page * size + rows.indexOf(r) + 1}</span> }, ...columns]
   const reset = () => { setPage(0) }
 
   return (
@@ -86,7 +85,7 @@ export function PagedReport<T extends object, R>({ id, title, icon, extra, withF
       <SummaryCards cards={out.cards} />
       <FiscalFilters withFiscal={withFiscal} dates={dates} extra={extra} loading={isFetching}
         f={{ ...f, search: () => { onSearch?.(); f.search(); reset() }, clear: () => { onClear?.(); f.clear(); reset() } }} />
-      <ReportTable rows={rows} columns={withSerial} loading={isFetching} searched={f.searched && enabled} rowKey={(r) => rowKey(r, rows.indexOf(r))} pageSize={size}
+      <ReportTable rows={rows} columns={columns} loading={isFetching} searched={f.searched && enabled} rowKey={(r) => rowKey(r, rows.indexOf(r))} pageSize={size}
         server={{ total: shown ? totalOf(shown) : 0, page, pageSize: size, onPage: setPage, sort: { key: sort.key, desc: sort.desc, onSort: (key, desc) => { setSort({ key, desc }); reset() } } }} />
     </ReportShell>
   )

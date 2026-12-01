@@ -11,7 +11,7 @@ export function ReportTable<T extends object>({ rows, columns, loading, searched
   return (
     <div className="rounded-xl border border-border">
       <DataTable rows={rows} columns={columns} rowKey={rowKey} loading={loading} server={server} pageSize={pageSize} empty={empty}
-        emptyText={searched ? t("oldReports.no_data") : t("oldReports.click_search_to_view")} />
+        emptyText={searched ? t("reports.no_data") : t("reports.click_search_to_view")} />
     </div>
   )
 }
