@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { COUNTRY_CODE, partyShape, refineParty } from "@/modules/partners/schema"
+import { COUNTRY_CODE, partyShape, refineParty, saPhone } from "@/modules/partners/schema"
 import { EYE_FIELDS, type Companion, type Measurement } from "./types"
 
 export const emptyMeasurement: Measurement = Object.fromEntries(EYE_FIELDS.map((k) => [k, ""])) as Measurement
@@ -16,7 +16,7 @@ export const customerSchema = z.object({
   companions: z.array(z.object({
     id: z.number().optional(),
     name: z.string().trim().min(1, "validation.companionNameRequired"),
-    phone: z.string().trim().nullish(),
+    phone: saPhone,
     sphRight: eye, sphLeft: eye, cylRight: eye, cylLeft: eye, axisRight: eye, axisLeft: eye, add: eye, ipd: eye, clRight: eye, clLeft: eye,
   })),
 }).superRefine(refineParty)

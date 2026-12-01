@@ -3,9 +3,12 @@ import { z } from "zod"
 /** The country field is read-only and always the ISO code. */
 export const COUNTRY_CODE = "SA"
 
+/** Saudi mobile number, saved as typed: 05XXXXXXXX, 5XXXXXXXX, 9665XXXXXXXX or +9665XXXXXXXX. Empty is allowed. */
+export const saPhone = z.string().trim().refine((v) => v === "" || /^(?:\+?966|0)?5\d{8}$/.test(v), "validation.saPhone").nullish()
+
 /** Customer / supplier fields with the same names on the server. A Saudi party with a VAT number must have a valid one and a full national address. */
 export const partyShape = {
-  phone: z.string().trim().regex(/^\d*$/, "validation.digitsOnly").nullish(),
+  phone: saPhone,
   address: z.string().nullish(),
   isNational: z.boolean(),
   taxNumber: z.string().trim().nullish(),
