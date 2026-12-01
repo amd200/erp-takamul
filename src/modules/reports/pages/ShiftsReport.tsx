@@ -1,5 +1,6 @@
 import { FileDown, Loader2, RefreshCw } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { formatClock } from "@/lib/format"
 import { Button } from "@/components/ui/button"
 import { shiftsApi } from "@/modules/shifts/service"
 import { useShiftReportOutput } from "@/modules/shifts/print/useShiftReportOutput"
@@ -7,16 +8,10 @@ import type { Shift } from "@/modules/shifts/types"
 import { money } from "../output"
 import { PagedReport, slice } from "../components/PagedReport"
 
-const time12 = (v?: string | null) => {
-  if (!v) return "---"
-  const [h, m] = v.split(":")
-  const hours = Number(h)
-  return `${hours % 12 || 12}:${m} ${hours >= 12 ? "م" : "ص"}`
-}
 
 /** Every shift with its times, user, status and net total, and a button that downloads one shift's PDF report. The server pages the list. */
 export default function ShiftsReport() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const output = useShiftReportOutput()
   const busyId = output.isPending ? (output.variables?.id ?? null) : null
   const download = (id: number) => output.mutate({ id, as: "pdf" })
@@ -31,8 +26,8 @@ export default function ShiftsReport() {
       cards={() => []}
       columns={[
         { id: "id", header: t("reports.shift_id"), cell: (r) => <span className="font-bold">{r.id}</span> },
-        { id: "open", header: t("reports.open_time"), cell: (r) => time12(r.startTime) },
-        { id: "close", header: t("reports.close_time"), cell: (r) => <span className={!r.endTime ? "font-medium text-blue-500" : ""}>{time12(r.endTime)}</span> },
+        { id: "open", header: t("reports.open_time"), cell: (r) => formatClock(r.startTime, i18n.language) || "---" },
+        { id: "close", header: t("reports.close_time"), cell: (r) => <span className={!r.endTime ? "font-medium text-blue-500" : ""}>{formatClock(r.endTime, i18n.language) || "---"}</span> },
         { id: "user", header: t("reports.user"), cell: (r) => r.employeeName },
         { id: "status", header: t("reports.status"), cell: (r) => <span className={r.status === "Open" ? "font-medium text-blue-500" : ""}>{status(r)}</span> },
         { id: "total", header: t("reports.total"), cell: (r) => <span className="font-bold text-primary">{money(r.netTotal)}</span> },
@@ -44,8 +39,8 @@ export default function ShiftsReport() {
       ]}
       outColumns={[
         { header: t("reports.shift_id"), value: (r) => r.id },
-        { header: t("reports.open_time"), value: (r) => time12(r.startTime) },
-        { header: t("reports.close_time"), value: (r) => time12(r.endTime) },
+        { header: t("reports.open_time"), value: (r) => formatClock(r.startTime, i18n.language) || "---" },
+        { header: t("reports.close_time"), value: (r) => formatClock(r.endTime, i18n.language) || "---" },
         { header: t("reports.user"), value: (r) => r.employeeName },
         { header: t("reports.status"), value: (r) => status(r) },
         { header: t("reports.total"), value: (r) => money(r.netTotal) },

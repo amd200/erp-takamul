@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { BarChart3, DollarSign, FileText, RotateCcw, Search } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { formatDateTime, formatDay } from "@/lib/format"
 import type { Column } from "@/components/DataTable"
 import { Button } from "@/components/ui/button"
 import { DatePicker } from "@/components/ui/date-picker"
@@ -11,7 +12,7 @@ import { currentBranchId } from "@/shared/auth/currentBranchId"
 import { useAppSettings } from "@/modules/settings"
 import { netSales } from "../service"
 import type { NetSalesRow } from "../types"
-import { dayText, excelReport, money, pdfReport, printReport, type ReportOutput } from "../output"
+import { excelReport, money, pdfReport, printReport, type ReportOutput } from "../output"
 import { ReportShell } from "../components/ReportShell"
 import { SummaryCards, type SummaryCard } from "../components/SummaryCards"
 import { ReportTable } from "../components/ReportTable"
@@ -23,7 +24,7 @@ const initial = () => { const now = new Date(); return { from: day(new Date(now.
 
 /** Sales net of returns, listing both kinds of document, laid out as in the current system. The server pages and sorts. */
 export default function NetSalesReport() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const size = Number(useAppSettings().generalTab?.rowsPerPage) || 10
   const [filters, setFilters] = useState(initial)
   const [params, setParams] = useState<ReturnType<typeof initial> | null>(null)
@@ -46,7 +47,7 @@ export default function NetSalesReport() {
   const title = t("reports.net_sales_report")
   const columnsOut: ReportOutput<NetSalesRow>["columns"] = [
     { header: t("reports.serial"), value: (_, i) => i + 1 },
-    { header: t("reports.date"), value: (r) => dayText(r.date) },
+    { header: t("reports.date"), value: (r) => formatDateTime(r.date, i18n.language) },
     { header: t("reports.invoice_number"), value: (r) => r.number },
     { header: t("reports.document_type"), value: (r) => typeLabel(r.type) },
     { header: t("reports.grand_total"), value: (r) => money(r.grandTotal) },
@@ -57,7 +58,7 @@ export default function NetSalesReport() {
     try {
       const all: NetSalesRow[] = []
       for (let p = 1; p <= 50; p++) { const r = await query(p, 200); all.push(...r.items); if (!r.items.length || all.length >= r.totalCount) break }
-      await fn({ title, cards, filters: `${t("reports.from")}: ${params.from} | ${t("reports.to")}: ${params.to} | ${typeLabel(params.type)}`, columns: columnsOut, rows: all })
+      await fn({ title, cards, filters: `${t("reports.from")}: ${formatDay(params.from, i18n.language)} | ${t("reports.to")}: ${formatDay(params.to, i18n.language)} | ${typeLabel(params.type)}`, columns: columnsOut, rows: all })
     } catch { setError(t("reports.export_failed")) } finally { setBusy(false) }
   }
 
@@ -66,7 +67,7 @@ export default function NetSalesReport() {
     setError(""); setPage(0); setParams(filters)
   }
   const columns: Column<NetSalesRow>[] = [
-    { id: "date", sortable: true, header: t("reports.date"), cell: (r) => <span className="text-sm">{dayText(r.date)}</span> },
+    { id: "date", sortable: true, header: t("reports.date"), cell: (r) => <span className="text-sm">{formatDateTime(r.date, i18n.language)}</span> },
     { id: "number", sortable: true, header: t("reports.invoice_number"), cell: (r) => <span dir="ltr" className="text-sm font-bold">{r.number}</span> },
     { id: "type", header: t("reports.document_type"), cell: (r) => <span className={`text-sm font-medium ${r.type === "SalesReturn" ? "text-red-500" : "text-primary"}`}>{typeLabel(r.type)}</span> },
     { id: "grandTotal", sortable: true, header: t("reports.grand_total"), cell: (r) => <span dir="ltr" className={`text-sm font-bold ${r.type === "SalesReturn" ? "text-red-500" : ""}`}>{r.type === "SalesReturn" ? "-" : ""}{money(r.grandTotal)}</span> },

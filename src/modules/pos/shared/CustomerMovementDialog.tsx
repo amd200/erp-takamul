@@ -8,7 +8,7 @@ import { Field, FieldLabel } from "@/components/ui/field"
 import { DatePicker } from "@/components/ui/date-picker"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Pager } from "@/components/Pager"
-import { formatMoney, formatNumber } from "@/lib/format"
+import { formatDateTime, formatDay, formatMoney, formatNumber } from "@/lib/format"
 import { useCurrency, CurrencySymbol } from "@/modules/settings"
 import { useCustomers } from "@/modules/lookups/service"
 import { excelReport, printReport, type OutputColumn } from "@/modules/reports/output"
@@ -22,13 +22,13 @@ const PAGE_SIZE = 25
 const COLUMNS = ["serial", "date", "invoiceNumber", "productName", "soldQty", "salesTotal"]
 type Filters = { customerId: number | null; from: string; to: string }
 const initial = (customerId: number | null): Filters => ({ customerId, ...thisMonth() })
-const dateText = (d: string) => (d ? new Intl.DateTimeFormat("en-GB").format(new Date(d)) : "—")
 
 /** A customer's purchases, product by product, over a period. Opens on the sale's customer for this month. */
 export function CustomerMovementDialog({ open, onOpenChange, customerId, embedded = false }: { open: boolean; onOpenChange: (o: boolean) => void; customerId: number | null
   /** Shown inside the optics customer-tools window instead of as its own popup. */
   embedded?: boolean }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const dateText = (d: string) => formatDateTime(d, i18n.language)
   const currency = useCurrency()
   const { data: customers = [] } = useCustomers()
   const [filters, setFilters] = useState<Filters>(() => initial(customerId))
@@ -70,7 +70,7 @@ export function CustomerMovementDialog({ open, onOpenChange, customerId, embedde
     { header: t("reports.c.soldQty"), value: (r) => r.quantity },
     { header: t("reports.c.salesTotal"), value: (r) => amount(r.salesTotal) },
   ]
-  const range = applied ? `${t("sales.customer")}: ${customerName || "—"} | ${t("sales.from")}: ${applied.from} | ${t("sales.to")}: ${applied.to}` : ""
+  const range = applied ? `${t("sales.customer")}: ${customerName || "—"} | ${t("sales.from")}: ${formatDay(applied.from, i18n.language)} | ${t("sales.to")}: ${formatDay(applied.to, i18n.language)}` : ""
 
   const body = (
     <>

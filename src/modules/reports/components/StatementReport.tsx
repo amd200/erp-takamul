@@ -1,16 +1,17 @@
 import { useState } from "react"
 import { Banknote, Users, Wallet } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { formatDateTime, formatDay } from "@/lib/format"
 import { useCustomers, useSuppliers } from "@/modules/lookups/service"
 import { customerStatement, supplierStatement } from "../service"
 import type { StatementRow } from "../types"
-import { dayText, money } from "../output"
+import { money } from "../output"
 import { PagedReport } from "./PagedReport"
 import { ALL, SelectFilter } from "./SelectFilter"
 
 /** An account statement (customer or supplier): the party, the operation type and the dates, then the movements with a running balance. */
 export function StatementReport({ party }: { party: "customer" | "supplier" }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const customer = party === "customer"
   const { data: customers = [] } = useCustomers()
   const { data: suppliers = [] } = useSuppliers()
@@ -35,7 +36,7 @@ export function StatementReport({ party }: { party: "customer" | "supplier" }) {
       id={customer ? "customer-statement" : "supplier-statement"} title={t(customer ? "reports.customer_account_statement" : "reports.supplier_account_statement")} icon={Users}
       extra={extra} dep={applied} enabled={!!applied.id}
       onSearch={() => setApplied({ id, type })} onClear={() => { setId(""); setType(ALL); setApplied({ id: "", type: ALL }) }}
-      filterText={(a) => `${t(customer ? "reports.customer_name" : "reports.supplier_name")}: ${name} | ${t("reports.from")}: ${a.from} | ${t("reports.to")}: ${a.to}`}
+      filterText={(a) => `${t(customer ? "reports.customer_name" : "reports.supplier_name")}: ${name} | ${t("reports.from")}: ${formatDay(a.from, i18n.language)} | ${t("reports.to")}: ${formatDay(a.to, i18n.language)}`}
       read={(a, page, size) => {
         const p = { from: a.from, to: a.to, Page: page, PageSize: size, type: applied.type === ALL ? undefined : applied.type }
         return customer ? customerStatement({ ...p, customerId: applied.id }) : supplierStatement({ ...p, supplierId: applied.id })
@@ -47,7 +48,7 @@ export function StatementReport({ party }: { party: "customer" | "supplier" }) {
         { title: t("reports.total_debit"), value: money(r?.closingBalance), suffix: sar, icon: Wallet, color: "blue" },
       ]}
       columns={[
-        { id: "date", header: t("reports.date"), cell: (r) => <span className="text-sm whitespace-nowrap">{dayText(r.date)}</span> },
+        { id: "date", header: t("reports.date"), cell: (r) => <span className="text-sm whitespace-nowrap">{formatDateTime(r.date, i18n.language)}</span> },
         { id: "type", header: t("reports.type"), cell: (r) => <span className="text-sm font-medium">{r.type}</span> },
         { id: "ref", header: t("reports.reference"), cell: (r) => <span className="text-sm font-medium">{r.reference}</span> },
         { id: "debit", header: t("reports.debtor"), cell: (r) => <span className="text-sm text-red-500">{r.debit > 0 ? money(r.debit) : "-"}</span> },
@@ -55,7 +56,7 @@ export function StatementReport({ party }: { party: "customer" | "supplier" }) {
         { id: "balance", header: t("reports.balance"), cell: (r) => <span className={`text-sm font-semibold ${r.balance >= 0 ? "text-blue-600" : "text-red-500"}`}>{money(r.balance)}</span> },
       ]}
       outColumns={[
-        { header: t("reports.date"), value: (r) => dayText(r.date) },
+        { header: t("reports.date"), value: (r) => formatDateTime(r.date, i18n.language) },
         { header: t("reports.type"), value: (r) => r.type },
         { header: t("reports.reference"), value: (r) => r.reference },
         { header: t("reports.debtor"), value: (r) => (r.debit > 0 ? money(r.debit) : "-") },

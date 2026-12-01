@@ -1,5 +1,6 @@
 import { BarChart3, DollarSign, Wallet } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { formatDay } from "@/lib/format"
 import { currentBranchId } from "@/shared/auth/currentBranchId"
 import { inventoryStock } from "../service"
 import type { StockRow } from "../types"
@@ -8,12 +9,12 @@ import { PagedReport } from "../components/PagedReport"
 
 /** Stock on hand with its cost and selling value, laid out as in the current system. */
 export default function StockBalanceReport() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const sar = t("reports.sar")
   return (
     <PagedReport<StockRow, Awaited<ReturnType<typeof inventoryStock>>>
       id="stock-balance" title={t("reports.inventory_report")} icon={BarChart3}
-      filterText={(a) => `${t("reports.from")}: ${a.from} | ${t("reports.to")}: ${a.to}`}
+      filterText={(a) => `${t("reports.from")}: ${formatDay(a.from, i18n.language)} | ${t("reports.to")}: ${formatDay(a.to, i18n.language)}`}
       read={(a, page, size, s) => inventoryStock({ branchid: currentBranchId(), from: a.from, to: a.to, Page: page, PageSize: size, SortBy: s.key, SortDescending: s.desc })}
       rowsOf={(r) => r.items} totalOf={(r) => r.totalCount} rowKey={(r) => r.productId}
       cards={(r) => [

@@ -1,5 +1,6 @@
 import { Barcode, DollarSign } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { formatDay } from "@/lib/format"
 import { currentBranchId } from "@/shared/auth/currentBranchId"
 import { productsPurchases } from "../service"
 import type { ProductsPurchasesRow } from "../types"
@@ -8,11 +9,11 @@ import { PagedReport, slice } from "../components/PagedReport"
 
 /** The purchases of every item between two dates (total quantity and cost per item). The server sends one sorted list; it is paged here. */
 export default function ProductsPurchasesReport() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   return (
     <PagedReport<ProductsPurchasesRow, { rows: ProductsPurchasesRow[]; total: number; grand: number }>
       id="products-purchases" title={t("reports.products_purchases_report")} icon={Barcode} defaultSort={{ key: "totalPurchases", desc: true }}
-      filterText={(a) => `${t("reports.from")}: ${a.from} | ${t("reports.to")}: ${a.to}`}
+      filterText={(a) => `${t("reports.from")}: ${formatDay(a.from, i18n.language)} | ${t("reports.to")}: ${formatDay(a.to, i18n.language)}`}
       read={async (a, page, size, s) => {
         const r = await productsPurchases({ branchid: currentBranchId(), from: a.from, to: a.to, SortBy: s.key, SortDescending: s.desc })
         return { rows: slice(r.details, page, size), total: r.details.length, grand: r.summary.grandTotalPurchases }
@@ -27,7 +28,7 @@ export default function ProductsPurchasesReport() {
       ]}
       outColumns={[
         { header: t("reports.barcode"), value: (r) => r.barcode ?? "" },
-        { header: t("reports.product_name"), value: (r) => r.productName },
+        { header: t("reports.product_name"), value: (r) => r.productName ?? "" },
         { header: t("reports.purchased_quantity"), value: (r) => r.purchasesCount },
         { header: t("reports.total_purchases_amount"), value: (r) => money(r.totalPurchases) },
       ]} />

@@ -1,21 +1,22 @@
 import { Calendar, DollarSign, Percent, Receipt, TrendingUp } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { formatDateTime, formatDay } from "@/lib/format"
 import { currentBranchId } from "@/shared/auth/currentBranchId"
 import { useAppSettings } from "@/modules/settings"
 import { dailySales } from "../service"
 import type { DailySalesRow } from "../types"
-import { dayText, money } from "../output"
+import { money } from "../output"
 import { PagedReport, slice } from "../components/PagedReport"
 
 /** Sales totals by day, laid out as in the current system. The server sends every day (`data`) with its totals; they are paged here. */
 export default function SalesByDayReport() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const exempt = useAppSettings().taxSetting?.taxSetting === "Exempt"
   const sar = t("reports.sar")
   return (
     <PagedReport<DailySalesRow, { rows: DailySalesRow[]; all: Awaited<ReturnType<typeof dailySales>> }>
       id="sales-by-day" title={t("reports.sales_by_day")} icon={Calendar} withFiscal defaultSort={{ key: "date", desc: true }}
-      filterText={(a) => `${t("reports.fiscal_year")}: ${a.fiscalYear} | ${t("reports.from")}: ${a.from} | ${t("reports.to")}: ${a.to}`}
+      filterText={(a) => `${t("reports.fiscal_year")}: ${a.fiscalYear} | ${t("reports.from")}: ${formatDay(a.from, i18n.language)} | ${t("reports.to")}: ${formatDay(a.to, i18n.language)}`}
       read={async (a, page, size, s) => {
         const all = await dailySales({ branchid: currentBranchId(), from: a.from, to: a.to, SortBy: s.key, SortDescending: s.desc })
         return { rows: slice(all.data, page, size), all }
@@ -31,7 +32,7 @@ export default function SalesByDayReport() {
         { title: t("reports.grand_total_with_tax"), value: money(r?.all.totals.netSales), suffix: sar, icon: DollarSign, color: "teal" },
       ]}
       columns={[
-        { id: "date", sortable: true, header: t("reports.date"), cell: (r) => <span className="text-sm font-bold">{dayText(r.date)}</span> },
+        { id: "date", sortable: true, header: t("reports.date"), cell: (r) => <span className="text-sm font-bold">{formatDateTime(r.date, i18n.language)}</span> },
         ...(!exempt ? [
           { id: "totalSales", sortable: true, header: t("reports.total_sales_excl_tax"), cell: (r: DailySalesRow) => <span className="text-sm font-medium">{money(r.totalSales)}</span> },
           { id: "totalTax", sortable: true, header: t("reports.total_tax"), cell: (r: DailySalesRow) => <span className="text-sm">{money(r.totalTax)}</span> },
@@ -39,7 +40,7 @@ export default function SalesByDayReport() {
         { id: "netSales", sortable: true, header: t("reports.grand_total_with_tax"), cell: (r) => <span className="text-sm font-bold text-primary">{money(r.netSales)}</span> },
       ]}
       outColumns={[
-        { header: t("reports.date"), value: (r) => dayText(r.date) },
+        { header: t("reports.date"), value: (r) => formatDateTime(r.date, i18n.language) },
         ...(!exempt ? [{ header: t("reports.total_sales_excl_tax"), value: (r: DailySalesRow) => money(r.totalSales) }, { header: t("reports.total_tax"), value: (r: DailySalesRow) => money(r.totalTax) }] : []),
         { header: t("reports.grand_total_with_tax"), value: (r) => money(r.netSales) },
       ]} />

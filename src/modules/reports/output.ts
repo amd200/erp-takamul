@@ -32,4 +32,3 @@ export function excelReport<T>(o: ReportOutput<T>) {
 }
 
 export const money = (v?: number | null) => Number(v ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-export const dayText = (v?: string | null) => (v ? new Date(v).toLocaleDateString("en-GB") : "")
