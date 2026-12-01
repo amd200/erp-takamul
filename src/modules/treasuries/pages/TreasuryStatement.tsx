@@ -9,7 +9,7 @@ import { DatePicker } from "@/components/ui/date-picker"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { DataTable, type Column } from "@/components/DataTable"
 import { useTableSort } from "@/components/useTableSort"
-import { excelReport, pdfReport, printReport, type ReportOutput } from "@/modules/reports/old/output"
+import { excelReport, pdfReport, printReport, type ReportOutput } from "@/modules/reports/output"
 import { useStatement, useTreasuryList } from "../queries"
 import type { StatementRow } from "../types"
 

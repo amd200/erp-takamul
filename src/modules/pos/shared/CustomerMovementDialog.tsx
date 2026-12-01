@@ -11,14 +11,18 @@ import { Pager } from "@/components/Pager"
 import { formatMoney, formatNumber } from "@/lib/format"
 import { useCurrency, CurrencySymbol } from "@/modules/settings"
 import { useCustomers } from "@/modules/lookups/service"
-import { customerMovementApi, exportMovementExcel, movementTitle, printMovement, useCustomerMovement, type CustomerMovementItem } from "@/modules/reports/customerMovement"
-import { presetRange } from "@/modules/reports/components/ReportFilters"
+import { excelReport, printReport, type OutputColumn } from "@/modules/reports/output"
+import { useCustomerMovement } from "@/modules/reports/queries"
+import { customerMovementAll } from "@/modules/reports/service"
+import type { CustomerMovementItem } from "@/modules/reports/types"
+import { thisMonth } from "@/modules/reports/useFiscalFilters"
 import { PartyPicker } from "./PartyPicker"
 
 const PAGE_SIZE = 25
 const COLUMNS = ["serial", "date", "invoiceNumber", "productName", "soldQty", "salesTotal"]
 type Filters = { customerId: number | null; from: string; to: string }
-const initial = (customerId: number | null): Filters => ({ customerId, ...presetRange("thisMonth") })
+const initial = (customerId: number | null): Filters => ({ customerId, ...thisMonth() })
+const dateText = (d: string) => (d ? new Intl.DateTimeFormat("en-GB").format(new Date(d)) : "—")
 
 /** A customer's purchases, product by product, over a period. Opens on the sale's customer for this month. */
 export function CustomerMovementDialog({ open, onOpenChange, customerId, embedded = false }: { open: boolean; onOpenChange: (o: boolean) => void; customerId: number | null
@@ -42,7 +46,7 @@ export function CustomerMovementDialog({ open, onOpenChange, customerId, embedde
   const { data, isFetching } = useCustomerMovement(applied?.customerId ? { customerId: applied.customerId, from: applied.from, to: applied.to, page: page + 1, pageSize: PAGE_SIZE } : null)
   const items = applied ? data?.items ?? [] : []
   const customerName = customers.find((c) => c.id === applied?.customerId)?.customerName ?? ""
-  const title = movementTitle(t, customerName)
+  const title = customerName ? `${t("reports.movement.title")}/ ${customerName}` : t("reports.movement.title")
   const stats = [
     { label: t("reports.movement.totalDebit"), value: data?.totalDebit ?? 0 },
     { label: t("reports.movement.totalCredit"), value: data?.totalCredit ?? 0 },
@@ -55,8 +59,17 @@ export function CustomerMovementDialog({ open, onOpenChange, customerId, embedde
   const withAll = async (go: (all: CustomerMovementItem[]) => void) => {
     if (!applied?.customerId || !items.length) return
     setBusy(true)
-    try { go(await customerMovementApi.all({ customerId: applied.customerId, from: applied.from, to: applied.to })) } finally { setBusy(false) }
+    try { go(await customerMovementAll({ customerId: applied.customerId, from: applied.from, to: applied.to })) } finally { setBusy(false) }
   }
+  /** Print shows formatted amounts; Excel gets the raw numbers so they can be summed. */
+  const outColumns = (amount: (n: number) => string | number): OutputColumn<CustomerMovementItem>[] => [
+    { header: t("reports.c.serial"), value: (_, i) => i + 1 },
+    { header: t("reports.c.date"), value: (r) => dateText(r.date) },
+    { header: t("reports.c.invoiceNumber"), value: (r) => r.invoiceNumber },
+    { header: t("reports.c.productName"), value: (r) => r.productName },
+    { header: t("reports.c.soldQty"), value: (r) => r.quantity },
+    { header: t("reports.c.salesTotal"), value: (r) => amount(r.salesTotal) },
+  ]
   const range = applied ? `${t("sales.customer")}: ${customerName || "—"} | ${t("sales.from")}: ${applied.from} | ${t("sales.to")}: ${applied.to}` : ""
 
   const body = (
@@ -66,9 +79,9 @@ export function CustomerMovementDialog({ open, onOpenChange, customerId, embedde
             <DialogTitle className="flex items-center gap-2"><History className="size-5" />{title}</DialogTitle>
             <div className="flex gap-2">
               <Button type="button" variant="outline" size="sm" disabled={busy || !items.length}
-                onClick={() => withAll((all) => printMovement({ title, filters: range, cards: stats.map((s) => ({ label: s.label, value: `${formatMoney(s.value)} ${currency}` })), items: all, t }))}><Printer />{t("reports.print")}</Button>
+                onClick={() => withAll((all) => printReport({ title, filters: range, cards: stats.map((s) => ({ title: s.label, value: `${formatMoney(s.value)} ${currency}` })), columns: outColumns(formatMoney), rows: all }))}><Printer />{t("reports.print")}</Button>
               <Button type="button" variant="outline" size="sm" disabled={busy || !items.length}
-                onClick={() => withAll((all) => exportMovementExcel(title.replace("/", "-"), all, t))}><FileSpreadsheet />{t("reports.excel")}</Button>
+                onClick={() => withAll((all) => excelReport({ title: title.replace("/", "-"), filters: range, cards: [], columns: outColumns((n) => n), rows: all }))}><FileSpreadsheet />{t("reports.excel")}</Button>
             </div>
           </div>
         </DialogHeader>
@@ -113,7 +126,7 @@ export function CustomerMovementDialog({ open, onOpenChange, customerId, embedde
               ) : items.map((r, i) => (
                 <TableRow key={`${r.invoiceNumber}-${i}`}>
                   <TableCell className="tabular-nums">{page * PAGE_SIZE + i + 1}</TableCell>
-                  <TableCell className="whitespace-nowrap">{r.date ? new Intl.DateTimeFormat("en-GB").format(new Date(r.date)) : "—"}</TableCell>
+                  <TableCell className="whitespace-nowrap">{dateText(r.date)}</TableCell>
                   <TableCell className="font-medium">{r.invoiceNumber}</TableCell>
                   <TableCell>{r.productName}</TableCell>
                   <TableCell className="tabular-nums">{formatNumber(r.quantity)}</TableCell>

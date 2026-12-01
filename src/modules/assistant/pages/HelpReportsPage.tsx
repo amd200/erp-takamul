@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/EmptyState"
 import { PageHeader } from "@/components/PageHeader"
 import { SectionCard } from "@/components/SectionCard"
 import { formatNumber } from "@/lib/format"
-import { SummaryCards } from "@/modules/reports/old/ReportShell"
+import { SummaryCards } from "@/modules/reports/components/SummaryCards"
 import type { SearchStat, UnansweredQuestion } from "../types"
 import { MOCK_TOP_SEARCHES, MOCK_UNANSWERED } from "../mock"
 
