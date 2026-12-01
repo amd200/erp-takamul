@@ -33,7 +33,7 @@ const section = (title: string, content: string) => `<section class="section"><h
 
 /** The shift statement as the old system prints it: a header, the start/end box, the sold items, the totals, then a card per treasury / employee. */
 export function shiftReportDoc(r: ShiftReport, o: Opts): PrintDoc {
-  const t = (k: string) => i18n.t(`shiftOld.${k}`)
+  const t = (k: string) => i18n.t(`shiftStatement.${k}`)
   const clock = shiftClock
   const sales = r.salesTreasuries ?? []
   const returns = o.showReturns ? (r.returnTreasuries ?? []) : []

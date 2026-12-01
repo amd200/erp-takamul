@@ -30,18 +30,18 @@ export default function RoleFormPage() {
   const name = form.watch("name")
 
   return (
-    <PageBox onSubmit={submit} title={t("oldRoles.addNew")} subtitle={t("oldRoles.selectPages")}
-      action={<Button asChild variant="outline"><Link to="/roles">{t("oldRoles.back")}<ArrowLeft size={16} /></Link></Button>}>
+    <PageBox onSubmit={submit} title={t("roleManage.addNew")} subtitle={t("roleManage.selectPages")}
+      action={<Button asChild variant="outline"><Link to="/roles">{t("roleManage.back")}<ArrowLeft size={16} /></Link></Button>}>
 
       <div className="space-y-5">
         <div className="rounded-lg border p-5">
-          <Label htmlFor="role-name" className="mb-2 block">{t("oldRoles.roleName")}</Label>
-          <Input id="role-name" disabled={!!editId} placeholder={t("oldRoles.roleExample")} {...form.register("name")} />
+          <Label htmlFor="role-name" className="mb-2 block">{t("roleManage.roleName")}</Label>
+          <Input id="role-name" disabled={!!editId} placeholder={t("roleManage.roleExample")} {...form.register("name")} />
           {form.formState.errors.name && <p className="mt-1 text-sm text-destructive">{t(form.formState.errors.name.message ?? "")}</p>}
         </div>
 
         <div className="overflow-hidden rounded-lg border p-5">
-          <div className="mb-2 text-sm font-medium text-foreground">{t("oldRoles.pages")} <span className="text-destructive">*</span></div>
+          <div className="mb-2 text-sm font-medium text-foreground">{t("roleManage.pages")} <span className="text-destructive">*</span></div>
           <Controller control={form.control} name="permissions" render={({ field, fieldState }) => (
             <>
               {fieldState.error && <p className="mb-3 text-sm text-destructive">{t(fieldState.error.message!)}</p>}
@@ -52,7 +52,7 @@ export default function RoleFormPage() {
 
         <div className="form-footer flex flex-col-reverse items-stretch justify-between gap-4 sm:flex-row sm:items-center">
           <Button type="button" variant="destructive" size="xl" onClick={() => nav("/roles")}>{t("common.cancel")}</Button>
-          <Button type="submit" size="xl" disabled={!name.trim() || save.isPending}>{t("oldRoles.save")}</Button>
+          <Button type="submit" size="xl" disabled={!name.trim() || save.isPending}>{t("roleManage.save")}</Button>
         </div>
       </div>
     </PageBox>

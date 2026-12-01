@@ -34,7 +34,7 @@ function TreasuryDialog({ open, onOpenChange, treasury }: { open: boolean; onOpe
   const form = useForm<TreasuryForm>({ resolver: zodResolver(treasurySchema), defaultValues: emptyTreasury() })
   useEffect(() => { if (open) form.reset(treasury ? treasuryFormValues(treasury) : emptyTreasury()) }, [open, treasury, form])
   const submit = form.handleSubmit((data) => save.mutate({ id: treasury?.id, data }, { onSuccess: () => onOpenChange(false) }))
-  const title = treasury ? t("oldTreasuries.editTitle") : t("oldTreasuries.addTitle")
+  const title = treasury ? t("treasuryManage.editTitle") : t("treasuryManage.addTitle")
   const shown = form.watch("showInSalesScreen")
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -44,16 +44,16 @@ function TreasuryDialog({ open, onOpenChange, treasury }: { open: boolean; onOpe
           <form id="treasury-form" onSubmit={submit} noValidate className="no-scrollbar -mx-4 max-h-[50vh] overflow-y-auto px-4">
             <div className="grid grid-cols-1 gap-5 p-2 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end">
               {formBranch.show && <BranchSection className="md:col-span-4" value={formBranch.branchId} onChange={formBranch.pick} />}
-              <FormInput control={form.control} name="name" required label={t("oldTreasuries.nameLabel")} placeholder={t("oldTreasuries.nameHint")} />
-              <FormInput control={form.control} name="openingBalance" type="number" label={t("oldTreasuries.opening")} placeholder="0" />
+              <FormInput control={form.control} name="name" required label={t("treasuryManage.nameLabel")} placeholder={t("treasuryManage.nameHint")} />
+              <FormInput control={form.control} name="openingBalance" type="number" label={t("treasuryManage.opening")} placeholder="0" />
               <div>
                 <Controller control={form.control} name="openingBalanceDate" render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}><FieldLabel htmlFor="obd">{t("oldTreasuries.openingDate")}</FieldLabel><DatePicker id="obd" value={field.value} onChange={field.onChange} onBlur={field.onBlur} aria-invalid={fieldState.invalid} /><FieldError>{fieldState.error && t(fieldState.error.message!)}</FieldError></Field>
+                  <Field data-invalid={fieldState.invalid}><FieldLabel htmlFor="obd">{t("treasuryManage.openingDate")}</FieldLabel><DatePicker id="obd" value={field.value} onChange={field.onChange} onBlur={field.onBlur} aria-invalid={fieldState.invalid} /><FieldError>{fieldState.error && t(fieldState.error.message!)}</FieldError></Field>
                 )} />
               </div>
               <div className="flex items-center gap-3 rounded-2xl border border-border p-3 md:whitespace-nowrap">
                 <Checkbox id="treasury-in-sales" checked={shown ?? "indeterminate"} onCheckedChange={(c) => form.setValue("showInSalesScreen", c === true, { shouldValidate: true, shouldDirty: true })} />
-                <label htmlFor="treasury-in-sales" className="cursor-pointer text-sm font-medium">{t("oldTreasuries.showInSales")}</label>
+                <label htmlFor="treasury-in-sales" className="cursor-pointer text-sm font-medium">{t("treasuryManage.showInSales")}</label>
               </div>
               {form.formState.errors.showInSalesScreen && <FieldError className="md:col-span-4">{t("validation.required")}</FieldError>}
             </div>
@@ -61,7 +61,7 @@ function TreasuryDialog({ open, onOpenChange, treasury }: { open: boolean; onOpe
         </DialogBody>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
-          <Button type="submit" form="treasury-form" disabled={save.isPending}>{treasury ? t("oldTreasuries.saveChanges") : t("oldTreasuries.add")}</Button>
+          <Button type="submit" form="treasury-form" disabled={save.isPending}>{treasury ? t("treasuryManage.saveChanges") : t("treasuryManage.add")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

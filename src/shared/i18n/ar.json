@@ -1,5 +1,5 @@
 {
-  "oldReturn": {
+  "salesReturn": {
     "serviceEmployee": "موظف الخدمة",
     "chooseServiceEmployee": "اختر موظف الخدمة",
     "discountValue": "قيمة الخصم",
@@ -7,7 +7,7 @@
     "remainingQty": "الكمية المتبقية",
     "save": "حفظ وإصدار الفاتورة"
   },
-  "oldDebit": {
+  "debitNote": {
     "title": "إضافة إشعار مدين",
     "back": "العودة للقائمة",
     "basic": "البيانات الأساسية",
@@ -23,7 +23,7 @@
     "cancel": "إلغاء والعودة",
     "save": "حفظ وإصدار الإشعار"
   },
-  "oldTreasuries": {
+  "treasuryManage": {
     "title": "إدارة الخزائن",
     "subtitle": "إدارة الخزائن وإضافة وتعديل وحذف الخزائن",
     "add": "إضافة خزينة",
@@ -42,7 +42,7 @@
     "saveChanges": "حفظ التغييرات",
     "empty": "لا يوجد بيانات متاحة"
   },
-  "oldStatement": {
+  "treasuryStatement": {
     "title": "كشف حساب خزينة",
     "subtitle": "يمكنك تخصيص التقرير أدناه",
     "print": "طباعة",
@@ -73,7 +73,7 @@
     "amount": "المبلغ",
     "selectedTreasury": "الخزينة المختارة"
   },
-  "shiftOld": {
+  "shiftStatement": {
     "dailyStatement": "الكشف اليومي",
     "shiftNumber": "رقم الوردية",
     "closeShift": "غلق الوردية",
@@ -110,7 +110,7 @@
     "vouchersCount": "عدد السندات",
     "netTreasuries": "صافي يومية الخزائن"
   },
-  "oldUsers": {
+  "userManage": {
     "title": "المستخدمين",
     "subtitle": "إدارة حسابات المستخدمين، التحكم في الصلاحيات، ومتابعة بياناتهم بسهولة من مكان واحد.",
     "add": "إضافة مستخدم",
@@ -137,7 +137,7 @@
     "search": "بحث...",
     "empty": "لا يوجد بيانات متاحة"
   },
-  "oldRoles": {
+  "roleManage": {
     "title": "الصلاحيات",
     "subtitle": "إدارة الصلاحيات",
     "add": "إضافة صلاحية",

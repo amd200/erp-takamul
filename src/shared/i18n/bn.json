@@ -1,5 +1,5 @@
 {
-  "oldReturn": {
+  "salesReturn": {
     "serviceEmployee": "Seba kormochari",
     "chooseServiceEmployee": "Seba kormochari beche nin",
     "discountValue": "Charer poriman",
@@ -7,7 +7,7 @@
     "remainingQty": "Aboshist poriman",
     "save": "Chalan sanrakkhan karun ebong issue korun"
   },
-  "oldDebit": {
+  "debitNote": {
     "title": "Debit nota jog korun",
     "back": "Talikay phire jan",
     "basic": "Basic deta",
@@ -23,7 +23,7 @@
     "cancel": "Batil ebong fire",
     "save": "Sanrakhon korun ebong note jari korun"
   },
-  "oldTreasuries": {
+  "treasuryManage": {
     "title": "Trejari porichalona karun",
     "subtitle": "Trejariguli porichalona korun, jog korun, sampadana karun ebong muchun",
     "add": "Trejari jog korun",
@@ -42,7 +42,7 @@
     "saveChanges": "Poribortonguli sanrakkhan korun",
     "empty": "Kon tathya upolobdho nei"
   },
-  "oldStatement": {
+  "treasuryStatement": {
     "title": "Trejari statement",
     "subtitle": "Apni nicher report customaij korte paren",
     "print": "Print",
@@ -73,7 +73,7 @@
     "amount": "Poriman",
     "selectedTreasury": "Nirbachito trejari"
   },
-  "shiftOld": {
+  "shiftStatement": {
     "dailyStatement": "Dainik bibriti",
     "shiftNumber": "Sift nombor",
     "closeShift": "Shift bondho korun",
@@ -112,7 +112,7 @@
     "salesInvoiceNumbers": "Bikroy chalan nombor",
     "returnInvoiceNumbers": "Ferot chalan nombor"
   },
-  "oldUsers": {
+  "userManage": {
     "title": "Byabaharkarider",
     "subtitle": "Byabaharkarir accountguli porichalona korun, anumotiguli niyontron karun ebong ek jayga theke sohojei taader deta track korun",
     "add": "Byabaharkari jog korun",
@@ -139,7 +139,7 @@
     "search": "Anusandhan korun...",
     "empty": "Kon tathya upolobdho nei"
   },
-  "oldRoles": {
+  "roleManage": {
     "title": "Anumoti",
     "subtitle": "Anumoti porichalona korun",
     "add": "Anumoti jog korun",

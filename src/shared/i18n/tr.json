@@ -1,5 +1,5 @@
 {
-  "oldReturn": {
+  "salesReturn": {
     "serviceEmployee": "Servis çalışanı",
     "chooseServiceEmployee": "Servis çalışanını seçin",
     "discountValue": "İndirim tutarı",
@@ -7,7 +7,7 @@
     "remainingQty": "Kalan miktar",
     "save": "Kaydet ve faturayı düzenle"
   },
-  "oldDebit": {
+  "debitNote": {
     "title": "Borç dekontu ekle",
     "back": "Listeye dön",
     "basic": "Temel bilgiler",
@@ -23,7 +23,7 @@
     "cancel": "İptal et ve dön",
     "save": "Kaydet ve dekontu düzenle"
   },
-  "oldTreasuries": {
+  "treasuryManage": {
     "title": "Kasa yönetimi",
     "subtitle": "Kasaları yönetin: ekleyin, düzenleyin ve silin",
     "add": "Kasa ekle",
@@ -42,7 +42,7 @@
     "saveChanges": "Değişiklikleri kaydet",
     "empty": "Veri yok"
   },
-  "oldStatement": {
+  "treasuryStatement": {
     "title": "Kasa ekstresi",
     "subtitle": "Raporu aşağıdan özelleştirebilirsiniz",
     "print": "Yazdır",
@@ -73,7 +73,7 @@
     "amount": "Tutar",
     "selectedTreasury": "Seçili Kasa"
   },
-  "shiftOld": {
+  "shiftStatement": {
     "dailyStatement": "Günlük ekstre",
     "shiftNumber": "Vardiya numarası",
     "closeShift": "Vardiyayı kapat",
@@ -110,7 +110,7 @@
     "vouchersCount": "Fiş Sayısı",
     "netTreasuries": "Günlük Kasa Neti"
   },
-  "oldUsers": {
+  "userManage": {
     "title": "Kullanıcılar",
     "subtitle": "Kullanıcı hesaplarını yönetin, yetkileri kontrol edin ve verilerini tek yerden kolayca takip edin.",
     "add": "Kullanıcı ekle",
@@ -137,7 +137,7 @@
     "search": "Ara...",
     "empty": "Veri yok"
   },
-  "oldRoles": {
+  "roleManage": {
     "title": "Yetkiler",
     "subtitle": "Yetkileri yönet",
     "add": "Yetki ekle",

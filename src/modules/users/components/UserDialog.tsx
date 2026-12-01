@@ -35,42 +35,42 @@ export function UserDialog({ open, onOpenChange, user }: { open: boolean; onOpen
   const submit = form.handleSubmit(({ confirmPassword: _c, password, ...data }) =>
     save.mutate({ id: user?.id, data: { ...data, name: user ? data.name : data.userName, password: password || undefined } }, { onSuccess: () => onOpenChange(false) }))
   const c = form.control
-  const title = user ? t("oldUsers.edit") : t("oldUsers.add")
+  const title = user ? t("userManage.edit") : t("userManage.add")
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[900px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-primary"><UserPlus size={20} />{title}</DialogTitle>
-          <DialogDescription>{t("oldUsers.subtitle")}</DialogDescription>
+          <DialogDescription>{t("userManage.subtitle")}</DialogDescription>
         </DialogHeader>
         <DialogBody>
 
           <form id="user-form" onSubmit={submit} noValidate className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormInput control={c} name="userName" required label={t("oldUsers.userName")} placeholder={t("oldUsers.userNameHint")} />
-            <FormInput control={c} name="mobile" label={t("oldUsers.mobile")} placeholder={t("oldUsers.mobileExample")} />
-            <FormInput control={c} name="email" required label={t("oldUsers.email")} placeholder="example@email.com" />
+            <FormInput control={c} name="userName" required label={t("userManage.userName")} placeholder={t("userManage.userNameHint")} />
+            <FormInput control={c} name="mobile" label={t("userManage.mobile")} placeholder={t("userManage.mobileExample")} />
+            <FormInput control={c} name="email" required label={t("userManage.email")} placeholder="example@email.com" />
             <div className="flex items-end gap-2">
               <div className="min-w-0 flex-1">
-                <FormSelect control={c} name="branchId" numeric required label={t("oldUsers.branch")} placeholder={t("oldUsers.chooseBranch")}
+                <FormSelect control={c} name="branchId" numeric required label={t("userManage.branch")} placeholder={t("userManage.chooseBranch")}
                   options={branches.map((b) => ({ value: String(b.id), label: b.name || String(b.id) }))} />
               </div>
               <TooltipProvider>
                 <label htmlFor="user-multi-branch" className="flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-3 text-sm font-medium">
                   <Switch id="user-multi-branch" size="sm" checked={multi === true} onCheckedChange={(v) => form.setValue("isMultiBranch", v === true)} />
-                  <span className="whitespace-nowrap">{t("oldUsers.multiBranch")}</span>
+                  <span className="whitespace-nowrap">{t("userManage.multiBranch")}</span>
                   <Tooltip>
                     <TooltipTrigger asChild><Info size={14} className="text-muted-foreground" /></TooltipTrigger>
-                    <TooltipContent>{t("oldUsers.multiBranchHint")}</TooltipContent>
+                    <TooltipContent>{t("userManage.multiBranchHint")}</TooltipContent>
                   </Tooltip>
                 </label>
               </TooltipProvider>
             </div>
             <div className={`grid grid-cols-1 gap-4 sm:col-span-2 ${user ? "" : "sm:grid-cols-3"}`}>
-              <FormSelect control={c} name="roleName" required label={t("oldUsers.permission")} placeholder={t("oldUsers.choosePermission")}
+              <FormSelect control={c} name="roleName" required label={t("userManage.permission")} placeholder={t("userManage.choosePermission")}
                 options={roles.map((r) => ({ value: r, label: r }))} />
-              {!user && <FormInput control={c} name="password" type="password" required label={t("oldUsers.password")} placeholder={t("oldUsers.passwordHint")} />}
-              {!user && <FormInput control={c} name="confirmPassword" type="password" required label={t("oldUsers.confirmPassword")} placeholder={t("oldUsers.rewritePassword")} />}
+              {!user && <FormInput control={c} name="password" type="password" required label={t("userManage.password")} placeholder={t("userManage.passwordHint")} />}
+              {!user && <FormInput control={c} name="confirmPassword" type="password" required label={t("userManage.confirmPassword")} placeholder={t("userManage.rewritePassword")} />}
             </div>
           </form>
         </DialogBody>

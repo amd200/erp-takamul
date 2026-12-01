@@ -35,39 +35,39 @@ export default function TreasuryStatement() {
   const rows = applied.treasuryId ? moves : []
 
   const columns: Column<StatementRow>[] = [
-    { id: "type", sortable: true, header: t("oldStatement.type"), cell: (r) => r.type },
-    { id: "date", sortable: true, header: t("oldStatement.date"), cell: (r) => <span className="whitespace-nowrap">{day(r.date)}</span> },
-    { id: "number", sortable: true, header: t("oldStatement.number"), cell: (r) => <span className="break-all">{r.number}</span> },
-    { id: "partyName", sortable: true, header: t("oldStatement.party"), cell: (r) => r.partyName ?? "-" },
-    { id: "debit", sortable: true, header: t("oldStatement.debit"), cell: (r) => <span className="whitespace-nowrap">{num(r.debit)}</span> },
-    { id: "credit", sortable: true, header: t("oldStatement.credit"), cell: (r) => <span className="whitespace-nowrap">{num(r.credit)}</span> },
-    { id: "balance", sortable: true, header: t("oldStatement.balance"), cell: (r) => <span className="font-semibold whitespace-nowrap text-primary">{num(r.balance)}</span> },
+    { id: "type", sortable: true, header: t("treasuryStatement.type"), cell: (r) => r.type },
+    { id: "date", sortable: true, header: t("treasuryStatement.date"), cell: (r) => <span className="whitespace-nowrap">{day(r.date)}</span> },
+    { id: "number", sortable: true, header: t("treasuryStatement.number"), cell: (r) => <span className="break-all">{r.number}</span> },
+    { id: "partyName", sortable: true, header: t("treasuryStatement.party"), cell: (r) => r.partyName ?? "-" },
+    { id: "debit", sortable: true, header: t("treasuryStatement.debit"), cell: (r) => <span className="whitespace-nowrap">{num(r.debit)}</span> },
+    { id: "credit", sortable: true, header: t("treasuryStatement.credit"), cell: (r) => <span className="whitespace-nowrap">{num(r.credit)}</span> },
+    { id: "balance", sortable: true, header: t("treasuryStatement.balance"), cell: (r) => <span className="font-semibold whitespace-nowrap text-primary">{num(r.balance)}</span> },
   ]
 
   // Print / PDF and Excel read the same rows and filter line; as in the old system, print and PDF show one "amount" column
   // (the debit, else the credit, else "-") and an arrow on the balance, while Excel keeps debit and credit apart.
   const dateText = (v: string) => (v ? v.split("-").reverse().join("/") : "-")
-  const filtersLine = `${t("oldStatement.treasury")}: ${treasuryName || t("oldStatement.all")} | ${t("oldStatement.from")}: ${dateText(applied.from)} | ${t("oldStatement.to")}: ${dateText(applied.to)}`
+  const filtersLine = `${t("treasuryStatement.treasury")}: ${treasuryName || t("treasuryStatement.all")} | ${t("treasuryStatement.from")}: ${dateText(applied.from)} | ${t("treasuryStatement.to")}: ${dateText(applied.to)}`
   const lead: ReportOutput<StatementRow>["columns"] = [
-    { header: t("oldStatement.serial"), value: (_, i) => i + 1 },
-    { header: t("oldStatement.type"), value: (r) => r.type || "-" },
-    { header: t("oldStatement.date"), value: (r) => day(r.date) },
-    { header: t("oldStatement.number"), value: (r) => r.number || "-" },
-    { header: t("oldStatement.party"), value: (r) => r.partyName || "-" },
+    { header: t("treasuryStatement.serial"), value: (_, i) => i + 1 },
+    { header: t("treasuryStatement.type"), value: (r) => r.type || "-" },
+    { header: t("treasuryStatement.date"), value: (r) => day(r.date) },
+    { header: t("treasuryStatement.number"), value: (r) => r.number || "-" },
+    { header: t("treasuryStatement.party"), value: (r) => r.partyName || "-" },
   ]
   const output: ReportOutput<StatementRow> = {
-    title: t("oldStatement.title"), cards: [], rows, filters: filtersLine,
+    title: t("treasuryStatement.title"), cards: [], rows, filters: filtersLine,
     columns: [...lead,
-      { header: t("oldStatement.amount"), value: (r) => (r.debit > 0 ? num(r.debit) : r.credit > 0 ? num(r.credit) : "-") },
-      { header: t("oldStatement.balance"), value: (r) => `${r.balance > 0 ? "↑" : "↓"} ${num(r.balance)}` },
+      { header: t("treasuryStatement.amount"), value: (r) => (r.debit > 0 ? num(r.debit) : r.credit > 0 ? num(r.credit) : "-") },
+      { header: t("treasuryStatement.balance"), value: (r) => `${r.balance > 0 ? "↑" : "↓"} ${num(r.balance)}` },
     ],
   }
   const excel: ReportOutput<StatementRow> = {
     ...output,
     columns: [...lead,
-      { header: t("oldStatement.debit"), value: (r) => r.debit },
-      { header: t("oldStatement.credit"), value: (r) => r.credit },
-      { header: t("oldStatement.balance"), value: (r) => r.balance },
+      { header: t("treasuryStatement.debit"), value: (r) => r.debit },
+      { header: t("treasuryStatement.credit"), value: (r) => r.credit },
+      { header: t("treasuryStatement.balance"), value: (r) => r.balance },
     ],
   }
   const [pdfBusy, setPdfBusy] = useState(false)
@@ -77,10 +77,10 @@ export default function TreasuryStatement() {
   const link = "flex items-center gap-1.5 text-slate-600 transition-colors hover:text-primary disabled:opacity-50"
 
   return (
-    <PageBox icon={WalletCards} title={t("oldStatement.title")} subtitle={t("oldStatement.subtitle")}
+    <PageBox icon={WalletCards} title={t("treasuryStatement.title")} subtitle={t("treasuryStatement.subtitle")}
       action={<div className="flex items-center gap-4 text-sm font-medium">
-            <button type="button" className={link} disabled={!rows.length} onClick={() => printReport(output)}><Printer size={16} /><span className="hidden sm:inline">{t("oldStatement.print")}</span></button>
-            <button type="button" className={link} disabled={!rows.length || pdfBusy} onClick={pdf}><FileText size={16} /><span className="hidden sm:inline">{pdfBusy ? t("oldStatement.loading") : "PDF"}</span></button>
+            <button type="button" className={link} disabled={!rows.length} onClick={() => printReport(output)}><Printer size={16} /><span className="hidden sm:inline">{t("treasuryStatement.print")}</span></button>
+            <button type="button" className={link} disabled={!rows.length || pdfBusy} onClick={pdf}><FileText size={16} /><span className="hidden sm:inline">{pdfBusy ? t("treasuryStatement.loading") : "PDF"}</span></button>
             <button type="button" className={link} disabled={!rows.length} onClick={() => excelReport(excel)}><FileSpreadsheet size={16} /><span className="hidden sm:inline">Excel</span></button>
       </div>}>
 
@@ -89,31 +89,31 @@ export default function TreasuryStatement() {
           <div className="mb-4 flex items-center gap-2">
             <div className="flex size-10 items-center justify-center rounded-2xl bg-[rgba(49,201,110,0.12)]"><Filter size={18} className="text-primary" /></div>
             <div>
-              <h3 className="text-sm font-bold md:text-base">{t("oldStatement.filters")}</h3>
-              <p className="text-xs text-muted-foreground md:text-sm">{t("oldStatement.filtersHint")}</p>
+              <h3 className="text-sm font-bold md:text-base">{t("treasuryStatement.filters")}</h3>
+              <p className="text-xs text-muted-foreground md:text-sm">{t("treasuryStatement.filtersHint")}</p>
             </div>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Field>
-              <FieldLabel htmlFor="st-treasury">{t("oldStatement.treasury")}</FieldLabel>
+              <FieldLabel htmlFor="st-treasury">{t("treasuryStatement.treasury")}</FieldLabel>
               <Select value={filters.treasuryId ? String(filters.treasuryId) : ""} onValueChange={(v) => setFilters((f) => ({ ...f, treasuryId: Number(v) }))}>
-                <SelectTrigger id="st-treasury" className="h-10 w-full"><SelectValue placeholder={t("oldStatement.pickTreasury")} /></SelectTrigger>
+                <SelectTrigger id="st-treasury" className="h-10 w-full"><SelectValue placeholder={t("treasuryStatement.pickTreasury")} /></SelectTrigger>
                 <SelectContent>{treasuries.map((x) => <SelectItem key={x.id} value={String(x.id)}>{x.name}</SelectItem>)}</SelectContent>
               </Select>
             </Field>
-            <Field><FieldLabel htmlFor="st-from">{t("oldStatement.from")}</FieldLabel><DatePicker id="st-from" value={filters.from} max={filters.to || undefined} onChange={(v) => setFilters((f) => ({ ...f, from: v }))} /></Field>
-            <Field><FieldLabel htmlFor="st-to">{t("oldStatement.to")}</FieldLabel><DatePicker id="st-to" value={filters.to} min={filters.from || undefined} onChange={(v) => setFilters((f) => ({ ...f, to: v }))} /></Field>
+            <Field><FieldLabel htmlFor="st-from">{t("treasuryStatement.from")}</FieldLabel><DatePicker id="st-from" value={filters.from} max={filters.to || undefined} onChange={(v) => setFilters((f) => ({ ...f, from: v }))} /></Field>
+            <Field><FieldLabel htmlFor="st-to">{t("treasuryStatement.to")}</FieldLabel><DatePicker id="st-to" value={filters.to} min={filters.from || undefined} onChange={(v) => setFilters((f) => ({ ...f, to: v }))} /></Field>
             <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-end">
-              <Button type="button" className="w-full sm:w-auto" onClick={() => setApplied(filters)}><Search size={18} />{t("oldStatement.show")}</Button>
-              <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={clear}><RotateCcw size={16} />{t("oldStatement.clear")}</Button>
+              <Button type="button" className="w-full sm:w-auto" onClick={() => setApplied(filters)}><Search size={18} />{t("treasuryStatement.show")}</Button>
+              <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={clear}><RotateCcw size={16} />{t("treasuryStatement.clear")}</Button>
             </div>
           </div>
         </div>
 
        
 
-        <DataTable rows={rows} loading={isFetching && !!applied.treasuryId} columns={columns} sort={sort} rowKey={(r) => `${r.type}-${r.number}-${r.date}-${r.balance}`} searchPlaceholder={t("oldStatement.search")}
-          emptyText={t("oldStatement.empty")} empty={null} />
+        <DataTable rows={rows} loading={isFetching && !!applied.treasuryId} columns={columns} sort={sort} rowKey={(r) => `${r.type}-${r.number}-${r.date}-${r.balance}`} searchPlaceholder={t("treasuryStatement.search")}
+          emptyText={t("treasuryStatement.empty")} empty={null} />
       </div>
     </PageBox>
   )

@@ -29,27 +29,27 @@ export default function UsersPage() {
   const open = (u: User | null) => { setEditing(u); setDialogOpen(true) }
 
   const columns: Column<User>[] = [
-    { id: "userName", sortable: true, header: t("oldUsers.userName"), cell: (u) => u.userName },
-    { id: "mobile", sortable: true, header: t("oldUsers.mobileNumber"), cell: (u) => u.mobile },
-    { id: "roleName", sortable: true, header: t("oldUsers.permission"), cell: (u) => u.roleName || u.roles?.[0]?.roleName || "-" },
-    { id: "branchName", sortable: true, header: t("oldUsers.branch"), cell: (u) => u.branchName },
-    { id: "isMultiBranch", sortable: true, header: t("oldUsers.multiBranch"), cell: (u) => (
+    { id: "userName", sortable: true, header: t("userManage.userName"), cell: (u) => u.userName },
+    { id: "mobile", sortable: true, header: t("userManage.mobileNumber"), cell: (u) => u.mobile },
+    { id: "roleName", sortable: true, header: t("userManage.permission"), cell: (u) => u.roleName || u.roles?.[0]?.roleName || "-" },
+    { id: "branchName", sortable: true, header: t("userManage.branch"), cell: (u) => u.branchName },
+    { id: "isMultiBranch", sortable: true, header: t("userManage.multiBranch"), cell: (u) => (
       <span className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ${u.isMultiBranch ? "bg-[#00e6821a] text-[#09ad95] dark:bg-success-soft dark:text-success" : "bg-[#f50b0b1a] text-[#b40b09] dark:bg-destructive-soft dark:text-destructive"}`}>
-        {u.isMultiBranch ? t("oldUsers.enabled") : t("oldUsers.disabled")}
+        {u.isMultiBranch ? t("userManage.enabled") : t("userManage.disabled")}
       </span>
     ) },
-    ...(can(P.users.edit) || can(P.users.delete) ? [{ id: "actions", header: t("oldUsers.actions"), cell: (u: User) => (
+    ...(can(P.users.edit) || can(P.users.delete) ? [{ id: "actions", header: t("userManage.actions"), cell: (u: User) => (
       <RowActions onEdit={can(P.users.edit) ? () => open(u) : undefined} onDelete={can(P.users.delete) && u.userName !== me.name ? () => setToDelete(u) : undefined} />
     ) }] : []),
   ]
 
   return (
     <>
-      <PageBox title={t("oldUsers.title")} subtitle={t("oldUsers.subtitle")}
-        action={can(P.users.add) ? <Button onClick={() => open(null)}>{t("oldUsers.add")}</Button> : undefined}>
+      <PageBox title={t("userManage.title")} subtitle={t("userManage.subtitle")}
+        action={can(P.users.add) ? <Button onClick={() => open(null)}>{t("userManage.add")}</Button> : undefined}>
         <DataTable rows={data} loading={isLoading} columns={columns} sort={sort} rowKey={(u) => u.id}
-          searchText={(u) => `${u.firstName} ${u.userName} ${u.email} ${u.mobile}`} searchPlaceholder={t("oldUsers.search")}
-          empty={<EmptyState icon={<UserRound />} title={t("oldUsers.empty")} />} />
+          searchText={(u) => `${u.firstName} ${u.userName} ${u.email} ${u.mobile}`} searchPlaceholder={t("userManage.search")}
+          empty={<EmptyState icon={<UserRound />} title={t("userManage.empty")} />} />
       </PageBox>
       <UserDialog open={dialogOpen} onOpenChange={setDialogOpen} user={editing} />
       <ConfirmDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)} pending={del.isPending}

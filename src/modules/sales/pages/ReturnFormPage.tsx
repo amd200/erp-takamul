@@ -134,15 +134,15 @@ export default function ReturnFormPage() {
               <Input disabled className={locked} value={form.watch("date")} />
             </Field>
             <Field>
-              <FieldLabel>{t("oldReturn.serviceEmployee")}</FieldLabel>
-              <Input disabled className={locked} value={inv.employeeName ?? ""} placeholder={t("oldReturn.chooseServiceEmployee")} />
+              <FieldLabel>{t("salesReturn.serviceEmployee")}</FieldLabel>
+              <Input disabled className={locked} value={inv.employeeName ?? ""} placeholder={t("salesReturn.chooseServiceEmployee")} />
             </Field>
             <Field>
               <FieldLabel>{t("sales.customer")} *</FieldLabel>
               <Input disabled className={locked} value={inv.customerName ?? ""} />
             </Field>
             <Field>
-              <FieldLabel>{t("oldReturn.discountValue")}</FieldLabel>
+              <FieldLabel>{t("salesReturn.discountValue")}</FieldLabel>
               <Input disabled className={cn("text-center", locked)} value={0} />
             </Field>
             <div className="lg:col-span-4">
@@ -151,8 +151,8 @@ export default function ReturnFormPage() {
                 name="reason"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel>{t("oldDebit.notes")}</FieldLabel>
-                    <Textarea {...field} placeholder={t("oldDebit.notesHint")} />
+                    <FieldLabel>{t("debitNote.notes")}</FieldLabel>
+                    <Textarea {...field} placeholder={t("debitNote.notesHint")} />
                     {fieldState.error && <p className="text-xs text-destructive">{t(fieldState.error.message ?? "")}</p>}
                   </Field>
                 )}
@@ -200,10 +200,10 @@ export default function ReturnFormPage() {
                     {showReturned && (
                       <div className="flex flex-wrap gap-2 text-xs text-muted-foreground md:col-span-full">
                         <span className="rounded-md bg-muted px-2.5 py-1.5">
-                          {t("oldReturn.returnedQty")}: <span className="font-medium text-red-500 tabular-nums">{l.returnedQuantity ?? 0}</span>
+                          {t("salesReturn.returnedQty")}: <span className="font-medium text-red-500 tabular-nums">{l.returnedQuantity ?? 0}</span>
                         </span>
                         <span className="rounded-md bg-muted px-2.5 py-1.5">
-                          {t("oldReturn.remainingQty")}: <span className="font-medium text-red-500 tabular-nums">{left}</span>
+                          {t("salesReturn.remainingQty")}: <span className="font-medium text-red-500 tabular-nums">{left}</span>
                         </span>
                       </div>
                     )}
@@ -243,7 +243,7 @@ export default function ReturnFormPage() {
           </div>
 
           <div className={cn(box, "rounded-xl")}>
-            <h3 className="mb-4 text-sm font-bold">{t("oldDebit.summary")}</h3>
+            <h3 className="mb-4 text-sm font-bold">{t("debitNote.summary")}</h3>
             <div className="space-y-3 text-sm">
               {!exempt && (
                 <>
@@ -277,10 +277,10 @@ export default function ReturnFormPage() {
 
         <div className="form-footer flex flex-col-reverse items-stretch justify-between gap-4 sm:flex-row sm:items-center">
           <Button type="button" variant="destructive" size="xl" onClick={() => nav("/sales/returns")}>
-            {t("oldDebit.cancel")}
+            {t("debitNote.cancel")}
           </Button>
           <Button type="submit" size="xl" disabled={overLimit || !hasReturn || create.isPending}>
-            {t("oldReturn.save")}
+            {t("salesReturn.save")}
           </Button>
         </div>
       </div>

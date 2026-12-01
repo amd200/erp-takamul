@@ -1,5 +1,5 @@
 {
-  "oldReturn": {
+  "salesReturn": {
     "serviceEmployee": "سروس ملازم",
     "chooseServiceEmployee": "سروس ملازم منتخب کریں",
     "discountValue": "رعایت کی رقم",
@@ -7,7 +7,7 @@
     "remainingQty": "باقی مقدار",
     "save": "محفوظ کریں اور انوائس جاری کریں"
   },
-  "oldDebit": {
+  "debitNote": {
     "title": "ڈیبٹ نوٹ شامل کریں",
     "back": "فہرست پر واپس جائیں",
     "basic": "بنیادی معلومات",
@@ -23,7 +23,7 @@
     "cancel": "منسوخ کریں اور واپس جائیں",
     "save": "محفوظ کریں اور نوٹ جاری کریں"
   },
-  "oldTreasuries": {
+  "treasuryManage": {
     "title": "خزانوں کا انتظام",
     "subtitle": "خزانوں کا انتظام: شامل کریں، ترمیم کریں اور حذف کریں",
     "add": "خزانہ شامل کریں",
@@ -42,7 +42,7 @@
     "saveChanges": "تبدیلیاں محفوظ کریں",
     "empty": "کوئی ڈیٹا دستیاب نہیں"
   },
-  "oldStatement": {
+  "treasuryStatement": {
     "title": "خزانہ اسٹیٹمنٹ",
     "subtitle": "آپ نیچے رپورٹ کو حسب ضرورت بنا سکتے ہیں",
     "print": "پرنٹ",
@@ -73,7 +73,7 @@
     "amount": "رقم",
     "selectedTreasury": "منتخب خزانہ"
   },
-  "shiftOld": {
+  "shiftStatement": {
     "dailyStatement": "یومیہ اسٹیٹمنٹ",
     "shiftNumber": "شفٹ نمبر",
     "closeShift": "شفٹ بند کریں",
@@ -110,7 +110,7 @@
     "vouchersCount": "واؤچرز کی تعداد",
     "netTreasuries": "یومیہ خزانوں کا خالص"
   },
-  "oldUsers": {
+  "userManage": {
     "title": "صارفین",
     "subtitle": "صارف اکاؤنٹس کا انتظام کریں، اجازتیں کنٹرول کریں اور ان کا ڈیٹا ایک ہی جگہ سے آسانی سے دیکھیں۔",
     "add": "صارف شامل کریں",
@@ -137,7 +137,7 @@
     "search": "تلاش...",
     "empty": "کوئی ڈیٹا دستیاب نہیں"
   },
-  "oldRoles": {
+  "roleManage": {
     "title": "اجازتیں",
     "subtitle": "اجازتوں کا انتظام",
     "add": "اجازت شامل کریں",

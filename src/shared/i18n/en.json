@@ -1,5 +1,5 @@
 {
-  "oldReturn": {
+  "salesReturn": {
     "serviceEmployee": "Service employee",
     "chooseServiceEmployee": "Choose the service employee",
     "discountValue": "Discount amount",
@@ -7,7 +7,7 @@
     "remainingQty": "Remaining quantity",
     "save": "Save and issue the invoice"
   },
-  "oldDebit": {
+  "debitNote": {
     "title": "Add a debit note",
     "back": "Back to the list",
     "basic": "Basic data",
@@ -23,7 +23,7 @@
     "cancel": "Cancel and return",
     "save": "Save and issue the note"
   },
-  "oldTreasuries": {
+  "treasuryManage": {
     "title": "Treasuries management",
     "subtitle": "Manage treasuries: add, edit and delete",
     "add": "Add treasury",
@@ -42,7 +42,7 @@
     "saveChanges": "Save changes",
     "empty": "No data available"
   },
-  "oldStatement": {
+  "treasuryStatement": {
     "title": "Treasury statement",
     "subtitle": "You can customize the report below",
     "print": "Print",
@@ -73,7 +73,7 @@
     "amount": "Amount",
     "selectedTreasury": "Selected Treasury"
   },
-  "shiftOld": {
+  "shiftStatement": {
     "dailyStatement": "Daily statement",
     "shiftNumber": "Shift number",
     "closeShift": "Close shift",
@@ -110,7 +110,7 @@
     "vouchersCount": "Vouchers Count",
     "netTreasuries": "Daily Treasuries Net"
   },
-  "oldUsers": {
+  "userManage": {
     "title": "Users",
     "subtitle": "Manage user accounts, control permissions, and follow their data easily from one place.",
     "add": "Add user",
@@ -137,7 +137,7 @@
     "search": "Search...",
     "empty": "No data available"
   },
-  "oldRoles": {
+  "roleManage": {
     "title": "Permissions",
     "subtitle": "Manage permissions",
     "add": "Add permission",

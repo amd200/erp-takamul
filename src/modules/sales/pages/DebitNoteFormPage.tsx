@@ -63,20 +63,20 @@ export default function DebitNoteFormPage() {
 
   return (
     <FormProvider {...form}>
-      <PageBox onSubmit={submit} title={t("oldDebit.title")}
-        action={<Button asChild variant="outline"><Link to="/sales/debit-notes">{t("oldDebit.back")}<ArrowLeft size={16} /></Link></Button>}>
+      <PageBox onSubmit={submit} title={t("debitNote.title")}
+        action={<Button asChild variant="outline"><Link to="/sales/debit-notes">{t("debitNote.back")}<ArrowLeft size={16} /></Link></Button>}>
 
         <div className="space-y-6">
           <div className={box}>
-            <h2 className="mb-6 text-lg font-bold text-foreground">{t("oldDebit.basic")}</h2>
+            <h2 className="mb-6 text-lg font-bold text-foreground">{t("debitNote.basic")}</h2>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              <Field><FieldLabel>{t("oldDebit.invoiceNumber")}</FieldLabel><Input readOnly className={locked} value={inv?.orderNumber ?? ""} /></Field>
-              <Field><FieldLabel>{t("oldDebit.customer")}</FieldLabel><Input readOnly className={locked} value={inv?.customerName ?? ""} /></Field>
+              <Field><FieldLabel>{t("debitNote.invoiceNumber")}</FieldLabel><Input readOnly className={locked} value={inv?.orderNumber ?? ""} /></Field>
+              <Field><FieldLabel>{t("debitNote.customer")}</FieldLabel><Input readOnly className={locked} value={inv?.customerName ?? ""} /></Field>
               <Controller control={form.control} name="date" render={({ field }) => (
-                <Field><FieldLabel>{t("oldDebit.date")}</FieldLabel><Input readOnly className={locked} value={new Date(field.value).toLocaleDateString("en-GB")} /></Field>
+                <Field><FieldLabel>{t("debitNote.date")}</FieldLabel><Input readOnly className={locked} value={new Date(field.value).toLocaleDateString("en-GB")} /></Field>
               )} />
             </div>
-            <div className="mt-6"><FormTextarea control={form.control} name="reason" label={t("oldDebit.notes")} placeholder={t("oldDebit.notesHint")} className="[&_textarea]:min-h-[100px]" /></div>
+            <div className="mt-6"><FormTextarea control={form.control} name="reason" label={t("debitNote.notes")} placeholder={t("debitNote.notesHint")} className="[&_textarea]:min-h-[100px]" /></div>
           </div>
 
           <div className={box}><LinesEditor simple /></div>
@@ -84,31 +84,31 @@ export default function DebitNoteFormPage() {
           <div className="rounded-xl border border-border bg-background p-6">
             <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
               <div className="inner-box lg:col-span-2">
-                <h2 className="mb-6 text-xl font-bold text-foreground">{t("oldDebit.payments")}</h2>
+                <h2 className="mb-6 text-xl font-bold text-foreground">{t("debitNote.payments")}</h2>
                 <div className="space-y-4">
                   {payments.fields.map((f, i) => (
                     <div key={f.id} className="flex flex-col items-center gap-3 rounded-lg border border-border bg-muted/30 p-3 sm:flex-row">
                       <div className="w-full flex-1">
-                        <div className="mb-1 hidden grid-cols-2 gap-3 text-xs text-muted-foreground sm:grid"><span>{t("sales.amount")}</span><span>{t("oldDebit.paymentMethod")}</span></div>
+                        <div className="mb-1 hidden grid-cols-2 gap-3 text-xs text-muted-foreground sm:grid"><span>{t("sales.amount")}</span><span>{t("debitNote.paymentMethod")}</span></div>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><PaymentFields control={form.control} prefix={`payments.${i}`} compact /></div>
                       </div>
                       <button type="button" onClick={() => payments.remove(i)} aria-label={t("common.remove")} className="rounded-md border border-transparent p-2 text-red-500 transition-colors hover:border-red-100 hover:bg-red-50"><Trash2 size={18} /></button>
                     </div>
                   ))}
                   {overpaid && <p className="text-sm text-destructive">{t("sales.overpaid")}</p>}
-                  <Button type="button" size="lg" variant="secondary" onClick={addPayment} disabled={remaining <= 0} className="w-max rounded-lg px-4 text-sm font-medium transition-colors"><Plus size={16} strokeWidth={2} />{t("oldDebit.addPayment")}</Button>
+                  <Button type="button" size="lg" variant="secondary" onClick={addPayment} disabled={remaining <= 0} className="w-max rounded-lg px-4 text-sm font-medium transition-colors"><Plus size={16} strokeWidth={2} />{t("debitNote.addPayment")}</Button>
                 </div>
               </div>
               <aside className="summary-box">
-                <h3 className="mb-5 text-base font-semibold text-foreground">{t("oldDebit.summary")}</h3>
+                <h3 className="mb-5 text-base font-semibold text-foreground">{t("debitNote.summary")}</h3>
                 <TotalsPanel totals={totals} paid={paid} />
               </aside>
             </div>
           </div>
 
           <div className="form-footer flex flex-col-reverse items-center justify-between gap-4 sm:flex-row">
-            <Button type="button" variant="destructive" size="xl" onClick={() => nav("/sales/debit-notes")}>{t("oldDebit.cancel")}</Button>
-            <Button type="submit" size="xl" disabled={create.isPending || overpaid}>{t("oldDebit.save")}</Button>
+            <Button type="button" variant="destructive" size="xl" onClick={() => nav("/sales/debit-notes")}>{t("debitNote.cancel")}</Button>
+            <Button type="submit" size="xl" disabled={create.isPending || overpaid}>{t("debitNote.save")}</Button>
           </div>
         </div>
       </PageBox>
