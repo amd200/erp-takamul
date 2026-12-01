@@ -55,7 +55,7 @@ export function useItemLookup(lineProductIds: number[], readLines?: boolean) {
   const results = useMemo(() => (typed.trim() === "" ? [] : (found.data ?? []).filter(sellable)), [typed, found.data])
 
   const options = useMemo<SearchOption[]>(
-    () => results.map((p) => ({ id: p.id, name: i18n.language === "bn" ? p.productNameUr || p.productNameEn || p.productNameAr : i18n.language === "en" && p.productNameEn ? p.productNameEn : p.productNameAr, code: p.barcode ?? "", price: listedPrice(p) })),
+    () => results.map((p) => ({ id: p.id, name: i18n.language === "bn" || i18n.language === "ur" ? p.productNameUr || p.productNameEn || p.productNameAr : (i18n.language === "en" || i18n.language === "tr") && p.productNameEn ? p.productNameEn : p.productNameAr, code: p.barcode ?? "", price: listedPrice(p) })),
     [results, i18n.language],
   )
 

@@ -27,7 +27,7 @@ export function NamesFields() {
     <>
       <FormInput control={control} name="productNameAr" required label={t("productForm.nameAr")} placeholder={t("productForm.nameArHint")} />
       <FormInput control={control} name="productNameEn" dir="ltr" label={t("productForm.nameEn")} placeholder={t("productForm.nameEnHint")} />
-      <FormInput control={control} name="productNameUr" dir="ltr" label={t("productForm.nameUr")} placeholder={t("productForm.nameUrHint")} />
+      <FormInput control={control} name="productNameUr" dir="auto" label={t("productForm.nameUr")} placeholder={t("productForm.nameUrHint")} />
       {type !== "RawMatrial" && <FormInput control={control} name="displayOrder" type="number" label={t("productForm.displayOrder")} placeholder={t("productForm.displayOrder")} />}
     </>
   )

@@ -37,7 +37,7 @@ export function CategoryDialog({ open, onOpenChange, category }: { open: boolean
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <FormInput control={form.control} name="categoryNameAr" label={t("categories.nameAr")} required />
                 <FormInput control={form.control} name="categoryNameEn" label={t("categories.nameEn")} dir="ltr" />
-                <FormInput control={form.control} name="categoryNameUr" label={t("categories.nameUr")} dir="ltr" />
+                <FormInput control={form.control} name="categoryNameUr" label={t("categories.nameUr")} dir="auto" />
               </div>
               <div className={`grid grid-cols-1 gap-3 ${category ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
                 <FormInput control={form.control} name="displayOrder" type="number" label={t("common.displayOrder")} />

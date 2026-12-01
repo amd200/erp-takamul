@@ -66,7 +66,7 @@ export function NumberText({ value, onValue, empty, placeholder, ...rest }: { va
 
 export function FormInput<T extends FieldValues>({
   control, name, label, description, required, className, type = "text", dir, placeholder, disabled, end, labelHidden, autoComplete, readOnly, inputClassName,
-}: Base<T> & { inputClassName?: string; readOnly?: boolean; type?: "text" | "number" | "password" | "email" | "date"; dir?: "ltr" | "rtl"; placeholder?: string; disabled?: boolean; end?: ReactNode; autoComplete?: string }) {
+}: Base<T> & { inputClassName?: string; readOnly?: boolean; type?: "text" | "number" | "password" | "email" | "date"; dir?: "ltr" | "rtl" | "auto"; placeholder?: string; disabled?: boolean; end?: ReactNode; autoComplete?: string }) {
   const err = useErrorText()
   return (
     <Controller

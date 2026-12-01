@@ -31,7 +31,7 @@ export function BasicInfoSection({ branchField }: { branchField?: ReactNode }) {
         <div className="grid gap-4 sm:col-span-2 lg:grid-cols-3">
           <FormInput control={control} name="productNameAr" label={t("products.nameAr")} required />
           <FormInput control={control} name="productNameEn" label={t("products.nameEn")} dir="ltr" />
-          <FormInput control={control} name="productNameUr" label={t("products.nameUr")} dir="ltr" />
+          <FormInput control={control} name="productNameUr" label={t("products.nameUr")} dir="auto" />
         </div>
         {rules.ownBarcodeAndPrice ? (
           <div className={"grid gap-4 sm:col-span-2 lg:grid-cols-3"}>

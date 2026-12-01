@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 import { useTheme } from "@/shared/theme/ThemeProvider"
 
 /** The old system's sign-in frame (takamul2 auth pages): textured background, card + logos side by side. */
-const LANG_LABELS = { ar: "عربي", en: "English", bn: "Bangla" } as const
+const LANG_LABELS = { ar: "عربي", en: "English", bn: "Bangla", tr: "Türkçe", ur: "اردو" } as const
 
 type Props = { title: string; description?: string; onBack?: () => void; children: ReactNode }
 
@@ -13,7 +13,7 @@ export function AuthLayout({ title, description, onBack, children }: Props) {
   const { t, i18n } = useTranslation()
   const { resolved, setChoice } = useTheme()
   const isDark = resolved === "dark"
-  const lang = i18n.language === "en" || i18n.language === "bn" ? i18n.language : "ar"
+  const lang = i18n.language in LANG_LABELS ? (i18n.language as keyof typeof LANG_LABELS) : "ar"
 
   return (
     <div
@@ -29,7 +29,7 @@ export function AuthLayout({ title, description, onBack, children }: Props) {
 
       <nav className="relative z-20 flex items-center justify-between px-4 py-4 sm:px-10 sm:py-5">
         <div className={cn("flex items-center gap-3 rounded-full border px-5 py-2 text-sm font-bold", isDark ? "border-white/10 bg-white/5 text-slate-400" : "border-black/10 bg-white/70 text-slate-500")}>
-          {(["ar", "en", "bn"] as const).map((l, i) => (
+          {(["ar", "en", "bn", "tr", "ur"] as const).map((l, i) => (
             <Fragment key={l}>
               {i > 0 && <span className="opacity-40">|</span>}
               <button type="button" onClick={() => i18n.changeLanguage(l)} className={cn("font-bold transition-colors", lang === l ? "text-success" : "hover:text-success")}>

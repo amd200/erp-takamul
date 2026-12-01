@@ -295,6 +295,10 @@ html.beauty :where(button, [role="button"]):disabled { opacity: 0.65; }
   html {
     @apply font-sans;
   }
+  /* Urdu is shown in a Naskh font that covers its letters (ے ں ٹ ڈ ڑ); Cairo stays as the fallback. */
+  html:lang(ur) {
+    font-family: "Noto Naskh Arabic", "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
   body {
     @apply bg-background text-foreground;
     font-size: 14px;

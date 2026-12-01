@@ -49,7 +49,7 @@ function AdditionDialog({ open, onOpenChange, addition }: { open: boolean; onOpe
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <FormInput control={form.control} name="nameAr" label={t("additions.nameAr")} required />
                 <FormInput control={form.control} name="nameEn" label={t("additions.nameEn")} dir="ltr" />
-                <FormInput control={form.control} name="nameUr" label={t("additions.nameUr")} dir="ltr" />
+                <FormInput control={form.control} name="nameUr" label={t("additions.nameUr")} dir="auto" />
               </div>
               <Controller control={form.control} name="categoryIds" render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
