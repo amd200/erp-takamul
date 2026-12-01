@@ -1489,7 +1489,6 @@
     "barcodeCode": "كود الصنف",
     "barcodeWeight": "الوزن",
     "barcodePrice": "السعر",
-    "unsentCount": "فاتورة لم تصل للهيئة، منها {{rejected}} مرفوضة",
     "resendNow": "إعادة الإرسال الآن",
     "resending": "جارٍ الإرسال…",
     "resendResult": "تمت المحاولة لـ {{total}} فاتورة: نجح {{sent}} وفشل {{failed}}.",

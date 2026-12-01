@@ -4,7 +4,7 @@ import { http } from "@/shared/http/request"
 import { type PagedResult } from "@/shared/http/paged"
 import { idempotencyHeaders, retryWhileInProgress } from "@/shared/http/idempotency"
 import { lineAmounts } from "./totals"
-import type { InvoicePaymentItem, DebitNoteDto, DebitNoteInput, InvoiceInput, InvoiceLine, Payment, ReturnInput, SalesOrderDto, SalesOrderRow, SalesReturnDto, InvoiceQuery, DebitNoteQuery } from "./types"
+import type { InvoicePaymentItem, DebitNoteDto, DebitNoteInput, InvoiceInput, InvoiceLine, Payment, ReturnInput, SalesOrderDto, SalesReturnDto, InvoiceQuery, DebitNoteQuery } from "./types"
 import { ApiError } from "@/shared/http/ApiError"
 
 
@@ -19,11 +19,6 @@ export const invoicesApi = {
   /** One page of the A4 or POS list; search is done by the server. */
   page: async (q: InvoiceQuery) => {
     return http<PagedResult<SalesOrderDto>>("/sales-orders", { params: { Page: q.page, PageSize: q.pageSize, SearchTerm: q.searchTerm || undefined, OrderType: q.channel, IsHold: false, SortBy: q.sortBy, SortDescending: q.sortBy ? q.sortDescending : undefined } })
-  },
-  /** Recent invoices of both kinds, for the screens that pick one (returns, debit notes). */
-  list: async (): Promise<SalesOrderRow[]> => {
-    const [a4, pos] = await Promise.all((["A4", "POS"] as const).map(async (channel) => (await invoicesApi.page({ page: 1, pageSize: 100, channel })).items.map((d) => ({ ...d, channel }))))
-    return [...a4, ...pos]
   },
   get: (id: number) => http<SalesOrderDto>(`/sales-orders/${id}`),
 

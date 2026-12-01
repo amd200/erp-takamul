@@ -1489,7 +1489,6 @@
     "barcodeCode": "آئٹم کوڈ",
     "barcodeWeight": "وزن",
     "barcodePrice": "قیمت",
-    "unsentCount": "انوائسز ZATCA تک نہیں پہنچیں؛ {{rejected}} مسترد ہوئیں",
     "resendNow": "ابھی دوبارہ بھیجیں",
     "resending": "بھیجا جا رہا ہے…",
     "resendResult": "{{total}} انوائسز کی کوشش کی گئی: {{sent}} بھیجی گئیں، {{failed}} ناکام۔",

@@ -206,4 +206,3 @@ export type InvoiceQuery = { page: number; pageSize: number; searchTerm?: string
 
 export type DebitNoteQuery = { page: number; pageSize: number; searchTerm?: string; sortBy?: string; sortDescending?: boolean };
 
-export type SalesOrderRow = SalesOrderDto & { channel: Channel };

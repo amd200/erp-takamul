@@ -1489,7 +1489,6 @@
     "barcodeCode": "Ürün kodu",
     "barcodeWeight": "Ağırlık",
     "barcodePrice": "Fiyat",
-    "unsentCount": "fatura ZATCA'ya ulaşmadı; {{rejected}} tanesi reddedildi",
     "resendNow": "Şimdi yeniden gönder",
     "resending": "Gönderiliyor…",
     "resendResult": "{{total}} fatura denendi: {{sent}} gönderildi, {{failed}} başarısız.",

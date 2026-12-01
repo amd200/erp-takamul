@@ -1487,7 +1487,6 @@
     "barcodeCode": "Item cod",
     "barcodeWeight": "Ojon",
     "barcodePrice": "Dam",
-    "unsentCount": "ti chalan ZATCA-te pouchayni; {{rejected}} ti protyakhyan hoyeche",
     "resendNow": "Ekhoni abar pathan",
     "resending": "Pathano hocche…",
     "resendResult": "{{total}} ti chalan chesta kora hoyeche: {{sent}} ti pathano hoyeche, {{failed}} ti byartho.",

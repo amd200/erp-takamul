@@ -14,7 +14,6 @@ import { treasuryKeys } from "@/modules/treasuries/keys"
 export const useInvoicePage = (q: InvoiceQuery) =>
   useQuery({ queryKey: [...salesKeys.invoices, "page", q] as const, queryFn: () => invoicesApi.page(q), placeholderData: keepPreviousData })
 /** Recent invoices of both kinds, for the screens that pick one. */
-export const useInvoices = () => useQuery({ queryKey: [...salesKeys.invoices, "recent"] as const, queryFn: invoicesApi.list })
 /** One invoice, as the server sends it (items with what earlier returns took, payments, totals). */
 export const useInvoice = (id: number | undefined) =>
   useQuery({ queryKey: salesKeys.invoice(id ?? 0), queryFn: () => invoicesApi.get(id!), enabled: !!id })

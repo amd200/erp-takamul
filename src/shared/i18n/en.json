@@ -1489,7 +1489,6 @@
     "barcodeCode": "Item code",
     "barcodeWeight": "Weight",
     "barcodePrice": "Price",
-    "unsentCount": "invoices haven't reached ZATCA; {{rejected}} were rejected",
     "resendNow": "Resend now",
     "resending": "Sending…",
     "resendResult": "Tried {{total}} invoices: {{sent}} sent, {{failed}} failed.",
