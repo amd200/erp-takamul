@@ -1038,7 +1038,6 @@
     "searchReturns": "İade veya fatura no. ile ara",
     "emptyReturns": "İade yok",
     "emptyReturnsHint": "Bir faturanın işlemler menüsünden iade başlatın.",
-    "pickInvoice": "Bir fatura seçin",
     "reason": "Neden",
     "reasonHint": "ör. hasarlı paketler",
     "returnLines": "İade edilen ürünler",

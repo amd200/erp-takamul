@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { FormSelect, FormTextarea } from "@/components/form/FormFields"
+import { FormTextarea } from "@/components/form/FormFields"
 import { newIdempotencyKey, renewIfReused } from "@/shared/http/idempotency"
 import { useAppSettings } from "@/modules/settings"
 import { pickTreasury } from "@/modules/lookups/service"
@@ -16,7 +16,7 @@ import { useTreasuries } from "@/modules/treasuries/queries"
 import { LinesEditor } from "../components/LinesEditor"
 import { PaymentFields } from "../components/PaymentFields"
 import { TotalsPanel } from "../components/TotalsPanel"
-import { useCreateDebitNote, useInvoice, useInvoices } from "../queries"
+import { useCreateDebitNote, useInvoice } from "../queries"
 import { debitNoteSchema, today, type DebitNoteForm } from "../schema"
 import { editorLineOf, invoiceTotals, paidOf } from "../totals"
 import { useAutoPayment } from "../useAutoPayment"
@@ -33,7 +33,6 @@ export default function DebitNoteFormPage() {
   const nav = useNavigate()
   const [params] = useSearchParams()
   const invoiceId = Number(params.get("invoice")) || 0
-  const { data: invoices = [] } = useInvoices()
   const { data: inv } = useInvoice(invoiceId || undefined)
   const { data: treasuries = [] } = useTreasuries()
   const vault = useAppSettings().sales?.defaultSalesVault
@@ -71,12 +70,7 @@ export default function DebitNoteFormPage() {
           <div className={box}>
             <h2 className="mb-6 text-lg font-bold text-foreground">{t("oldDebit.basic")}</h2>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {invoiceId ? (
-                <Field><FieldLabel>{t("oldDebit.invoiceNumber")}</FieldLabel><Input readOnly className={locked} value={inv?.orderNumber ?? ""} /></Field>
-              ) : (
-                <FormSelect control={form.control} name="invoiceId" numeric required label={t("oldDebit.invoiceNumber")} placeholder={t("sales.pickInvoice")}
-                  options={invoices.map((i) => ({ value: String(i.id), label: `${i.orderNumber} · ${i.customerName}` }))} />
-              )}
+              <Field><FieldLabel>{t("oldDebit.invoiceNumber")}</FieldLabel><Input readOnly className={locked} value={inv?.orderNumber ?? ""} /></Field>
               <Field><FieldLabel>{t("oldDebit.customer")}</FieldLabel><Input readOnly className={locked} value={inv?.customerName ?? ""} /></Field>
               <Controller control={form.control} name="date" render={({ field }) => (
                 <Field><FieldLabel>{t("oldDebit.date")}</FieldLabel><Input readOnly className={locked} value={new Date(field.value).toLocaleDateString("en-GB")} /></Field>

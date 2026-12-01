@@ -1038,7 +1038,6 @@
     "searchReturns": "Search by return or invoice no.",
     "emptyReturns": "No returns",
     "emptyReturnsHint": "Start a return from an invoice's actions menu.",
-    "pickInvoice": "Choose an invoice",
     "reason": "Reason",
     "reasonHint": "e.g. damaged packs",
     "returnLines": "Returned items",

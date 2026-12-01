@@ -4,7 +4,7 @@ import { http } from "@/shared/http/request"
 import { type PagedResult } from "@/shared/http/paged"
 import { idempotencyHeaders, retryWhileInProgress } from "@/shared/http/idempotency"
 import { lineAmounts } from "./totals"
-import type { InvoicePaymentItem, DebitNoteDto, DebitNoteInput, InvoiceInput, InvoiceLine, Payment, ReturnInput, SalesOrderDto, SalesOrderRow, SalesReturnDto, InvoiceQuery } from "./types"
+import type { InvoicePaymentItem, DebitNoteDto, DebitNoteInput, InvoiceInput, InvoiceLine, Payment, ReturnInput, SalesOrderDto, SalesOrderRow, SalesReturnDto, InvoiceQuery, DebitNoteQuery } from "./types"
 import { ApiError } from "@/shared/http/ApiError"
 
 
@@ -90,7 +90,9 @@ export const returnsApi = {
 }
 
 export const debitNotesApi = {
-  list: (sort?: ListSort) => fetchAllPages<DebitNoteDto>("/debit-notes", { pageSize: 50, params: { ...sort } }),
+  /** One page of the list; search and sort are done by the server. */
+  page: (q: DebitNoteQuery) =>
+    http<PagedResult<DebitNoteDto>>("/debit-notes", { params: { Page: q.page, PageSize: q.pageSize, SearchTerm: q.searchTerm || undefined, SortBy: q.sortBy, SortDescending: q.sortBy ? q.sortDescending : undefined } }),
   get: (id: number) => http<DebitNoteDto>(`/debit-notes/${id}`),
   create: async (input: DebitNoteInput) => retryWhileInProgress(() => http<{ id?: number }>("/debit-notes", {
     method: "POST", headers: idempotencyHeaders(input.key),

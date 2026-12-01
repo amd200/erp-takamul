@@ -4,7 +4,7 @@ import { toast } from "sonner"
 import i18n from "@/shared/i18n"
 import { errorToast, type ListSort } from "@/shared/api/errors"
 import { debitNotesApi, invoicesApi, returnsApi } from "./service"
-import type { InvoiceQuery } from "./types"
+import type { DebitNoteQuery, InvoiceQuery } from "./types"
 import type { DebitNoteInput, InvoiceInput, Payment, ReturnInput } from "./types"
 import { salesKeys } from "./keys"
 import { customerKeys } from "@/modules/customers/keys"
@@ -25,7 +25,9 @@ export const useReturns = (sort?: ListSort) => useQuery({ queryKey: sort?.SortBy
 /** One return, as the server sends it (items with unit and tax, payments, branch, customer). */
 export const useReturn = (id: number | undefined) =>
   useQuery({ queryKey: salesKeys.return(id ?? 0), queryFn: () => returnsApi.get(id!), enabled: !!id })
-export const useDebitNotes =(sort?: ListSort) => useQuery({ queryKey: sort?.SortBy ? [...salesKeys.debitNotes, sort] : salesKeys.debitNotes, queryFn: () => debitNotesApi.list(sort), placeholderData: keepPreviousData })
+/** One page of debit notes; the previous page stays on screen while the next loads. */
+export const useDebitNotePage = (q: DebitNoteQuery) =>
+  useQuery({ queryKey: [...salesKeys.debitNotes, "page", q] as const, queryFn: () => debitNotesApi.page(q), placeholderData: keepPreviousData })
 
 // Any sales write can change invoices, returns and balances together, so each one refreshes the whole module (["sales"]).
 

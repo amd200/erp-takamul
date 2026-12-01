@@ -1038,7 +1038,6 @@
     "searchReturns": "ابحث برقم المرتجع أو الفاتورة",
     "emptyReturns": "لا توجد مرتجعات",
     "emptyReturnsHint": "أنشئ مرتجعًا من قائمة إجراءات الفاتورة.",
-    "pickInvoice": "اختر الفاتورة",
     "reason": "السبب",
     "reasonHint": "مثل: عبوات تالفة",
     "returnLines": "الأصناف المرتجعة",

@@ -204,4 +204,6 @@ export type DebitNoteInput = { invoiceId: number; date: string; reason: string; 
 
 export type InvoiceQuery = { page: number; pageSize: number; searchTerm?: string; channel: Channel; sortBy?: string; sortDescending?: boolean };
 
+export type DebitNoteQuery = { page: number; pageSize: number; searchTerm?: string; sortBy?: string; sortDescending?: boolean };
+
 export type SalesOrderRow = SalesOrderDto & { channel: Channel };
