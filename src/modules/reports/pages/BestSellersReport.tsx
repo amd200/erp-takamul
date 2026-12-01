@@ -6,21 +6,18 @@ import type { TopSellingRow } from "../types";
 import { money } from "../output";
 import { PagedReport, slice } from "../components/PagedReport";
 
-/** The best-selling items between two dates, laid out as in the current system. The server sends them in one list; they are paged here. */
+/** The best-selling items between two dates, laid out as in the current system. The server pages (it answers `[]` for an empty page). */
 export default function BestSellersReport() {
   const { t } = useTranslation();
   return (
-    <PagedReport<TopSellingRow, { rows: TopSellingRow[]; total: number }>
+    <PagedReport<TopSellingRow, Awaited<ReturnType<typeof topSelling>>>
       id="best-sellers"
       title={t("reports.top_selling_product_report")}
       icon={TrendingUp}
       filterText={(a) => `${t("reports.from")}: ${a.from} | ${t("reports.to")}: ${a.to}`}
-      read={async (a, page, size) => {
-        const all = await topSelling({ branchid: currentBranchId(), from: a.from, to: a.to });
-        return { rows: slice(all, page, size), total: all.length };
-      }}
-      rowsOf={(r) => r.rows}
-      totalOf={(r) => r.total}
+      read={(a, page, size, s) => topSelling({ branchid: currentBranchId(), from: a.from, to: a.to, Page: page, PageSize: size, SortBy: s.key, SortDescending: s.desc })}
+      rowsOf={(r) => (Array.isArray(r) ? [] : r.items)}
+      totalOf={(r) => (Array.isArray(r) ? 0 : r.totalCount)}
       rowKey={(r) => r.productId}
       cards={() => []}
       columns={[

@@ -40,7 +40,7 @@ export function StatementReport({ party }: { party: "customer" | "supplier" }) {
         const p = { from: a.from, to: a.to, Page: page, PageSize: size, type: applied.type === ALL ? undefined : applied.type }
         return customer ? customerStatement({ ...p, customerId: applied.id }) : supplierStatement({ ...p, supplierId: applied.id })
       }}
-      rowsOf={(r) => r.items} totalOf={(r) => r.totalCount} rowKey={(r, i) => `${r.docNumber}-${i}`} exportAll
+      rowsOf={(r) => r.items} totalOf={(r) => r.totalCount} rowKey={(r, i) => `${r.reference}-${i}`} exportAll
       cards={(r) => [
         { title: t("reports.total_debtor"), value: money(r?.totalDebit), suffix: sar, icon: Wallet, color: "orange" },
         { title: t(customer ? "reports.total_collections" : "reports.total_payments"), value: money(r?.totalCredit), suffix: sar, icon: Banknote, color: "teal" },
@@ -48,16 +48,16 @@ export function StatementReport({ party }: { party: "customer" | "supplier" }) {
       ]}
       columns={[
         { id: "date", header: t("reports.date"), cell: (r) => <span className="text-sm whitespace-nowrap">{dayText(r.date)}</span> },
-        { id: "type", header: t("reports.type"), cell: (r) => <span className="text-sm font-medium">{r.transactionType}</span> },
-        { id: "ref", header: t("reports.reference"), cell: (r) => <span className="text-sm font-medium">{r.docNumber}</span> },
+        { id: "type", header: t("reports.type"), cell: (r) => <span className="text-sm font-medium">{r.type}</span> },
+        { id: "ref", header: t("reports.reference"), cell: (r) => <span className="text-sm font-medium">{r.reference}</span> },
         { id: "debit", header: t("reports.debtor"), cell: (r) => <span className="text-sm text-red-500">{r.debit > 0 ? money(r.debit) : "-"}</span> },
         { id: "credit", header: t("reports.creditor"), cell: (r) => <span className="text-sm text-green-600">{r.credit > 0 ? money(r.credit) : "-"}</span> },
         { id: "balance", header: t("reports.balance"), cell: (r) => <span className={`text-sm font-semibold ${r.balance >= 0 ? "text-blue-600" : "text-red-500"}`}>{money(r.balance)}</span> },
       ]}
       outColumns={[
         { header: t("reports.date"), value: (r) => dayText(r.date) },
-        { header: t("reports.type"), value: (r) => r.transactionType },
-        { header: t("reports.reference"), value: (r) => r.docNumber },
+        { header: t("reports.type"), value: (r) => r.type },
+        { header: t("reports.reference"), value: (r) => r.reference },
         { header: t("reports.debtor"), value: (r) => (r.debit > 0 ? money(r.debit) : "-") },
         { header: t("reports.creditor"), value: (r) => (r.credit > 0 ? money(r.credit) : "-") },
         { header: t("reports.balance"), value: (r) => money(r.balance) },

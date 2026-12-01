@@ -12,7 +12,7 @@ export default function ProfitReport() {
   const { t } = useTranslation()
   const lines = (r: Awaited<ReturnType<typeof profitReport>>): Line[] => [
     { id: "sales", label: t("reports.total_sales"), value: r.totalSales },
-    { id: "cost", label: t("reports.cost_of_total_sales"), value: r.totalCost },
+    { id: "cost", label: t("reports.cost_of_total_sales"), value: r.totalCostOfSales },
     { id: "gross", label: t("reports.gross_profit"), value: r.grossProfit, strong: true },
     { id: "expenses", label: t("reports.total_expenses"), value: r.totalExpenses },
     { id: "net", label: t("reports.net_profit"), value: r.netProfit, strong: true },

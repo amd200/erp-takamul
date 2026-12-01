@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Receipt, Users } from "lucide-react"
+import { Package, Receipt, Users } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { useCustomers, useSuppliers } from "@/modules/lookups/service"
 import { currentBranchId } from "@/shared/auth/currentBranchId"
@@ -22,7 +22,7 @@ export function PartyItemsReport({ party }: { party: "customer" | "supplier" }) 
   const [applied, setApplied] = useState("")
   const name = options.find((o) => o.value === applied)?.label ?? ""
   const lines = (r: { items: PartyInvoice[] }): Line[] =>
-    r.items.flatMap((inv) => (inv.items.length ? inv.items : [{ productName: "", quantity: 0 }]).map((l, i) => ({ key: `${inv.invoiceId}-${i}`, date: inv.date, invoiceNumber: inv.invoiceNumber, productName: l.productName, quantity: l.quantity })))
+    r.items.flatMap((inv) => (inv.items.length ? inv.items : [{ productId: 0, productName: "", quantity: 0, lineTotal: 0 }]).map((l, i) => ({ key: `${inv.invoiceNumber}-${i}`, date: inv.date, invoiceNumber: inv.invoiceNumber, productName: l.productName, quantity: l.quantity })))
 
   const extra = <SelectFilter label={t(customer ? "reports.customer_name" : "reports.supplier_name")} value={id} onChange={setId} options={options} placeholder={t(customer ? "reports.select_customer" : "reports.select_supplier")} />
   return (
@@ -35,7 +35,10 @@ export function PartyItemsReport({ party }: { party: "customer" | "supplier" }) 
         ? customerSalesDetails({ branchid: currentBranchId(), customerId: applied, from: a.from, to: a.to, Page: page, PageSize: size })
         : supplierPurchaseDetails({ branchid: currentBranchId(), supplierId: applied, from: a.from, to: a.to, Page: page, PageSize: size })}
       rowsOf={lines} totalOf={(r) => r.totalCount} rowKey={(r) => r.key}
-      cards={(r) => [{ title: t("reports.total_invoices"), value: (r?.totalCount ?? 0).toLocaleString("en-US"), icon: Receipt, color: "blue" }]}
+      cards={(r) => [
+        { title: t("reports.total_invoices"), value: (r?.totalInvoices ?? 0).toLocaleString("en-US"), icon: Receipt, color: "orange" },
+        { title: t("reports.total_quantity"), value: (r?.totalQuantity ?? 0).toLocaleString("en-US"), icon: Package, color: "teal" },
+      ]}
       columns={[
         { id: "date", header: t("reports.date"), cell: (r) => <span className="text-sm whitespace-nowrap">{dayText(r.date)}</span> },
         { id: "number", header: t("reports.invoice_number"), cell: (r) => <span className="text-sm font-medium">{r.invoiceNumber}</span> },
