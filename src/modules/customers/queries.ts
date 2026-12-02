@@ -43,3 +43,6 @@ export const useDeleteCustomer = () => {
     onError: (e) => errorToast(e, "common.deleteFailed"),
   })
 }
+
+/** Every customer, for pickers; cached apart from the sortable list. */
+export const useCustomers = () => useQuery({ queryKey: customerKeys.refs, queryFn: () => customersApi.list() })

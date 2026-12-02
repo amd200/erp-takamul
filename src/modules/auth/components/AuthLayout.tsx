@@ -3,6 +3,7 @@ import { ArrowRight, Check, ChevronDown, Globe, Moon, Sun } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { useLanguages, useSignedOutSettings } from "@/modules/settings"
 import { useTheme } from "@/shared/theme/ThemeProvider"
 
 /** The old system's sign-in frame (takamul2 auth pages): textured background, card + logos side by side. */
@@ -14,6 +15,7 @@ export function AuthLayout({ title, description, onBack, children }: Props) {
   const { t, i18n } = useTranslation()
   const { resolved, setChoice } = useTheme()
   const isDark = resolved === "dark"
+  const languages = useLanguages(useSignedOutSettings())
   const lang = i18n.language in LANG_LABELS ? (i18n.language as keyof typeof LANG_LABELS) : "ar"
 
   return (
@@ -45,7 +47,7 @@ export function AuthLayout({ title, description, onBack, children }: Props) {
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="min-w-40">
-            {(["ar", "en", "bn", "tr", "ur"] as const).map((l) => (
+            {languages.map(({ code: l }) => (
               <DropdownMenuItem key={l} onSelect={() => i18n.changeLanguage(l)} className={cn("font-bold", lang === l && "text-success focus:text-success")}>
                 {LANG_LABELS[l]}
                 {lang === l && <Check className="ms-auto text-success" />}

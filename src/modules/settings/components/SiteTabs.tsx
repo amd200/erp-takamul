@@ -1,8 +1,10 @@
+import { useWatch } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { FormInput, FormSelect } from "@/components/form/FormFields"
+import { LANGUAGES } from "@/shared/i18n"
 import { useAppSettings } from "../queries"
 import { PRINTERS } from "../service"
-import { Choice, useLabel, type FieldsProps } from "./fields"
+import { Choice, Flag, useLabel, type FieldsProps } from "./fields"
 
 /** The fields of each site-settings tab. Names are the server's. */
 const Grid = ({ children }: { children: React.ReactNode }) => <div className="grid grid-cols-1 gap-8 md:grid-cols-2">{children}</div>
@@ -12,6 +14,21 @@ export function TobaccoFields({ form: { control } }: FieldsProps) {
   // No tobacco fee when the branch is tax exempt.
   if (useAppSettings().taxSetting?.taxSetting === "Exempt") return null
   return <Grid><FormInput control={control} name="tobaccoFees.tobaccoFees" type="number" required label={label("tobaccoFees")} /></Grid>
+}
+
+export function LanguagesFields({ form: { control } }: FieldsProps) {
+  const { t } = useTranslation()
+  const values: Record<string, boolean> = useWatch({ control, name: "languagesTab" }) ?? {}
+  const on = LANGUAGES.filter((l) => values[l.setting])
+  return (
+    <Grid>
+      {LANGUAGES.map(({ setting }) => {
+        // The last language still on cannot be switched off.
+        const last = on.length === 1 && on[0].setting === setting
+        return <Flag key={setting} control={control} name={`languagesTab.${setting}`} disabled={last} hint={last ? t("validation.oneLanguage") : undefined} />
+      })}
+    </Grid>
+  )
 }
 
 export function PrintRoutingFields({ form: { control } }: FieldsProps) {

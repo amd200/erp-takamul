@@ -1,5 +1,5 @@
 import type { ComponentType } from "react"
-import { BellRing, Barcode, ChefHat, Clock, Coins, CreditCard, DollarSign, FileText, Grid3x3, Mail, MessageCircle, Monitor, Package, Percent, Printer, Receipt, Scissors, Send, ShoppingCart, SlidersHorizontal, Star, Tag, Truck, Type, Users, type LucideIcon } from "lucide-react"
+import { BellRing, Barcode, ChefHat, Clock, Coins, CreditCard, DollarSign, FileText, Grid3x3, Languages, Mail, MessageCircle, Monitor, Package, Percent, Printer, Receipt, Scissors, Send, ShoppingCart, SlidersHorizontal, Star, Tag, Truck, Type, Users, type LucideIcon } from "lucide-react"
 import type { ZodObject } from "zod"
 import { P, type Permission } from "@/shared/permissions/permissions"
 import type { FieldsProps } from "./components/fields"
@@ -41,6 +41,7 @@ export const TABS: Tab[] = [
   { id: "category_discounts", page: "sales", icon: Tag, perm: P.settings.sales },
 
   { id: "tobacco", page: "system", icon: Percent, perm: P.settings.company, schema: s.tobaccoSchema, empty: s.emptyTobacco, Fields: site.TobaccoFields },
+  { id: "languages", page: "system", icon: Languages, perm: P.settings.company, schema: s.languagesSchema, empty: s.emptyLanguages, Fields: site.LanguagesFields },
   { id: "print_routing", page: "system", icon: Printer, perm: P.settings.printing, schema: s.printRoutingSchema, empty: s.emptyPrintRouting, Fields: site.PrintRoutingFields },
   { id: "delivery_companies", page: "system", icon: Truck, perm: P.settings.sales },
   { id: "currencies", page: "system", icon: Coins, perm: P.settings.sales },

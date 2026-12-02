@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { pickTreasury } from "@/modules/lookups/service"
+import { pickTreasury, useTreasuryList } from "@/modules/treasuries/queries"
 import { useAppSettings } from "@/modules/settings"
-import { useTreasuryList } from "@/modules/treasuries/queries"
 import type { PosPayment } from "../types"
 
 export type PaymentProps = {

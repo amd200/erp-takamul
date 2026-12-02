@@ -4,10 +4,9 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { LANGUAGES } from "@/shared/i18n"
 import { useTheme } from "@/shared/theme/ThemeProvider"
-import { useEmployees } from "@/modules/lookups/service"
-import { useAppSettings } from "@/modules/settings"
+import { useEmployees } from "@/modules/employees/queries"
+import { useAppSettings, useLanguages } from "@/modules/settings"
 import { useFreeTables, useTables } from "@/modules/tables/queries"
 import { useDeliveryCompanies, useHeldOrders } from "../queries"
 import { usePosStore } from "../store"
@@ -28,6 +27,7 @@ export function useOrderTypes() {
  */
 export function CartHeader({ onShift }: { onShift: () => void }) {
   const { t, i18n } = useTranslation()
+  const languages = useLanguages(useAppSettings())
   const { resolved, setChoice } = useTheme()
   const settings = useAppSettings()
   const orderType = usePosStore((s) => s.orderType)
@@ -83,7 +83,7 @@ export function CartHeader({ onShift }: { onShift: () => void }) {
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-8" aria-label={t("topbar.language")}><Globe className="size-4" /></Button></DropdownMenuTrigger>
           <DropdownMenuContent align="start">
-            {LANGUAGES.map((l) => <DropdownMenuItem key={l.code} onClick={() => i18n.changeLanguage(l.code)} className="flex items-center justify-between"><span>{l.label}</span>{i18n.language === l.code && <Check size={14} className="text-primary" />}</DropdownMenuItem>)}
+            {languages.map((l) => <DropdownMenuItem key={l.code} onClick={() => i18n.changeLanguage(l.code)} className="flex items-center justify-between"><span>{l.label}</span>{i18n.language === l.code && <Check size={14} className="text-primary" />}</DropdownMenuItem>)}
           </DropdownMenuContent>
         </DropdownMenu>
 

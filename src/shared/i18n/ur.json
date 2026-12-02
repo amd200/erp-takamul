@@ -878,7 +878,8 @@
     "phoneRequired": "فون نمبر ضروری ہے",
     "timeRequired": "وقت ضروری ہے",
     "companionNameRequired": "ساتھی کا نام ضروری ہے",
-    "otpLength": "6 ہندسوں کا کوڈ درج کریں"
+    "otpLength": "6 ہندسوں کا کوڈ درج کریں",
+    "oneLanguage": "کم از کم ایک زبان فعال رہنی چاہیے"
   },
   "sales": {
     "a4Title": "A4 انوائسز",
@@ -1530,7 +1531,8 @@
       "taxes": "ٹیکس کی فہرست",
       "tax_exemption_reasons": "استثنا کی وجوہات",
       "money": "کرنسی اور نمبرز",
-      "notifications": "اطلاعات"
+      "notifications": "اطلاعات",
+      "languages": "زبانیں"
     },
     "sd": {
       "company": "ٹیکس کا مرحلہ اور سسٹم میں رقوم کیسے ظاہر ہوں۔",
@@ -1739,7 +1741,12 @@
       "earnedPoints": "حاصل کردہ پوائنٹس",
       "minimumRedemptionInvoiceAmount": "کم از کم انوائس رقم",
       "redemptionPoints": "استعمال شدہ پوائنٹس",
-      "redemptionDiscountAmount": "مساوی رعایت کی رقم"
+      "redemptionDiscountAmount": "مساوی رعایت کی رقم",
+      "enableArabicLanguage": "عربی",
+      "enableEnglishLanguage": "انگریزی",
+      "enableBanglaLanguage": "بنگالی",
+      "enableTurkishLanguage": "ترکی",
+      "enableUrduLanguage": "اردو"
     },
     "o": {
       "taxSetting": {

@@ -14,7 +14,7 @@ import { activeBranchId, canManageAllBranches, useAuthStore, useBranchChoice } f
 import { newIdempotencyKey, renewIfReused } from "@/shared/http/idempotency"
 import { useAppSettings } from "@/modules/settings"
 import { useBranchList } from "@/modules/branches/queries"
-import { useWarehouses } from "@/modules/lookups/service"
+import { useWarehouses } from "@/modules/warehouses/queries"
 import { InvoiceDiscount } from "@/modules/pos/shared/InvoiceDiscount"
 import { PartyPicker } from "@/modules/pos/shared/PartyPicker"
 import { useScanner } from "@/modules/pos/shared/useScanner"

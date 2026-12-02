@@ -43,3 +43,6 @@ export const useDeleteSupplier = () => {
     onError: (e) => errorToast(e, "common.deleteFailed"),
   })
 }
+
+/** Every supplier, for pickers; cached apart from the sortable list. */
+export const useSuppliers = () => useQuery({ queryKey: supplierKeys.refs, queryFn: () => suppliersApi.list() })

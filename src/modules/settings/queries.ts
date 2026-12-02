@@ -29,6 +29,9 @@ export const useAppSettingsQuery = () => {
 
 export const useAppSettings = () => useAppSettingsQuery().data ?? settingsApi.snapshot()
 
+/** The settings as the sign-in pages read them, before anyone is signed in. A failure leaves every language offered. */
+export const useSignedOutSettings = () => useQuery({ queryKey: settingsKeys.signedOut, queryFn: settingsApi.get, retry: false }).data
+
 /** Saves a form's changed fields (see `settingsApi.save`). */
 export function useSaveTab() {
   const qc = useQueryClient()

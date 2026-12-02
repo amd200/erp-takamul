@@ -4,8 +4,7 @@ import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { useAppSettings } from "@/modules/settings"
-import { LANGUAGES } from "@/shared/i18n"
+import { useAppSettings, useLanguages } from "@/modules/settings"
 import { useTheme } from "@/shared/theme/ThemeProvider"
 
 const tool = "size-7 border-pos-purchase text-pos-purchase transition-colors hover:bg-pos-purchase hover:text-pos-purchase-foreground dark:border-border dark:text-foreground dark:hover:bg-muted dark:hover:text-foreground"
@@ -23,6 +22,7 @@ const Fact = ({ label, value }: { label: string; value: string }) => (
  */
 export function PurchaseBar({ invoiceNumber, shiftId }: { invoiceNumber: string; shiftId?: number }) {
   const { t, i18n } = useTranslation()
+  const languages = useLanguages(useAppSettings())
   const { resolved, setChoice } = useTheme()
   const beauty = useAppSettings().salonsTab?.beautyTheme === true
   const [full, setFull] = useState(!!document.fullscreenElement)
@@ -44,7 +44,7 @@ export function PurchaseBar({ invoiceNumber, shiftId }: { invoiceNumber: string;
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button type="button" variant="outline" size="icon" className={tool} aria-label={t("topbar.language")}><Globe size={13} /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              {LANGUAGES.map((l) => <DropdownMenuItem key={l.code} onSelect={() => i18n.changeLanguage(l.code)}>{l.label}{i18n.language === l.code && <Check className="ms-auto" />}</DropdownMenuItem>)}
+              {languages.map((l) => <DropdownMenuItem key={l.code} onSelect={() => i18n.changeLanguage(l.code)}>{l.label}{i18n.language === l.code && <Check className="ms-auto" />}</DropdownMenuItem>)}
             </DropdownMenuContent>
           </DropdownMenu>
           {!beauty && (

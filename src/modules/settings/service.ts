@@ -30,6 +30,7 @@ const ENDPOINT: Record<GroupKey, string> = {
   suppliersTab: "/Settings/tabs/suppliers",
   appearanceTab: "/Settings/tabs/appearance",
   notificationsTab: "/Settings/tabs/notifications",
+  languagesTab: "/Settings/tabs/languages",
   // settings no tab carries yet
   sales: "/Settings/sales",
   print: "/Settings/Printting",

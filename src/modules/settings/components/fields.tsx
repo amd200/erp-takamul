@@ -18,14 +18,14 @@ export function useLabel() {
 const Star = () => <span className="text-red-500">*</span>
 
 /** An on/off setting, drawn as the old system does: a تمكين / تعطيل select. Other words can replace them. */
-export function Flag({ control, name, on, off, hint }: { control: Control<FieldValues>; name: string; on?: string; off?: string; hint?: string }) {
+export function Flag({ control, name, on, off, hint, disabled }: { control: Control<FieldValues>; name: string; on?: string; off?: string; hint?: string; disabled?: boolean }) {
   const { t } = useTranslation()
   const label = useLabel()
   return (
     <Controller control={control} name={name} render={({ field }) => (
       <Field>
         <FieldLabel htmlFor={name} className="gap-x-0">{label(name)}&nbsp;<Star /></FieldLabel>
-        <Select value={field.value === true ? "on" : "off"} onValueChange={(v) => field.onChange(v === "on")}>
+        <Select disabled={disabled} value={field.value === true ? "on" : "off"} onValueChange={(v) => field.onChange(v === "on")}>
           <SelectTrigger id={name} className="w-full"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="on">{on ?? t("settings.enable")}</SelectItem>

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 import type { Column } from "@/components/DataTable"
-import { useBranches } from "@/modules/lookups/service"
+import { useBranches } from "@/modules/branches/queries"
 import { canManageAllBranches, useAuthStore } from "@/shared/auth/authStore"
 
 /**

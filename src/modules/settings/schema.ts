@@ -196,6 +196,14 @@ export const emptyItems: z.infer<typeof itemsSchema> = {
 }
 
 // ---- site settings
+export const languagesSchema = z.object({
+  languagesTab: z.object({ enableArabicLanguage: flag, enableEnglishLanguage: flag, enableBanglaLanguage: flag, enableTurkishLanguage: flag, enableUrduLanguage: flag })
+    .refine((v) => Object.values(v).some(Boolean), { message: "validation.oneLanguage" }),
+})
+export const emptyLanguages: z.infer<typeof languagesSchema> = {
+  languagesTab: { enableArabicLanguage: true, enableEnglishLanguage: true, enableBanglaLanguage: true, enableTurkishLanguage: true, enableUrduLanguage: true },
+}
+
 export const tobaccoSchema = z.object({ tobaccoFees: z.object({ tobaccoFees: z.number({ error: "validation.number" }).min(0, "validation.min0").max(100, "validation.percentMax") }) })
 export const emptyTobacco: z.infer<typeof tobaccoSchema> = { tobaccoFees: { tobaccoFees: 0 } }
 

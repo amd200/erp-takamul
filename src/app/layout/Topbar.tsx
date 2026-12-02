@@ -8,9 +8,8 @@ import {
 import { cn } from "@/lib/utils"
 import { Can } from "@/shared/permissions/usePermission"
 import { P } from "@/shared/permissions/permissions"
-import { LANGUAGES } from "@/shared/i18n"
 import { useSession } from "@/shared/session/session"
-import { useAppSettings } from "@/modules/settings"
+import { useAppSettings, useLanguages } from "@/modules/settings"
 import { useLogout } from "@/modules/auth/queries"
 import { ChangePasswordDialog } from "@/modules/users/components/ChangePasswordDialog"
 import { AssistantPanel } from "@/modules/assistant/components/AssistantPanel"
@@ -31,6 +30,7 @@ const quickItem = "bg-amber-50 text-amber-700 hover:bg-amber-100 hover:text-ambe
 /** The bar: the branch picker, three quick-action buttons and a row of round icon buttons. */
 export function Topbar() {
   const { t, i18n } = useTranslation()
+  const languages = useLanguages(useAppSettings())
   const { choice, resolved, setChoice } = useTheme()
   const { user } = useSession()
   const postype = useAppSettings().salesScreenTab?.postype
@@ -85,7 +85,7 @@ export function Topbar() {
             <Button variant="ghost" size="icon-lg" className="rounded-full max-sm:size-9" aria-label={t("topbar.language")}><Globe /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {LANGUAGES.map((l) => (
+            {languages.map((l) => (
               <DropdownMenuItem key={l.code} onSelect={() => i18n.changeLanguage(l.code)}>
                 {l.label}{i18n.language === l.code && <Check className="ms-auto" />}
               </DropdownMenuItem>

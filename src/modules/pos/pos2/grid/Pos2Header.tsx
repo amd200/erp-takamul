@@ -1,5 +1,5 @@
 import { useState } from "react"
-import type { EmployeeDto } from "@/modules/lookups/types"
+import type { Employee } from "@/modules/employees/types"
 import { Link } from "react-router-dom"
 import { CalendarDays, Check, Eye, FileText, Globe, Hash, Home, Maximize, Monitor, Moon, Pause, Plus, Sun } from "lucide-react"
 import { useTranslation } from "react-i18next"
@@ -8,9 +8,8 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { LANGUAGES } from "@/shared/i18n"
 import { useTheme } from "@/shared/theme/ThemeProvider"
-import { useAppSettings } from "@/modules/settings"
+import { useAppSettings, useLanguages } from "@/modules/settings"
 import { CashDrawerButton } from "../../shared/CashDrawerButton"
 import { CustomerPicker } from "../../shared/CustomerPicker"
 
@@ -27,7 +26,7 @@ type Props = {
   onCustomer: (id: number | null, name: string) => void
   onAddCustomer: () => void
   balance: string | null
-  employees: EmployeeDto[] | null
+  employees: Employee[] | null
   employeeId: number | null
   onEmployee: (id: number | null) => void
   note: string
@@ -47,6 +46,7 @@ type Props = {
  */
 export function Pos2Header(p: Props) {
   const { t, i18n } = useTranslation()
+  const languages = useLanguages(useAppSettings())
   const { resolved, setChoice } = useTheme()
   const beauty = useAppSettings().salonsTab?.beautyTheme === true
   const date = new Intl.DateTimeFormat(i18n.language === "bn" ? "en" : i18n.language, { weekday: "long", day: "numeric", month: "long", year: "numeric", numberingSystem: "latn" }).format(new Date())
@@ -78,7 +78,7 @@ export function Pos2Header(p: Props) {
                     <Button type="button" variant="outline" size="icon" className={toolButton} aria-label={t("topbar.language")}><Globe size={12.75} strokeWidth={1.9} /></Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start">
-                    {LANGUAGES.map((l) => <DropdownMenuItem key={l.code} onSelect={() => i18n.changeLanguage(l.code)}>{l.label}{i18n.language === l.code && <Check className="ms-auto" />}</DropdownMenuItem>)}
+                    {languages.map((l) => <DropdownMenuItem key={l.code} onSelect={() => i18n.changeLanguage(l.code)}>{l.label}{i18n.language === l.code && <Check className="ms-auto" />}</DropdownMenuItem>)}
                   </DropdownMenuContent>
                 </DropdownMenu>
                 {!beauty && (

@@ -6,12 +6,13 @@ import bn from "./bn.json"
 import tr from "./tr.json"
 import ur from "./ur.json"
 
+/** `setting` is the switch that offers the language (Settings, `languagesTab`). */
 export const LANGUAGES = [
-  { code: "ar", label: "العربية", dir: "rtl" },
-  { code: "en", label: "English", dir: "ltr" },
-  { code: "bn", label: "Bangla", dir: "ltr", htmlLang: "bn-Latn" },
-  { code: "tr", label: "Türkçe", dir: "ltr" },
-  { code: "ur", label: "اردو", dir: "rtl" },
+  { code: "ar", setting: "enableArabicLanguage", label: "العربية", dir: "rtl" },
+  { code: "en", setting: "enableEnglishLanguage", label: "English", dir: "ltr" },
+  { code: "bn", setting: "enableBanglaLanguage", label: "Bangla", dir: "ltr", htmlLang: "bn-Latn" },
+  { code: "tr", setting: "enableTurkishLanguage", label: "Türkçe", dir: "ltr" },
+  { code: "ur", setting: "enableUrduLanguage", label: "اردو", dir: "rtl" },
 ] as const
 export type Lang = (typeof LANGUAGES)[number]["code"]
 

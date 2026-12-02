@@ -880,7 +880,8 @@
     "phoneRequired": "Fon number prayojon",
     "timeRequired": "Samay prayojon",
     "companionNameRequired": "সঙ্গীর নাম আবশ্যক",
-    "otpLength": "6 sonkhyar cod likhun"
+    "otpLength": "6 sonkhyar cod likhun",
+    "oneLanguage": "Kompokkhe ekti bhasha chalu rakhte hobe"
   },
   "sales": {
     "a4Title": "A4 chalan",
@@ -1528,7 +1529,8 @@
       "taxes": "Tax talika",
       "tax_exemption_reasons": "Kor charer karon",
       "money": "Mudra ebong songkha",
-      "notifications": "Notification"
+      "notifications": "Notification",
+      "languages": "Bhasha"
     },
     "sd": {
       "company": "Tax dhap ebong system-e poriman kibhabe dekhabe.",
@@ -1737,7 +1739,12 @@
       "earnedPoints": "Orjito point",
       "minimumRedemptionInvoiceAmount": "Nunotom invoice poriman",
       "redemptionPoints": "Redeem kora point",
-      "redemptionDiscountAmount": "Somotullo discount-er poriman"
+      "redemptionDiscountAmount": "Somotullo discount-er poriman",
+      "enableArabicLanguage": "Arabi",
+      "enableEnglishLanguage": "Ingreji",
+      "enableBanglaLanguage": "Bangla",
+      "enableTurkishLanguage": "Turki",
+      "enableUrduLanguage": "Urdu"
     },
     "o": {
       "taxSetting": {

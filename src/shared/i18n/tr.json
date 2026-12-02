@@ -878,7 +878,8 @@
     "phoneRequired": "Telefon numarası zorunludur",
     "timeRequired": "Saat zorunludur",
     "companionNameRequired": "Refakatçi adı zorunludur",
-    "otpLength": "6 haneli kodu girin"
+    "otpLength": "6 haneli kodu girin",
+    "oneLanguage": "En az bir dil etkin kalmalıdır"
   },
   "sales": {
     "a4Title": "A4 faturalar",
@@ -1530,7 +1531,8 @@
       "taxes": "Vergi listesi",
       "tax_exemption_reasons": "Muafiyet nedenleri",
       "money": "Para birimi ve sayılar",
-      "notifications": "Bildirimler"
+      "notifications": "Bildirimler",
+      "languages": "Diller"
     },
     "sd": {
       "company": "Vergi aşaması ve tutarların sistemde nasıl görüneceği.",
@@ -1739,7 +1741,12 @@
       "earnedPoints": "Kazanılan puan",
       "minimumRedemptionInvoiceAmount": "Minimum fatura tutarı",
       "redemptionPoints": "Kullanılan puan",
-      "redemptionDiscountAmount": "Karşılık gelen indirim tutarı"
+      "redemptionDiscountAmount": "Karşılık gelen indirim tutarı",
+      "enableArabicLanguage": "Arapça",
+      "enableEnglishLanguage": "İngilizce",
+      "enableBanglaLanguage": "Bengalce",
+      "enableTurkishLanguage": "Türkçe",
+      "enableUrduLanguage": "Urduca"
     },
     "o": {
       "taxSetting": {

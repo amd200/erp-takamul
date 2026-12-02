@@ -878,7 +878,8 @@
     "phoneRequired": "The phone number is required",
     "timeRequired": "The time is required",
     "companionNameRequired": "Companion name is required",
-    "otpLength": "Enter the 6-digit code"
+    "otpLength": "Enter the 6-digit code",
+    "oneLanguage": "At least one language must stay enabled"
   },
   "sales": {
     "a4Title": "A4 invoices",
@@ -1530,7 +1531,8 @@
       "taxes": "Tax list",
       "tax_exemption_reasons": "Exemption reasons",
       "money": "Currency and numbers",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "languages": "Languages"
     },
     "sd": {
       "company": "Tax phase and how amounts appear across the system.",
@@ -1739,7 +1741,12 @@
       "earnedPoints": "Points earned",
       "minimumRedemptionInvoiceAmount": "Minimum invoice amount",
       "redemptionPoints": "Points redeemed",
-      "redemptionDiscountAmount": "Equivalent discount amount"
+      "redemptionDiscountAmount": "Equivalent discount amount",
+      "enableArabicLanguage": "Arabic",
+      "enableEnglishLanguage": "English",
+      "enableBanglaLanguage": "Bangla",
+      "enableTurkishLanguage": "Turkish",
+      "enableUrduLanguage": "Urdu"
     },
     "o": {
       "taxSetting": {

@@ -49,3 +49,6 @@ function useTreasuryMutation<A>(fn: (a: A) => Promise<unknown>, ok: string) {
 export const useTransfer = () => useTreasuryMutation((t: TransferInput) => treasuriesApi.transfer(t), "treasuries.transferred")
 export const useDeleteTransfer = () => useTreasuryMutation((id: number) => treasuriesApi.deleteTransfer(id), "common.deleted")
 export const useCashMove = () => useTreasuryMutation(treasuriesApi.cashMove, "common.saved")
+
+/** The treasury a new payment starts on: the one chosen in Settings (default sales / purchases treasury) when it is in `list`, else the first. */
+export const pickTreasury = <T extends { id: number }>(list: T[], preferred: unknown) => list.find((x) => x.id === Number(preferred)) ?? list[0]

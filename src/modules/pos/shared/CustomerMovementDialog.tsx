@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Pager } from "@/components/Pager"
 import { formatDateTime, formatDay, formatMoney, formatNumber } from "@/lib/format"
 import { useCurrency, CurrencySymbol } from "@/modules/settings"
-import { useCustomers } from "@/modules/lookups/service"
+import { useCustomers } from "@/modules/customers/queries"
 import { excelReport, printReport, type OutputColumn } from "@/modules/reports/output"
 import { useCustomerMovement } from "@/modules/reports/queries"
 import { customerMovementAll } from "@/modules/reports/service"

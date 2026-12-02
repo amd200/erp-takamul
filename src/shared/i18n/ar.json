@@ -878,7 +878,8 @@
     "phoneRequired": "رقم الهاتف مطلوب",
     "timeRequired": "الساعة مطلوبة",
     "companionNameRequired": "اسم المرافق مطلوب",
-    "otpLength": "أدخل الرمز المكون من 6 أرقام"
+    "otpLength": "أدخل الرمز المكون من 6 أرقام",
+    "oneLanguage": "يجب تفعيل لغة واحدة على الأقل"
   },
   "sales": {
     "a4Title": "مبيعات A4",
@@ -1530,7 +1531,8 @@
       "taxes": "قائمة الضرايب",
       "tax_exemption_reasons": "أسباب الإعفاء",
       "money": "العملة والأرقام",
-      "notifications": "الإشعارات"
+      "notifications": "الإشعارات",
+      "languages": "اللغات"
     },
     "sd": {
       "company": "مرحلة الضريبة وطريقة عرض المبالغ في كل النظام.",
@@ -1739,7 +1741,12 @@
       "earnedPoints": "عدد النقاط المكتسبة",
       "minimumRedemptionInvoiceAmount": "أقل مبلغ للفاتورة",
       "redemptionPoints": "عدد النقاط المستبدلة",
-      "redemptionDiscountAmount": "مبلغ الخصم المقابل"
+      "redemptionDiscountAmount": "مبلغ الخصم المقابل",
+      "enableArabicLanguage": "اللغة العربية",
+      "enableEnglishLanguage": "اللغة الإنجليزية",
+      "enableBanglaLanguage": "اللغة البنغالية",
+      "enableTurkishLanguage": "اللغة التركية",
+      "enableUrduLanguage": "اللغة الأردية"
     },
     "o": {
       "taxSetting": {

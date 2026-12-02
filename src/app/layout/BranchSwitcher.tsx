@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { canManageAllBranches, headerBranchId, useAuthStore, useBranchChoice } from "@/shared/auth/authStore"
-import { useBranches } from "@/modules/lookups/service"
+import { useBranches } from "@/modules/branches/queries"
 import { settingsKeys } from "@/modules/settings/keys"
 
 /**
