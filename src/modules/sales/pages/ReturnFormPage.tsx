@@ -64,7 +64,8 @@ export default function ReturnFormPage() {
         quantity: l.remainingQuantity ?? 0,
         unitPrice: l.unitPrice ?? 0,
         taxPercentage: l.taxPercentage ?? 0,
-        taxCalculation: l.taxCalculation === 1 ? (1 as const) : (2 as const),
+        // The saved unit price is always before tax, whatever the item's own tax method is.
+        taxCalculation: l.taxCalculation === 1 || l.taxCalculation === 2 || l.taxCalculation === 3 ? l.taxCalculation : 1,
         discountKind: l.discountPercentage ? ("percent" as const) : ("value" as const),
         discount: l.discountPercentage || (l.discountValue ?? 0) * l.quantity,
       })),
@@ -184,7 +185,7 @@ export default function ReturnFormPage() {
                   <div key={f.id} className={cn("grid grid-cols-1 items-center gap-3 rounded-xl border border-border bg-muted/40 p-4 md:min-w-[900px] md:rounded-none md:border-none md:bg-transparent md:p-2", cols)}>
                     <div className="font-semibold">{rows[i]?.productName}</div>
                     <span className="block rounded-md bg-muted px-3 py-2.5 text-center">{rows[i]?.unitName || "-"}</span>
-                    <Input disabled className={cn("text-center", locked)} value={(rows[i]?.unitPrice ?? 0).toFixed(2)} />
+                    <Input disabled className={cn("text-center", locked)} value={((rows[i]?.unitPrice ?? 0) * (l.taxCalculation === 3 ? 1 + (l.taxPercentage ?? 0) / 100 : 1)).toFixed(2)} />
                     <div>
                       <Controller control={form.control} name={`lines.${i}.quantity`} render={({ field }) => <Input type="number" min={0} step="any" className="text-center" value={field.value ?? ""} onBlur={field.onBlur} onChange={(e) => field.onChange(e.target.value === "" ? 0 : Number(e.target.value))} />} />
                       {over && <span className="text-xs text-destructive">{t("sales.overReturn", { max: left })}</span>}

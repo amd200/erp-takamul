@@ -3,6 +3,9 @@ import type { Product, TaxCalculation } from "./types"
 export const numOr = (v: number | null | undefined, d = 0) => (typeof v === "number" && Number.isFinite(v) ? v : d)
 /** The server sends the tax calculation as a number: 1 = not applicable, 2 = price includes tax, 3 = tax on top. The form holds 1 = includes tax, 2 = on top. */
 export const taxCalcOf = (d: Pick<Product, "taxCalculation">): TaxCalculation => (d.taxCalculation === 3 ? 2 : 1)
+/** Tax mode for invoice/cart lines, using the server's 1/2/3 codes. */
+export const invoiceTaxCalcOf = (d: Pick<Product, "taxCalculation" | "taxExemptionReasonId">): 1 | 2 | 3 =>
+  d.taxExemptionReasonId || d.taxCalculation === 1 ? 1 : d.taxCalculation === 2 ? 2 : 3
 export const calcToServer = (c: TaxCalculation) => (c === 1 ? 2 : 3)
 
 /** Price breakdown shown while editing. Same rule as the backend: taxCalculation 1 means the entered price already includes tax. */

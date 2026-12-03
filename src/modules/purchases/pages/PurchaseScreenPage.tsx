@@ -96,7 +96,7 @@ export default function PurchaseScreenPage() {
 
   const toLine = (p: Product): BuyLine => ({
     key: newBuyKey(), barcode: p.barcode ?? "", productId: p.id, unitId: p.baseUnitId ?? 0, productName: p.productNameAr, unitName: units.find((u) => u.id === p.baseUnitId)?.name ?? "",
-    quantity: 1, unitPrice: p.costPrice ?? 0, taxId: p.taxId || undefined, taxPercentage: taxes.find((x) => x.id === p.taxId)?.amount ?? 0, taxCalculation: 2, discountKind: "value", discount: 0,
+    quantity: 1, unitPrice: p.costPrice ?? 0, taxId: p.taxId || undefined, taxPercentage: taxes.find((x) => x.id === p.taxId)?.amount ?? 0, taxCalculation: 3, discountKind: "value", discount: 0,
   })
   // Scanning an item already on the purchase raises its quantity instead of adding a second row.
   const add = (p: Product) => setLines((all) => {

@@ -15,17 +15,11 @@ export const sameLine = (a: Pick<CartLine, "productId" | "unitId" | "productName
 let seq = 0
 export const newLineKey = () => `l${Date.now().toString(36)}${(seq++).toString(36)}`
 
-/**
- * A table order's item as a cart line. The server sends the unit price before tax and the discount per unit, so an item
- * whose price includes tax is shown with it (and sent back without it), and a flat discount becomes the line's total.
- */
+/** A saved POS item as a cart line. The server returns the unit price in the item's configured tax mode. */
 export const dineInLineOf = (d: ItemDto): CartLine => {
   const line = editorLineOf(d)
-  const price = d.unitPrice ?? 0
-  const inclusive = line.taxCalculation === 1
   return {
-    ...line, unitPrice: inclusive ? Math.round(price * (1 + line.taxPercentage / 100) * 10000) / 10000 : price,
-    ...(d.discountPercentage ? { discountKind: "percent" as const, discount: d.discountPercentage } : { discountKind: "value" as const, discount: (d.discountValue ?? 0) * d.quantity }),
+    ...line,
     key: newLineKey(), notes: d.notes ?? "", extras: [], imageUrl: null,
   }
 }

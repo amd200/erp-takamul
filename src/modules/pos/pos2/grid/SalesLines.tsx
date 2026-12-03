@@ -26,7 +26,7 @@ function unitChoices(p: Product | undefined, unitName: (id: number) => string): 
 }
 
 /** The unit price before tax, whichever way the item's price is entered. */
-const priceBeforeTax = (l: CartLine) => (l.taxCalculation === 1 ? l.unitPrice / (1 + l.taxPercentage / 100) : l.unitPrice)
+const priceBeforeTax = (l: CartLine) => (l.taxCalculation === 2 ? l.unitPrice / (1 + l.taxPercentage / 100) : l.unitPrice)
 
 type Props = {
   lines: CartLine[]

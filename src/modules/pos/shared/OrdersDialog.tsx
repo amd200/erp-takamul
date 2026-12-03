@@ -9,11 +9,11 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { formatDateTime } from "@/lib/format"
 import { errorToast } from "@/shared/api/errors"
 import { invoicesApi } from "@/modules/sales/service"
-import { editorLineOf } from "@/modules/sales/totals"
+import { editorLineOf, lineAmounts } from "@/modules/sales/totals"
 import { useInvoiceOutput } from "@/modules/sales/print/useInvoiceOutput"
 import { useAppSettings } from "@/modules/settings"
 import { invoicePaperOf } from "@/modules/sales/print/paper"
-import { dineInLineOf, newLineKey } from "../cart"
+import { dineInLineOf } from "../cart"
 import { useDeleteHeld, usePosOrders } from "../queries"
 import { badgeOf, matchesOrderSearch, statusLabel } from "./lib/orderStatus"
 import type { Order } from "../types"
@@ -38,9 +38,12 @@ export function useOrderToCart(done: () => void) {
         if (!pos.startDineIn({ mode: "checkout", tableId: inv.tableId, orderId: inv.id, lines: (inv.items ?? []).map(dineInLineOf), customerId: inv.customerId || null, customerName: inv.customerName ?? "", note: inv.notes ?? "", orderDeviceNumber: inv.orderDeviceNumber ? String(inv.orderDeviceNumber) : null, employeeId: inv.employeeId })) return
         return done()
       }
-      if (!pos.loadHeld(o.id, (inv.items ?? []).map((l) => ({ ...editorLineOf(l), key: newLineKey(), notes: "", extras: [], imageUrl: null })), inv.customerId || null, inv.customerName ?? "", inv.notes ?? "")) return
+      if (!pos.loadHeld(o.id, (inv.items ?? []).map((l) => ({ ...dineInLineOf(l), notes: "" })), inv.customerId || null, inv.customerName ?? "", inv.notes ?? "")) return
       const s = usePosStore.getState()
-      if (inv.discountAmount) s.setDiscount({ kind: "value", value: inv.discountAmount })
+      // The saved discountAmount holds the line discounts too; those are already on the lines.
+      const lineDiscounts = (inv.items ?? []).reduce((sum, l) => sum + lineAmounts(editorLineOf(l)).discount, 0)
+      const invoiceDiscount = Math.round(((inv.discountAmount ?? 0) - lineDiscounts) * 100) / 100
+      if (invoiceDiscount > 0) s.setDiscount({ kind: "value", value: invoiceDiscount })
       if (inv.orderType === "TakeAway" || inv.orderType === "Delivery") s.setOrderType(inv.orderType)
       s.setOrderDeviceNumber(inv.orderDeviceNumber ? String(inv.orderDeviceNumber) : null)
       if (inv.employeeId) s.setEmployee(inv.employeeId)

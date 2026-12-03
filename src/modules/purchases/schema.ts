@@ -23,7 +23,7 @@ export const emptyPurchase = (): PurchaseForm => ({ supplierId: 0, warehouseId: 
  */
 export const purchaseLineOf = (d: PurchaseItemDto): InvoiceLine => ({
   productId: d.productId, taxId: d.taxId ?? undefined, unitId: d.unitId ?? 0, productName: d.productName ?? "", unitName: d.unitName ?? "", quantity: d.quantity,
-  unitPrice: d.priceBeforeTax ?? d.unitPrice ?? 0, taxPercentage: 0, taxCalculation: 2,
+  unitPrice: d.priceBeforeTax ?? d.unitPrice ?? 0, taxPercentage: 0, taxCalculation: 3,
   discountKind: (d.discountPercentage ?? 0) > 0 ? "percent" : "value",
   discount: (d.discountPercentage ?? 0) > 0 ? d.discountPercentage ?? 0 : (d.discountValue ?? 0) * d.quantity,
   amounts: { discount: (d.discountValue ?? 0) * d.quantity, tax: d.taxAmount ?? 0, total: d.lineTotal ?? 0 },

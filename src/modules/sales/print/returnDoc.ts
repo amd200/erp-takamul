@@ -13,7 +13,7 @@ const printLineOf = (d: ReturnItemDto): InvoiceLine => {
   const net = total - tax + discount
   return {
     productId: d.productId, unitId: d.unitId ?? 0, productName: d.productName ?? "", unitName: d.unitName ?? "", quantity: d.quantity,
-    unitPrice: d.quantity > 0 ? net / d.quantity : d.unitPrice ?? 0, taxPercentage: d.taxPercentage ?? 0, taxCalculation: 2, discountKind: "value", discount,
+    unitPrice: d.quantity > 0 ? net / d.quantity : d.unitPrice ?? 0, taxPercentage: d.taxPercentage ?? 0, taxCalculation: 3, discountKind: "value", discount,
     amounts: { discount, tax, total },
   }
 }

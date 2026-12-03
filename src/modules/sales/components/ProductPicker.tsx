@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { enteredPrice, taxCalcOf } from "@/modules/products/pricing"
+import { enteredPrice, invoiceTaxCalcOf } from "@/modules/products/pricing"
 import { ScanBarcode } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
@@ -32,7 +32,7 @@ export function ProductPicker({ onAdd, purchase, noCategoryDiscount }: { onAdd: 
   const unitName = (id: number) => units.find((u) => u.id === id)?.name ?? ""
   const rateOf = (p: Product) => taxes.find((x) => x.id === p.taxId)?.amount ?? 0
   const base = (p: Product, unitId = p.baseUnitId ?? 0): Omit<InvoiceLine, "productName" | "unitName" | "unitPrice"> =>
-    ({ productId: p.id, taxId: p.taxId ?? undefined, unitId, quantity: 1, taxPercentage: rateOf(p), taxCalculation: purchase ? 2 : taxCalcOf(p), discountKind: "value", discount: 0, ...(purchase || noCategoryDiscount ? {} : categoryDiscountOf(p.categoryId)) })
+    ({ productId: p.id, taxId: p.taxId ?? undefined, unitId, quantity: 1, taxPercentage: rateOf(p), taxCalculation: purchase ? 3 : invoiceTaxCalcOf(p), discountKind: "value", discount: 0, ...(purchase || noCategoryDiscount ? {} : categoryDiscountOf(p.categoryId)) })
   const priceOf = (p: Product, factor = 1) => (purchase ? (p.costPrice ?? 0) * factor : enteredPrice(p))
 
   // A branched item only groups existing items, and those are sold on their own, so it is not listed.

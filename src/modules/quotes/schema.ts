@@ -24,7 +24,7 @@ export const quoteLineOf = (d: QuoteItemDto): InvoiceLine => ({
   quantity: d.quantity,
   unitPrice: d.priceBeforeTax ?? d.unitPrice ?? 0,
   taxPercentage: d.taxPercentage ?? 0,
-  taxCalculation: 2,
+  taxCalculation: 3,
   discountKind: (d.discountPercentage ?? 0) > 0 ? "percent" : "value",
   discount: (d.discountPercentage ?? 0) > 0 ? d.discountPercentage ?? 0 : d.discountAmount ?? 0,
   amounts: { discount: d.discountAmount ?? 0, tax: d.taxAmount ?? 0, total: d.lineTotal ?? 0 },

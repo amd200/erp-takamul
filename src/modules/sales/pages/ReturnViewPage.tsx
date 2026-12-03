@@ -69,7 +69,7 @@ export default function ReturnViewPage() {
                   <div key={i} className={`grid grid-cols-1 items-center gap-3 rounded-xl border border-border bg-muted/40 p-4 md:rounded-none md:border-none md:bg-transparent md:p-2 ${cols}`}>
                     <div className="font-semibold">{l.productName}</div>
                     <span className="block rounded-md bg-muted px-3 py-2.5 text-center">{l.unitName || "-"}</span>
-                    <Input disabled className="text-center" value={(l.unitPrice ?? 0).toFixed(2)} />
+                    <Input disabled className="text-center" value={((l.unitPrice ?? 0) * (l.taxCalculation === 3 ? 1 + (l.taxPercentage ?? 0) / 100 : 1)).toFixed(2)} />
                     <Input disabled className="text-center" value={l.quantity} />
                     {!exempt && <div className="text-center font-medium">{money(total - tax)}</div>}
                     {!exempt && <div className="text-center font-medium text-orange-500">{money(tax)}</div>}

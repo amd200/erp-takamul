@@ -11,7 +11,7 @@ import { treasuryKeys } from "@/modules/treasuries/keys"
 import { customerKeys } from "@/modules/customers/keys"
 
 export const useOrderRequestPage = (q: { page: number; pageSize: number; searchTerm?: string; from?: string; to?: string; sortBy?: string; sortDescending?: boolean }) =>
-  useQuery({ queryKey: orderRequestKeys.page(q), queryFn: () => orderRequestsApi.page(q), placeholderData: keepPreviousData })
+  useQuery({ queryKey: orderRequestKeys.page(q), queryFn: () => orderRequestsApi.list(q), placeholderData: keepPreviousData })
 export const useOrderRequest = (id: number | null) => useQuery({ queryKey: orderRequestKeys.detail(id ?? 0), queryFn: () => orderRequestsApi.get(id!), enabled: id != null })
 
 export function useMarkReady() {

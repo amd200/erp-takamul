@@ -12,7 +12,7 @@ const lineFields = z.object({
   quantity: num().positive("validation.qtyPositive"),
   unitPrice: num().min(0, "validation.min0"),
   taxPercentage: z.number(),
-  taxCalculation: z.union([z.literal(1), z.literal(2)]),
+  taxCalculation: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   discountKind: z.enum(["percent", "value"]),
   discount: num().min(0, "validation.min0"),
   categoryDiscount: z.object({ kind: z.enum(["percent", "value"]), value: z.number() }).optional(),

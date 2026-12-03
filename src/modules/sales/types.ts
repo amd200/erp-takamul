@@ -14,7 +14,8 @@ export type InvoiceLine = {
   quantity: number;
   unitPrice: number;
   taxPercentage: number;
-  taxCalculation: 1 | 2;
+  /** Same codes as the API: 1 = not applicable, 2 = price includes tax, 3 = tax added on top. */
+  taxCalculation: 1 | 2 | 3;
   discountKind: DiscountKind;
   discount: number;
   categoryDiscount?: { kind: DiscountKind; value: number };
@@ -74,6 +75,7 @@ export type ItemDto = {
   quantity: number;
   unitPrice?: number | null;
   priceBeforeTax?: number | null;
+  taxId?: number | null;
   taxPercentage?: number | null;
   taxAmount?: number | null;
   discountValue?: number | null;

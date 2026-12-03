@@ -147,8 +147,8 @@ const SAMPLE_INVOICE: PrintInvoice = {
   paid: 120,
   notes: "",
   lines: [
-    { productId: 1, unitId: 1, productName: "صنف تجريبي (1)", unitName: "حبة", quantity: 2, unitPrice: 50, taxPercentage: 15, taxCalculation: 2, discountKind: "value", discount: 0, amounts: { discount: 0, tax: 15, total: 115 } },
-    { productId: 2, unitId: 1, productName: "صنف تجريبي (2)", unitName: "حبة", quantity: 1, unitPrice: 30, taxPercentage: 15, taxCalculation: 2, discountKind: "value", discount: 0, amounts: { discount: 0, tax: 4.5, total: 34.5 } },
+    { productId: 1, unitId: 1, productName: "صنف تجريبي (1)", unitName: "حبة", quantity: 2, unitPrice: 50, taxPercentage: 15, taxCalculation: 3, discountKind: "value", discount: 0, amounts: { discount: 0, tax: 15, total: 115 } },
+    { productId: 2, unitId: 1, productName: "صنف تجريبي (2)", unitName: "حبة", quantity: 1, unitPrice: 30, taxPercentage: 15, taxCalculation: 3, discountKind: "value", discount: 0, amounts: { discount: 0, tax: 4.5, total: 34.5 } },
   ],
   totals: { beforeDiscount: 130, afterDiscount: 130, discount: 0, tax: 19.5, grandTotal: 149.5 },
   payments: [{ amount: 120, paymentMethod: "Cash" }],

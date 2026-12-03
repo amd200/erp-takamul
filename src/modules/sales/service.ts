@@ -3,14 +3,13 @@ import type { ListSort } from "@/shared/api/errors"
 import { http } from "@/shared/http/request"
 import { type PagedResult } from "@/shared/http/paged"
 import { idempotencyHeaders, retryWhileInProgress } from "@/shared/http/idempotency"
-import { lineAmounts } from "./totals"
 import type { InvoicePaymentItem, DebitNoteDto, DebitNoteInput, InvoiceInput, InvoiceLine, Payment, ReturnInput, SalesOrderDto, SalesReturnDto, InvoiceQuery, DebitNoteQuery } from "./types"
 
 
 // The server takes the unit price before tax and a flat discount per unit, as the POS sends them.
 const itemBody = (l: InvoiceLine) => ({
   productId: l.productId, unitId: l.unitId, quantity: l.quantity,
-  unitPrice: l.taxCalculation === 1 ? Math.round((l.unitPrice / (1 + l.taxPercentage / 100)) * 10000) / 10000 : l.unitPrice,
+  unitPrice: l.taxCalculation === 2 ? Math.round((l.unitPrice / (1 + l.taxPercentage / 100)) * 10000) / 10000 : l.unitPrice,
   discountValue: l.discountKind === "value" && l.quantity > 0 ? l.discount / l.quantity : 0, discountPercentage: l.discountKind === "percent" ? l.discount : 0,
 })
 
@@ -83,6 +82,13 @@ export const returnsApi = {
     retryWhileInProgress(() => http<unknown>(`/sales-returns/${id}/refunds/${paymentId}`, { method: "DELETE", headers: idempotencyHeaders(idempotencyKey) })),
 }
 
+/** A debit note takes no discount field, so the price sent is before tax and after the line's discount (4 places, as saved). */
+const debitUnitPrice = (l: InvoiceLine) => {
+  const price = l.taxCalculation === 2 ? l.unitPrice / (1 + l.taxPercentage / 100) : l.unitPrice
+  const off = l.discountKind === "percent" ? (price * l.discount) / 100 : l.quantity > 0 ? l.discount / l.quantity : 0
+  return Math.round(Math.max(0, price - off) * 10000) / 10000
+}
+
 export const debitNotesApi = {
   /** One page of the list; search and sort are done by the server. */
   page: (q: DebitNoteQuery) =>
@@ -93,7 +99,7 @@ export const debitNotesApi = {
     data: {
       salesOrderId: input.invoiceId, issueDate: new Date(input.date).toISOString(), reason: input.reason,
       // The server wants the price before tax; the form may hold it with tax included.
-      items: input.lines.map((l) => ({ productId: l.productId, unitId: l.unitId || null, quantity: l.quantity, unitPrice: lineAmounts(l).net / Math.max(l.quantity, 0.000001), taxId: l.taxId ?? null })),
+      items: input.lines.map((l) => ({ productId: l.productId, unitId: l.unitId || null, quantity: l.quantity, unitPrice: debitUnitPrice(l), taxId: l.taxId ?? null })),
       payments: (input.payments ?? []).map((p) => ({ treasuryId: p.treasuryId, amount: p.amount, notes: p.notes || "", paymentMethod: p.method })),
     },
   })),
