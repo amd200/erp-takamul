@@ -1630,7 +1630,7 @@
       "isTables": "Dine-in (tables)",
       "isDelivary": "Delivery orders",
       "selectOrderTypeDuringSave": "Pick order type when saving",
-      "enableReverseInvoiceDiscount": "Calculate invoice discount including tax",
+      "enableReverseInvoiceDiscount": "Enable reverse invoice discount",
       "selectTableNumberDuringSave": "Pick table when saving",
       "isQuantity": "Quantity tab in item edit",
       "isPrice": "Price tab in item edit",
@@ -1932,7 +1932,7 @@
       "defaultCategoryId": "Used automatically when adding products throughout the system. You can change it for each product.",
       "defaultUnitId": "Used automatically when adding products throughout the system. You can change it for each product.",
       "enablePieceAndCartonSystem": "Shows additional unit, barcode, and price fields when adding a product.",
-      "enableReverseInvoiceDiscount": "When enabled, the invoice discount is calculated from the tax-inclusive total, and the tax is reduced by the same proportion as the discount."
+      "enableReverseInvoiceDiscount": "When enabled, the invoice discount is calculated from the tax-inclusive total."
     },
     "pick": {
       "category": "Select Category",

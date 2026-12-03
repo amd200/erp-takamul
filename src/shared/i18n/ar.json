@@ -1630,7 +1630,7 @@
       "isTables": "محلي",
       "isDelivary": "توصيل",
       "selectOrderTypeDuringSave": "اختيار نوع الطلب أثناء حفظ الفاتورة",
-      "enableReverseInvoiceDiscount": "حساب خصم الفاتورة شامل الضريبة",
+      "enableReverseInvoiceDiscount": "تمكين الخصم العكسي على الفاتورة",
       "selectTableNumberDuringSave": "اختيار رقم الطاولة أثناء الحفظ",
       "isQuantity": "إظهار تبويب الكمية في تعديل الصنف",
       "isPrice": "إظهار تبويب السعر في تعديل الصنف",
@@ -1932,7 +1932,7 @@
       "defaultCategoryId": "يُستخدم تلقائيًا عند إضافة الأصناف في النظام، ويمكن تغييره لكل صنف.",
       "defaultUnitId": "تُستخدم تلقائيًا عند إضافة الأصناف في النظام، ويمكن تغييرها لكل صنف.",
       "enablePieceAndCartonSystem": "يُظهر حقول الوحدات والباركود والسعر الإضافية عند إضافة الصنف.",
-      "enableReverseInvoiceDiscount": "عند التمكين يُحسب خصم الفاتورة من الإجمالي شاملًا الضريبة، وتنخفض الضريبة بنفس نسبة الخصم."
+      "enableReverseInvoiceDiscount": "عند التمكين يُحسب خصم الفاتورة من الإجمالي شاملًا الضريبة."
     },
     "pick": {
       "category": "اختر التصنيف",

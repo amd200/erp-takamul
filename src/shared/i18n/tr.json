@@ -1630,7 +1630,7 @@
       "isTables": "Masada (masalar)",
       "isDelivary": "Teslimat siparişleri",
       "selectOrderTypeDuringSave": "Kaydederken sipariş türünü seç",
-      "enableReverseInvoiceDiscount": "Fatura indirimini vergi dahil hesapla",
+      "enableReverseInvoiceDiscount": "Faturada ters indirimi etkinleştir",
       "selectTableNumberDuringSave": "Kaydederken masa seç",
       "isQuantity": "Ürün düzenlemede miktar sekmesi",
       "isPrice": "Ürün düzenlemede fiyat sekmesi",
@@ -1932,7 +1932,7 @@
       "defaultCategoryId": "Sistem genelinde ürün eklerken otomatik olarak kullanılır. Her ürün için değiştirebilirsiniz.",
       "defaultUnitId": "Sistem genelinde ürün eklerken otomatik olarak kullanılır. Her ürün için değiştirebilirsiniz.",
       "enablePieceAndCartonSystem": "Ürün eklerken ek birim, barkod ve fiyat alanlarını gösterir.",
-      "enableReverseInvoiceDiscount": "Etkinleştirildiğinde fatura indirimi vergi dahil toplam üzerinden hesaplanır ve vergi, indirimle aynı oranda azalır."
+      "enableReverseInvoiceDiscount": "Etkinleştirildiğinde fatura indirimi vergi dahil toplam üzerinden hesaplanır."
     },
     "pick": {
       "category": "Kategori Seçin",
