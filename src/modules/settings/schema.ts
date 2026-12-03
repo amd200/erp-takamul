@@ -38,12 +38,14 @@ export const saleScreenSchema = z.object({
     postype: named, sales2InvoiceType: z.number().nullable(), selectOrderTypeDuringSave: flag, selectTableNumberDuringSave: flag, showOrdertype: flag,
     isTekawuy: flag, isTables: flag, isDelivary: flag, isQuantity: flag, isPrice: flag, isAddons: flag,
   }),
+  sales: z.object({ enableReverseInvoiceDiscount: flag }),
 })
 export const emptySaleScreen: z.infer<typeof saleScreenSchema> = {
   salesScreenTab: {
     postype: "Pos1", sales2InvoiceType: 2, selectOrderTypeDuringSave: false, selectTableNumberDuringSave: false, showOrdertype: true,
     isTekawuy: true, isTables: true, isDelivary: false, isQuantity: true, isPrice: true, isAddons: true,
   },
+  sales: { enableReverseInvoiceDiscount: false },
 }
 
 export const ticketSchema = z.object({

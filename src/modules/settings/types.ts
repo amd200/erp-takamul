@@ -45,7 +45,7 @@ export type LanguagesTab = { enableArabicLanguage: boolean; enableEnglishLanguag
 export type AppearanceTab = { itemNameSize: number; itemPriceSize: number; categorySize: number; subItemNameSize: number; subItemPriceSize: number }
 
 /** The older groups, only the fields the app reads from them. */
-export type SalesGroup = { defaultSalesVault: number; defaultPurchasesVault: number; showCustomaresSalsesOrder: boolean }
+export type SalesGroup = { defaultSalesVault: number; defaultPurchasesVault: number; showCustomaresSalsesOrder: boolean; enableReverseInvoiceDiscount: boolean }
 export type PrintGroup = { defultPrinter: string | null; defultPreparedPrinter: string | null }
 export type TaxGroup = { taxSetting: Enum }
 export type TobaccoGroup = { tobaccoFees: number }

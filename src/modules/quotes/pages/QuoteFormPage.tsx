@@ -118,7 +118,7 @@ export default function QuoteFormPage() {
             <aside className="summary-box">
               <h3 className="mb-5 text-base font-semibold text-foreground">{t("sales.invoiceSummary")}</h3>
               <GlobalDiscountField />
-              <TotalsPanel totals={totals} />
+              <TotalsPanel totals={totals} saved={!!editId} />
             </aside>
           </div>
         </section>

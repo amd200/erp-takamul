@@ -1628,6 +1628,7 @@
       "isTables": "Din-in",
       "isDelivary": "Delivery",
       "selectOrderTypeDuringSave": "Sanrakhon-er somoy order dhoron beche nin",
+      "enableReverseInvoiceDiscount": "কর সহ ইনভয়েস ছাড় হিসাব করুন",
       "selectTableNumberDuringSave": "Sanrakhon korar shomoy table number nirbachon korun",
       "isQuantity": "Item sampadanay poriman tab dekhan",
       "isPrice": "Item sampadanay mulyo tab dekhan",
@@ -1928,7 +1929,8 @@
     "hint": {
       "defaultCategoryId": "Sisteme ponno jog korar shomoy swayongkriyabhabe byabohrito hay. protiti ponner jonno eti poriborton korte parben.",
       "defaultUnitId": "Sisteme ponno jog korar shomoy swayongkriyabhabe byabohrito hay. protiti ponner jonno eti poriborton korte parben.",
-      "enablePieceAndCartonSystem": "Ekti ponno jog korar shomoy otirikto unit, barcode ebong mulyo khetra dekhay."
+      "enablePieceAndCartonSystem": "Ekti ponno jog korar shomoy otirikto unit, barcode ebong mulyo khetra dekhay.",
+      "enableReverseInvoiceDiscount": "সক্রিয় করলে ইনভয়েস ছাড় কর সহ মোট থেকে হিসাব করা হয় এবং ছাড়ের একই অনুপাতে কর কমে যায়।"
     },
     "pick": {
       "category": "Bivag nirbachon korun",
@@ -3687,5 +3689,8 @@
       "notHelpful": "Kaje lageni",
       "ratio": "Kajer onupat"
     }
+  },
+  "reverseDiscount": {
+    "overTotal": "ছাড় ইনভয়েসের মোটের বেশি হতে পারবে না"
   }
 }

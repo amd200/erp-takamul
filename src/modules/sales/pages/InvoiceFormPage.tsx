@@ -24,7 +24,7 @@ import { PaymentFields } from "../components/PaymentFields"
 import { TotalsPanel } from "../components/TotalsPanel"
 import { useCreateInvoice } from "../queries"
 import { invoiceSchema, today, type InvoiceForm } from "../schema"
-import { invoiceTotals, paidOf } from "../totals"
+import { discountOverTotal, invoiceTotals, paidOf } from "../totals"
 import { useAutoPayment } from "../useAutoPayment"
 import { useAppSettings } from "@/modules/settings"
 
@@ -46,8 +46,10 @@ export default function InvoiceFormPage() {
     defaultValues: { date: today(), customerId: 0, warehouseId: 1, notes: "", globalDiscountKind: "value", globalDiscount: 0, lines: [], payments: [] },
   })
   const payments = useFieldArray({ control: form.control, name: "payments" })
-  const [lines, gKind, gValue, pays, customerId] = useWatch({ control: form.control, name: ["lines", "globalDiscountKind", "globalDiscount", "payments", "customerId"] })
-  const totals = invoiceTotals(lines, gKind, gValue)
+  const [lines, invoiceDiscountKind, invoiceDiscountInput, pays, customerId] = useWatch({ control: form.control, name: ["lines", "globalDiscountKind", "globalDiscount", "payments", "customerId"] })
+  const taxInclusive = appSettings.sales?.enableReverseInvoiceDiscount === true
+  const totals = invoiceTotals(lines, invoiceDiscountKind, invoiceDiscountInput, taxInclusive)
+  const overDiscount = taxInclusive && discountOverTotal(lines, invoiceDiscountKind, invoiceDiscountInput)
   const [credit, setCredit] = useState(false)
   const paid = credit ? 0 : paidOf(pays.map((p) => ({ amount: p.amount || 0 })))
   const customer = customers.find((c) => c.id === customerId)
@@ -76,7 +78,7 @@ export default function InvoiceFormPage() {
   }, [customers, defaultCustomer, form])
 
   const submit = form.handleSubmit((data) => {
-    if (overpaid) return
+    if (overpaid || overDiscount) return
     const input = credit ? { ...data, payments: data.payments.map((p) => ({ ...p, amount: 0 })) } : data
     create.mutate({ input, key: key.current }, {
       onSuccess: () => nav("/sales/invoices"),
@@ -157,6 +159,7 @@ export default function InvoiceFormPage() {
             <aside className="summary-box">
               <h3 className="mb-5 text-base font-semibold text-foreground">{t("sales.invoiceSummary")}</h3>
               <GlobalDiscountField />
+              {overDiscount && <p className="mb-4 text-sm text-destructive">{t("reverseDiscount.overTotal")}</p>}
               <TotalsPanel totals={totals} paid={paid} />
             </aside>
           </div>
@@ -167,7 +170,7 @@ export default function InvoiceFormPage() {
           <span className="text-sm text-destructive" role="status">
             {form.formState.submitCount > 0 && Object.keys(form.formState.errors).length > 0 ? t("products.fixErrors") : ""}
           </span>
-          <Button type="submit" size="xl" disabled={create.isPending || overpaid}>{t("sales.saveInvoice")}</Button>
+          <Button type="submit" size="xl" disabled={create.isPending || overpaid || overDiscount}>{t("sales.saveInvoice")}</Button>
         </div>
       </form>
       <CustomerDialog open={addingCustomer} onOpenChange={setAddingCustomer} onCreated={(id) => form.setValue("customerId", id, { shouldValidate: true })} />

@@ -23,7 +23,7 @@ export function orderRequestDoc(o: OrderRequestDetails, options: InvoiceRollOpti
     id: o.id, number: o.orderNumber ?? "", date: o.orderDate ?? "", customerName: o.customerName ?? "",
     createdBy: "", employeeName: null, warehouseName: "",
     lines: (o.items ?? []).map(printLineOf),
-    totals: { subTotal: (o.subTotal ?? 0) + (o.discountAmount ?? 0), discount: o.discountAmount ?? 0, tax: o.taxAmount ?? 0, grandTotal: o.grandTotal ?? 0 },
+    totals: { beforeDiscount: (o.subTotal ?? 0) + (o.discountAmount ?? 0), afterDiscount: o.subTotal ?? 0, discount: o.discountAmount ?? 0, tax: o.taxAmount ?? 0, grandTotal: o.grandTotal ?? 0 },
     notes: o.notes ?? "", payments: [], paid: 0,
   }
   return invoiceRollDoc(invoice, {

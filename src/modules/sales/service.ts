@@ -5,7 +5,6 @@ import { type PagedResult } from "@/shared/http/paged"
 import { idempotencyHeaders, retryWhileInProgress } from "@/shared/http/idempotency"
 import { lineAmounts } from "./totals"
 import type { InvoicePaymentItem, DebitNoteDto, DebitNoteInput, InvoiceInput, InvoiceLine, Payment, ReturnInput, SalesOrderDto, SalesReturnDto, InvoiceQuery, DebitNoteQuery } from "./types"
-import { ApiError } from "@/shared/http/ApiError"
 
 
 // The server takes the unit price before tax and a flat discount per unit, as the POS sends them.

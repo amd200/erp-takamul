@@ -69,6 +69,7 @@ export function SaleScreenFields({ form: { control } }: FieldsProps) {
       <FormSelect control={control} name="salesScreenTab.sales2InvoiceType" numeric required label={label("sales2InvoiceType")}
         options={[{ value: "2", label: t("settings.o.sales2InvoiceType.2") }, { value: "1", label: t("settings.o.sales2InvoiceType.1") }]} />
       <Flag control={control} name="salesScreenTab.selectOrderTypeDuringSave" />
+      <Flag control={control} name="sales.enableReverseInvoiceDiscount" hint={t("settings.hint.enableReverseInvoiceDiscount")} />
       <Section title={t("settings.sec.customerOrders")}>
         <Flag control={control} name="salesScreenTab.selectTableNumberDuringSave" />
       </Section>

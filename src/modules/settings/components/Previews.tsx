@@ -150,7 +150,7 @@ const SAMPLE_INVOICE: PrintInvoice = {
     { productId: 1, unitId: 1, productName: "صنف تجريبي (1)", unitName: "حبة", quantity: 2, unitPrice: 50, taxPercentage: 15, taxCalculation: 2, discountKind: "value", discount: 0, amounts: { discount: 0, tax: 15, total: 115 } },
     { productId: 2, unitId: 1, productName: "صنف تجريبي (2)", unitName: "حبة", quantity: 1, unitPrice: 30, taxPercentage: 15, taxCalculation: 2, discountKind: "value", discount: 0, amounts: { discount: 0, tax: 4.5, total: 34.5 } },
   ],
-  totals: { subTotal: 130, discount: 0, tax: 19.5, grandTotal: 149.5 },
+  totals: { beforeDiscount: 130, afterDiscount: 130, discount: 0, tax: 19.5, grandTotal: 149.5 },
   payments: [{ amount: 120, paymentMethod: "Cash" }],
 };
 const SAMPLE_CUSTOMER = { phone: "0555555555", taxNumber: "300000000000009", commercialRegister: "1010111111", city: "الرياض", district: "النخيل", street: "طريق الملك عبدالله", postalCode: "12345", buildingNumber: "4321", additionalNumber: "8765", country: "السعودية" } as unknown as Customer;

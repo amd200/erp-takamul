@@ -3,7 +3,9 @@ import { CirclePause, Clock, ReceiptText, Tag, Trash2, TriangleAlert, WalletCard
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import type { Totals } from "@/modules/sales/types"
+import { toast } from "sonner"
+import { discountOverTotal } from "@/modules/sales/totals"
+import type { InvoiceLine, Totals } from "@/modules/sales/types"
 import type { CartDiscount } from "../../types"
 import { CheckThenDiscard } from "../../shared/CheckThenDiscard"
 
@@ -15,6 +17,9 @@ const narrowTile = "flex min-h-16 flex-col items-center justify-center gap-1 rou
 const discountBox = "h-6.75 w-[54px] rounded-[6px] border border-[#dfe7f1] bg-white px-0.75 text-center text-[13px] text-[#17375f] outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-50 dark:border-border dark:bg-background dark:text-foreground"
 
 type Props = {
+  /** sales.enableReverseInvoiceDiscount: the typed discount amount includes tax and cannot exceed the lines' total. */
+  taxInclusive: boolean
+  lines: InvoiceLine[]
   totals: Totals
   /** The same sale without the invoice discount, struck through next to the real figures while one applies. */
   undiscounted: Totals
@@ -42,7 +47,7 @@ type Props = {
  * after-discount and tax totals, the quotation / hold / clear / invoices tiles, and the pay button.
  * On a phone the pay button is a bar fixed to the bottom.
  */
-export function SalesSummary({ totals, undiscounted, discount, onDiscount, exempt, locked, uncertain, busy, onQuotation, onHold, onClear, onHeld, onPay, onDiscarded, optics = false, orderMode = false }: Props) {
+export function SalesSummary({ taxInclusive, lines, totals, undiscounted, discount, onDiscount, exempt, locked, uncertain, busy, onQuotation, onHold, onClear, onHeld, onPay, onDiscarded, optics = false, orderMode = false }: Props) {
   const { t } = useTranslation()
   const [pct, setPct] = useState("")
   const [flat, setFlat] = useState("")
@@ -54,6 +59,7 @@ export function SalesSummary({ totals, undiscounted, discount, onDiscount, exemp
     const p = parseFloat(pct)
     const f = parseFloat(flat)
     if (Number.isFinite(p) && p > 0) onDiscount({ kind: "percent", value: Math.min(p, 100) })
+    else if (taxInclusive && discountOverTotal(lines, "value", f)) toast.error(t("reverseDiscount.overTotal"))
     else if (Number.isFinite(f) && f > 0) onDiscount({ kind: "value", value: f })
   }
   const clear = () => { onDiscount({ kind: "value", value: 0 }); setPct(""); setFlat("") }

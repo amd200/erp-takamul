@@ -43,7 +43,11 @@ export const printInvoiceOf = (o: SalesOrderDto): PrintInvoice => ({
     ...editorLineOf(l), amounts: { discount: l.discountValue ?? 0, tax: l.taxAmount ?? 0, total: l.lineTotal ?? 0 },
     notes: l.notes ?? "", additions: (l.additions ?? []).map((a) => a.additionNameAr || a.additionNameEn || "").filter(Boolean),
   })),
-  totals: { subTotal: o.subTotal ?? 0, discount: o.discountAmount ?? 0, tax: o.taxAmount ?? 0, grandTotal: o.grandTotal ?? 0 },
+  totals: {
+    // No server field holds the amount before the invoice discount: it is the lines' own totals without their tax.
+    beforeDiscount: (o.items ?? []).reduce((s, l) => s + (l.lineTotal ?? 0) - (l.taxAmount ?? 0), 0),
+    afterDiscount: o.subTotal ?? 0, discount: o.discountAmount ?? 0, tax: o.taxAmount ?? 0, grandTotal: o.grandTotal ?? 0,
+  },
   payments: o.payments ?? [],
   paid: o.totalPaid ?? 0,
   startNumber: o.salesOrderStartNumber, deviceNumber: o.orderDeviceNumber, tableNumber: o.tableNumber,

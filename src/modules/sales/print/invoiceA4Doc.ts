@@ -147,7 +147,7 @@ ${o.isExempt ? "" : `<td>${money(a.net)}</td><td>${money(a.tax)}</td>`}<td>${mon
       isExempt: o.isExempt,
       showHeaderAndFooterInPrint: o.showHeaderAndFooter,
       branchNames: { showBranchName: o.showBranchName },
-      totals: { taxable: t.subTotal, discount: t.discount, vat: t.tax, final: t.grandTotal, paid, remaining },
+      totals: { taxable: t.beforeDiscount, afterDiscount: t.afterDiscount, discount: t.discount, vat: t.tax, final: t.grandTotal, paid, remaining },
       showPaidAndRemaining: o.showPaidAndRemaining,
       payments: o.showPaymentMethods ? inv.payments.map((p) => ({ name: o.methodLabel(p.paymentMethod ?? ""), amount: p.amount })) : [],
       qr: o.isExempt ? null : { src: o.qrImage ?? null },

@@ -67,7 +67,8 @@ function PosScreen({ shift }: { shift: Shift }) {
   const customerName = usePosStore((s) => s.customerName)
   const discount = usePosStore((s) => s.discount)
   const add = usePosStore((s) => s.add)
-  const totals = useMemo(() => cartTotals(lines, discount), [lines, discount])
+  const taxInclusive = useAppSettings().sales?.enableReverseInvoiceDiscount === true
+  const totals = useMemo(() => cartTotals(lines, discount, taxInclusive), [lines, discount, taxInclusive])
 
   const quantities = useMemo(() => {
     const m = new Map<number, number>()

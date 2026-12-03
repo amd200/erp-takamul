@@ -21,8 +21,8 @@ const stamp = (day: string, key?: string) => `${day}T${pinnedTo(key, () => new D
 /** The server takes the invoice discount as an amount only, so a percentage is turned into one on the net of the lines. */
 const globalDiscountAmount = (q: QuoteInput) => {
   if (q.globalDiscountKind !== "percent") return q.globalDiscount
-  const net = q.lines.reduce((s, l) => s + lineAmounts(l).net, 0)
-  return Math.round(((net * q.globalDiscount) / 100) * 100) / 100
+  const netBeforeInvoiceDiscount = q.lines.reduce((s, l) => s + lineAmounts(l).net, 0)
+  return Math.round(((netBeforeInvoiceDiscount * q.globalDiscount) / 100) * 100) / 100
 }
 
 const body = (q: QuoteInput, key?: string) => ({

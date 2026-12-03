@@ -92,7 +92,7 @@ export default function InvoiceDetailPage() {
           </SectionCard>
         </div>
         <aside className="lg:sticky lg:top-20 lg:self-start">
-          <SectionCard title={t("sales.summary")}><TotalsPanel totals={{ subTotal: inv.subTotal ?? 0, discount: inv.discountAmount ?? 0, tax: inv.taxAmount ?? 0, grandTotal: inv.grandTotal ?? 0 }} paid={paid} /></SectionCard>
+          <SectionCard title={t("sales.summary")}><TotalsPanel totals={{ subTotal: inv.subTotal ?? 0, discount: inv.discountAmount ?? 0, tax: inv.taxAmount ?? 0, grandTotal: inv.grandTotal ?? 0 }} paid={paid} saved /></SectionCard>
         </aside>
       </div>
       <InvoicePaymentsDialog invoice={payments ? inv : null} onOpenChange={setPayments} />

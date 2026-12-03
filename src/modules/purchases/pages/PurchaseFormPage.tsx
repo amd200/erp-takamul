@@ -165,7 +165,7 @@ export default function PurchaseFormPage() {
             </div>
             <aside className="summary-box">
               <h3 className="mb-5 text-base font-semibold text-foreground">{t("sales.invoiceSummary")}</h3>
-              <TotalsPanel totals={totals} paid={paid} />
+              <TotalsPanel totals={totals} paid={paid} saved={!!editId} />
             </aside>
           </div>
         </section>

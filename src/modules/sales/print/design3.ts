@@ -55,7 +55,7 @@ export interface Design3Input {
   showHeaderAndFooterInPrint: boolean;
   /** Branch-name print settings; defaults to full name only. */
   branchNames?: BranchNameOptions;
-  totals: { taxable: number; discount: number; vat: number; final: number; paid: number; remaining: number };
+  totals: { taxable: number; afterDiscount: number; discount: number; vat: number; final: number; paid: number; remaining: number };
   showPaidAndRemaining: boolean;
   payments: { name: string; amount: number }[];
   /** null hides the QR box; `src: null` shows the "unavailable" placeholder. */
@@ -269,7 +269,7 @@ ${showHeaderAndFooterInPrint ? `<div class="header-grid">
 <table class="totals-tbl">
   ${!isExempt ? totalRow("Taxable Amount", "المبلغ الخاضع للضريبة", s2(totBeforeVAT)) : ""}
   ${totalRow("Discount", "مجموع الخصومات", s2(discount))}
-  ${!isExempt ? totalRow("Total Taxable Amount (Excluding VAT)", "الإجمالي الخاضع للضريبة (غير شامل ضريبة القيمة المضافة)", s2(totBeforeVAT - discount)) : ""}
+  ${!isExempt ? totalRow("Total Taxable Amount (Excluding VAT)", "الإجمالي الخاضع للضريبة (غير شامل ضريبة القيمة المضافة)", s2(input.totals.afterDiscount)) : ""}
   ${!isExempt ? totalRow("Total VAT", "مجموع قيمة الضريبة المضافة", s2(totalVAT)) : ""}
   ${totalRow("Total Amount Due", "إجمالي المبلغ المستحق", s2(finalTotal), true)}
   ${showPaidAndRemaining ? totalRow("Paid Amount", "المدفوع", s2(total)) + totalRow("Remaining", "المتبقي", s2(remaining)) : ""}

@@ -24,7 +24,7 @@ export function returnDoc(r: SalesReturnDto, paper: "a4" | "roll", options: Retu
     id: r.id, number: r.returnNumber ?? "", date: r.returnDate ?? "", customerName: r.customerName ?? "",
     createdBy: r.createdBy ?? "", employeeName: r.employeeName ?? null, warehouseName: "",
     lines: (r.items ?? []).map(printLineOf),
-    totals: { subTotal: r.subTotal ?? 0, discount: r.discountAmount ?? 0, tax: r.taxAmount ?? 0, grandTotal: r.grandTotal ?? 0 },
+    totals: { beforeDiscount: r.subTotal ?? 0, afterDiscount: (r.subTotal ?? 0) - (r.discountAmount ?? 0), discount: r.discountAmount ?? 0, tax: r.taxAmount ?? 0, grandTotal: r.grandTotal ?? 0 },
     notes: r.reason ?? "",
     payments: r.payments ?? [], paid: r.refundedAmount ?? 0,
   }

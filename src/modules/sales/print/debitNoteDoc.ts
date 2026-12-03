@@ -22,7 +22,7 @@ export function debitNoteDoc(note: DebitNoteDto, paper: "a4" | "roll", options: 
     id: note.id, number: note.debitNoteNumber ?? "", date: note.issueDate ?? "", customerName: note.customerName ?? "",
     createdBy: note.createdByName ?? note.createdBy ?? "", employeeName: null, warehouseName: "",
     lines: (note.items ?? []).map(printLineOf),
-    totals: { subTotal: note.subTotal ?? 0, discount: 0, tax: note.taxAmount ?? 0, grandTotal: note.grandTotal ?? 0 },
+    totals: { beforeDiscount: note.subTotal ?? 0, afterDiscount: note.subTotal ?? 0, discount: 0, tax: note.taxAmount ?? 0, grandTotal: note.grandTotal ?? 0 },
     notes: note.reason ?? "",
     payments: note.payments ?? [], paid: paid ?? 0,
   }

@@ -12,6 +12,7 @@ import { ShiftReportDialog } from "@/modules/shifts/components/ShiftReportDialog
 import { useCloseShift } from "@/modules/shifts/queries"
 import { useUnits } from "@/modules/units/queries"
 import { cartTotals } from "../../cart"
+import { discountOverTotal } from "@/modules/sales/totals"
 import { CustomerDialog } from "@/modules/customers/components/CustomerDialog"
 import { OpticsToolsDialog } from "../components/OpticsToolsDialog"
 import { ShiftGate } from "../../shared/ShiftGate"
@@ -81,7 +82,8 @@ function Pos2Screen({ shift, optics }: { shift: Shift; optics: boolean }) {
   const saveState = usePosStore((s) => s.save)
   const store = usePosStore.getState
   const locked = saveState !== "idle"
-  const totals = useMemo(() => cartTotals(lines, discount), [lines, discount])
+  const taxInclusive = appSettings.sales?.enableReverseInvoiceDiscount === true
+  const totals = useMemo(() => cartTotals(lines, discount, taxInclusive), [lines, discount, taxInclusive])
   const undiscounted = useMemo(() => cartTotals(lines, { kind: "value", value: 0 }), [lines])
   const exempt = appSettings.taxSetting?.taxSetting === "Exempt"
 
@@ -128,7 +130,8 @@ function Pos2Screen({ shift, optics }: { shift: Shift; optics: boolean }) {
   const noWarehouse = warehouses.length === 0
   const empty = lines.length === 0
   /** Holding or paying an empty invoice says why nothing happened. */
-  const needLines = (go: () => void) => (empty ? toast.error(t("pos2.addItemsFirst")) : go())
+  const needLines = (go: () => void) => (empty ? toast.error(t("pos2.addItemsFirst"))
+    : taxInclusive && discountOverTotal(lines, discount.kind, discount.value) ? toast.error(t("reverseDiscount.overTotal")) : go())
 
   const confirmPay = (payments: PosPayment[], print: boolean, action?: "pdf") => {
     save.mutate({ sale: sale(false, payments) }, {
@@ -159,7 +162,7 @@ function Pos2Screen({ shift, optics }: { shift: Shift; optics: boolean }) {
           <SalesLines lines={lines} search={lookup.options} onQuery={lookup.onQuery} searching={lookup.searching} onPick={pick} onCode={scan} product={lookup.productOf} unitName={unitName} locked={locked}
             options={{ exempt, editPrice: appSettings.itemsTab?.allowPriceChangeOnSale, showCost: appSettings.itemsTab?.showCoastPrice, saleUnits: appSettings.itemsTab?.enablePieceAndCartonSystem }} />
 
-          <SalesSummary totals={totals} undiscounted={undiscounted} discount={discount} onDiscount={(d) => store().setDiscount(d)} exempt={exempt}
+          <SalesSummary taxInclusive={taxInclusive} lines={lines} totals={totals} undiscounted={undiscounted} discount={discount} onDiscount={(d) => store().setDiscount(d)} exempt={exempt}
             locked={locked} uncertain={saveState === "uncertain"} busy={save.isPending || order.saving || (noWarehouse && !order.mode)} orderMode={!!order.mode}
             onQuotation={() => setQuoteOpen(true)}
             onHold={() => store().dineInMode ? toast.error(t("posTables.cannotHold")) : needLines(() => save.mutate({ sale: sale(true, []) }, { onSuccess: () => defaults() }))}

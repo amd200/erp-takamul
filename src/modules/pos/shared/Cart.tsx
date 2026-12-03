@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { useAdditions } from "@/modules/additions/queries"
 import { useCustomers } from "@/modules/customers/queries"
-import { invoiceTotals } from "@/modules/sales/totals"
+import { discountOverTotal, invoiceTotals } from "@/modules/sales/totals"
 import { useAppSettings } from "@/modules/settings"
 import { cartTotals } from "../cart"
 import { usePosStore } from "../store"
@@ -68,7 +68,8 @@ export function Cart({ onPay, onHold, onSend, busy, onShift, categoryId = null }
 
   useEffect(() => { if (s.discount.value === 0) setDiscInput("") }, [s.discount])
 
-  const totals = useMemo(() => cartTotals(s.lines, s.discount), [s.lines, s.discount])
+  const taxInclusive = settings.sales?.enableReverseInvoiceDiscount === true
+  const totals = useMemo(() => cartTotals(s.lines, s.discount, taxInclusive), [s.lines, s.discount, taxInclusive])
   const before = useMemo(() => invoiceTotals(s.lines), [s.lines])
   const hasOrderDiscount = s.discount.value > 0
   const itemDiscounts = before.discount
@@ -86,6 +87,7 @@ export function Cart({ onPay, onHold, onSend, busy, onShift, categoryId = null }
   /** The checks the current POS makes before holding or paying. */
   const ready = () => {
     if (empty) { toast.error(t("pos1.addItems")); return false }
+    if (taxInclusive && discountOverTotal(s.lines, s.discount.kind, s.discount.value)) { toast.error(t("reverseDiscount.overTotal")); return false }
     if (s.orderRequest) return true
     if (none) { toast.error(t("pos1.noOrderType")); return false }
     if (settings.salonsTab?.showEmployeeService && !s.employeeId) { toast.error(t("pos1.chooseServiceEmployee")); return false }
@@ -96,7 +98,9 @@ export function Cart({ onPay, onHold, onSend, busy, onShift, categoryId = null }
 
   const applyDiscount = () => {
     if (hasItemDiscount) return toast.error(t("pos1.cannotMixDiscounts"))
-    s.setDiscount({ kind: discKind, value: parseFloat(discInput) || 0 })
+    const value = parseFloat(discInput) || 0
+    if (taxInclusive && discountOverTotal(s.lines, discKind, value)) return toast.error(t("reverseDiscount.overTotal"))
+    s.setDiscount({ kind: discKind, value })
     setTab("add")
   }
 
@@ -179,7 +183,7 @@ export function Cart({ onPay, onHold, onSend, busy, onShift, categoryId = null }
               <span>{t("pos1.subtotal")}</span>
               <div className="flex items-center gap-1.5">
                 {hasOrderDiscount && <span className="text-[10px] text-faint line-through">{fmt(before.subTotal - before.discount)}</span>}
-                <span className="text-sm font-semibold text-foreground tabular-nums">{fmt(totals.subTotal - totals.discount)}</span>
+                <span className="text-sm font-semibold text-foreground tabular-nums">{fmt(taxInclusive ? totals.grandTotal - totals.tax : totals.subTotal - totals.discount)}</span>
               </div>
             </div>
             {!exempt && (

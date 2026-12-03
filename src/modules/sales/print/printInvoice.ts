@@ -16,7 +16,8 @@ export type PrintInvoice = {
   employeeName: string | null
   createdBy: string
   lines: PrintLine[]
-  totals: Totals
+  /** The taxable amount before and after the invoice discount, as each document hands it over: the layouts only print them. */
+  totals: Omit<Totals, "subTotal"> & { beforeDiscount: number; afterDiscount: number }
   notes: string
   payments: Pick<PaymentDto, "paymentMethod" | "amount">[]
   paid: number

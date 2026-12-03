@@ -8,7 +8,7 @@ export function quoteDoc(quote: Quote, options: InvoiceA4Options) {
   const invoice: PrintInvoice = {
     id: quote.id, number: quote.quotationNumber ?? String(quote.id), date: quote.quotationDate ?? "", customerName: quote.customerName ?? "",
     createdBy: quote.createdby ?? "", employeeName: null, warehouseName: "",
-    lines: (quote.items ?? []).map(quoteLineOf), totals: { subTotal: quote.subTotal ?? 0, discount: quote.discountAmount ?? 0, tax: quote.taxAmount ?? 0, grandTotal: quote.grandTotal ?? 0 }, notes: quote.notes ?? "",
+    lines: (quote.items ?? []).map(quoteLineOf), totals: { beforeDiscount: quote.subTotal ?? 0, afterDiscount: (quote.subTotal ?? 0) - (quote.discountAmount ?? 0), discount: quote.discountAmount ?? 0, tax: quote.taxAmount ?? 0, grandTotal: quote.grandTotal ?? 0 }, notes: quote.notes ?? "",
     payments: [], paid: 0,
   }
   return invoiceA4Doc(invoice, {

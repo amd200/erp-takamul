@@ -18,16 +18,24 @@ export function lineAmounts(l: Pick<InvoiceLine, "quantity" | "unitPrice" | "tax
 
 /**
  * Invoice totals. The invoice-level discount comes off the taxable base and reduces tax
- * proportionally, as the e-invoice rules require.
+ * proportionally, as the e-invoice rules require. With `taxInclusive` (sales.enableReverseInvoiceDiscount) it comes off
+ * the total after tax instead, and the tax shrinks by the same ratio.
  */
-export function invoiceTotals(lines: InvoiceLine[], globalKind: DiscountKind = "value", global = 0): Totals {
+export function invoiceTotals(lines: InvoiceLine[], invoiceDiscountKind: DiscountKind = "value", invoiceDiscountInput = 0, taxInclusive = false): Totals {
   const parts = lines.map(lineAmounts)
-  const net = parts.reduce((s, p) => s + p.net, 0)
+  const netBeforeInvoiceDiscount = parts.reduce((s, p) => s + p.net, 0)
   const lineDiscounts = parts.reduce((s, p) => s + p.discount, 0)
   const tax = parts.reduce((s, p) => s + p.tax, 0)
-  const g = Math.min(net, globalKind === "percent" ? (net * (global || 0)) / 100 : global || 0)
-  const ratio = net > 0 ? (net - g) / net : 0
-  return { subTotal: round(net + lineDiscounts), discount: round(lineDiscounts + g), tax: round(tax * ratio), grandTotal: round((net - g) + tax * ratio) }
+  const discountBase = taxInclusive ? netBeforeInvoiceDiscount + tax : netBeforeInvoiceDiscount
+  const invoiceDiscountAmount = Math.min(discountBase, invoiceDiscountKind === "percent" ? (discountBase * (invoiceDiscountInput || 0)) / 100 : invoiceDiscountInput || 0)
+  const remainingRatio = discountBase > 0 ? (discountBase - invoiceDiscountAmount) / discountBase : 0
+  return { subTotal: round(netBeforeInvoiceDiscount + lineDiscounts), discount: round(lineDiscounts + invoiceDiscountAmount), tax: round(tax * remainingRatio), grandTotal: round(taxInclusive ? discountBase - invoiceDiscountAmount : (netBeforeInvoiceDiscount - invoiceDiscountAmount) + tax * remainingRatio) }
+}
+
+/** A tax-inclusive invoice discount cannot be more than the total it comes off. */
+export function discountOverTotal(lines: InvoiceLine[], kind: DiscountKind, value: number) {
+  const { grandTotal } = invoiceTotals(lines)
+  return (kind === "percent" ? (grandTotal * (value || 0)) / 100 : value || 0) > grandTotal + 0.005
 }
 
 export const paidOf = (payments: Pick<Payment, "amount">[]) => round(payments.reduce((s, p) => s + p.amount, 0))
