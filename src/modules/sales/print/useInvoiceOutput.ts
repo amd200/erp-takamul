@@ -44,8 +44,9 @@ export const printInvoiceOf = (o: SalesOrderDto): PrintInvoice => ({
     notes: l.notes ?? "", additions: (l.additions ?? []).map((a) => a.additionNameAr || a.additionNameEn || "").filter(Boolean),
   })),
   totals: {
-    // No server field holds the amount before the invoice discount: it is the lines' own totals without their tax.
-    beforeDiscount: (o.items ?? []).reduce((s, l) => s + (l.lineTotal ?? 0) - (l.taxAmount ?? 0), 0),
+    // No server field holds this. The saved unit price is always before tax, and the saved discountAmount holds the
+    // line discounts as well as the invoice discount, so line discounts are not taken off here.
+    beforeDiscount: (o.items ?? []).reduce((s, l) => s + (l.unitPrice ?? 0) * l.quantity, 0),
     afterDiscount: o.subTotal ?? 0, discount: o.discountAmount ?? 0, tax: o.taxAmount ?? 0, grandTotal: o.grandTotal ?? 0,
   },
   payments: o.payments ?? [],
