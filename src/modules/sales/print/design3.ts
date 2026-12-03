@@ -21,7 +21,6 @@ export interface Design3Row {
   price: number;
   qty: number;
   subTotal: number;
-  discount: number;
   vatPct: number;
   taxAmt: number;
   netTotal: number;
@@ -95,7 +94,6 @@ export const renderDesign3A4 = (input: Design3Input): string => {
         <td class="c">${s2(r.price)}</td>
         <td class="c">${r.qty}</td>
         ${!isExempt ? `<td class="c">${s2(r.subTotal)}</td>` : ""}
-        <td class="c">${s2(r.discount)}</td>
         ${!isExempt ? `<td class="c">${r.vatPct}</td><td class="c">${s2(r.taxAmt)}</td>` : ""}
         <td class="c b">${s2(r.netTotal)}</td>
       </tr>`).join("");
@@ -254,11 +252,10 @@ ${showHeaderAndFooterInPrint ? `<div class="header-grid">
 <table class="items-tbl">
   <thead><tr>
     ${th("م", "#", "5%")}
-    ${th("الوصف", "Description", isExempt ? "48%" : "26%")}
+    ${th("الوصف", "Description", isExempt ? "66%" : "37%")}
     ${th("سعر الوحدة", "U. Price", "10%")}
     ${th("الكمية", "Qty", "7%")}
     ${!isExempt ? th("الخاضع للضريبة", "Taxable Amount", "12%") : ""}
-    ${th("الخصم", "Discount", "9%")}
     ${!isExempt ? th("الضريبة %", "VAT%", "7%") + th("مبلغ الضريبة", "VAT Amount", "10%") : ""}
     ${th("الإجمالي", "T. Amount", "12%")}
   </tr></thead>

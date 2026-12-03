@@ -143,7 +143,7 @@ ${o.isExempt ? "" : `<td>${money(a.net)}</td><td>${money(a.tax)}</td>`}<td>${mon
         isSupplier: false, name: orDash(inv.customerName), phone: orDash(c?.phone), taxNo: orDash(taxNo), commercial: orDash(c?.commercialRegister),
         city: plain(c?.cityName), district: plain(c?.district), street: plain(c?.street), building: orDash(c?.buildingNumber), subNo: orDash(c?.additionalNumber), postal: orDash(c?.postalCode),
       },
-      rows: lines.map(({ l, a }) => ({ name: l.productName, additionsText: "", note: "", price: l.unitPrice, qty: l.quantity, subTotal: a.net, discount: a.discount, vatPct: l.taxPercentage, taxAmt: a.tax, netTotal: a.total })),
+      rows: lines.map(({ l, a }) => ({ name: l.productName, additionsText: "", note: "", price: l.unitPrice, qty: l.quantity, subTotal: a.net, vatPct: l.taxPercentage, taxAmt: a.tax, netTotal: a.total })),
       isExempt: o.isExempt,
       showHeaderAndFooterInPrint: o.showHeaderAndFooter,
       branchNames: { showBranchName: o.showBranchName },
