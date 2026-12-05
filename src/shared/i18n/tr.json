@@ -1655,6 +1655,7 @@
       "defaultServiceEmployeeId": "Varsayılan servis çalışanı",
       "showReturnsInShiftPrint": "Vardiya raporunda iadeleri göster",
       "showExpensesInShiftReport": "Vardiya Raporunda Giderleri Göster",
+      "useOpeningBalanceWhenOpeningShift": "Vardiya Açılırken Açılış Bakiyesini Kullan",
       "categorySize": "Kategoriler",
       "itemNameSize": "Ürün adı",
       "itemPriceSize": "Ürün fiyatı",

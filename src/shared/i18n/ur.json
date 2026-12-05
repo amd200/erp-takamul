@@ -1655,6 +1655,7 @@
       "defaultServiceEmployeeId": "ڈیفالٹ سروس ملازم",
       "showReturnsInShiftPrint": "شفٹ رپورٹ پر واپسیاں دکھائیں",
       "showExpensesInShiftReport": "شفٹ رپورٹ میں اخراجات دکھائیں",
+      "useOpeningBalanceWhenOpeningShift": "شفٹ کھولتے وقت ابتدائی بیلنس استعمال کریں",
       "categorySize": "زمرے",
       "itemNameSize": "آئٹم کا نام",
       "itemPriceSize": "آئٹم کی قیمت",

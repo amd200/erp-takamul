@@ -184,7 +184,7 @@ ${info("السجل التجاري", clean(c?.commercialRegister))}
 ${info("رقم المبنى", clean(c?.buildingNumber))}
 ${info("الرقم الإضافي", clean(c?.additionalNumber))}
 ${info("الرمز البريدي", clean(c?.postalCode))}
-${info("رقم الطلب", clean(inv.deviceNumber))}
+${info("رقم جهاز النداء", clean(inv.deviceNumber))}
 ${info("رقم الطاولة", clean(inv.tableNumber))}
 
 <div class="items-section">${itemRows}</div>

@@ -56,6 +56,7 @@ export function ShiftsFields({ form: { control } }: FieldsProps) {
       <Flag control={control} name="shiftsTab.enableShiftStatement" />
       <Flag control={control} name="shiftsTab.showReturnsInShiftPrint" />
       <Flag control={control} name="shiftsTab.showExpensesInShiftReport" />
+      <Flag control={control} name="shiftsTab.useOpeningBalanceWhenOpeningShift" />
     </Grid>
   )
 }

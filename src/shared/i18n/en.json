@@ -1655,6 +1655,7 @@
       "defaultServiceEmployeeId": "Default service employee",
       "showReturnsInShiftPrint": "Show returns on shift report",
       "showExpensesInShiftReport": "Show Expenses in the Shift Report",
+      "useOpeningBalanceWhenOpeningShift": "Use Opening Balance When Opening a Shift",
       "categorySize": "Categories",
       "itemNameSize": "Item name",
       "itemPriceSize": "Item price",

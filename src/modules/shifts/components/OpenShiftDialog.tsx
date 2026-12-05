@@ -5,6 +5,7 @@ import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, Dia
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useAppSettings } from "@/modules/settings"
 import { activeBranchId, canManageAllBranches, useAuthStore } from "@/shared/auth/authStore"
 import { useOpenShift, useShiftBranches, useShiftDevices, useShiftEmployees } from "../queries"
 
@@ -24,6 +25,7 @@ function Pick({ id, label, value, onChange, options, placeholder }: { id: string
 export function OpenShiftDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const { t } = useTranslation()
   const session = useAuthStore((s) => s.session)
+  const useBalance = !!useAppSettings().shiftsTab?.useOpeningBalanceWhenOpeningShift
   const multi = canManageAllBranches(session)
   const ownBranch = Number(session?.branchId) || 0
   const [branchId, setBranchId] = useState(0)
@@ -52,7 +54,7 @@ export function OpenShiftDialog({ open, onOpenChange }: { open: boolean; onOpenC
   }, [open, employeeId, employees, session?.userId])
   useEffect(() => { if (open && !deviceId && devices.length === 1) setDeviceId(devices[0].id) }, [open, deviceId, devices])
 
-  const amount = Number(balance)
+  const amount = useBalance ? Number(balance) : 0
   const invalid = !branchId || !employeeId || !deviceId || !Number.isFinite(amount) || amount < 0
   const submit = () => {
     setSubmitted(true)
@@ -86,11 +88,11 @@ export function OpenShiftDialog({ open, onOpenChange }: { open: boolean; onOpenC
                 <Pick id="shift-employee" label={t("shifts.employee")} value={employeeId} onChange={setEmployeeId} options={employees.map((e) => ({ id: e.id, name: e.firstName }))} placeholder={t("reports.pick")} />
                 <Pick id="shift-device" label={t("shifts.device")} value={deviceId} onChange={setDeviceId} options={devices.map((x) => ({ id: x.id, name: x.deviceName }))} placeholder={t("reports.pick")} />
               </div>
-              <Field data-invalid={submitted && (!Number.isFinite(amount) || amount < 0)}>
+              {useBalance && <Field data-invalid={submitted && (!Number.isFinite(amount) || amount < 0)}>
                 <FieldLabel htmlFor="shift-balance">{t("shifts.openingBalance")}</FieldLabel>
                 <Input id="shift-balance" type="number" inputMode="decimal" min={0} className="h-10" value={balance} onChange={(e) => setBalance(e.target.value)} />
                 {submitted && (!Number.isFinite(amount) || amount < 0) && <FieldError>{t("validation.min0")}</FieldError>}
-              </Field>
+              </Field>}
               {submitted && invalid && Number.isFinite(amount) && amount >= 0 && <p className="text-sm text-destructive">{t("shifts.fillAll")}</p>}
             </FieldGroup>
           </form>

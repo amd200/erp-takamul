@@ -1655,6 +1655,7 @@
       "defaultServiceEmployeeId": "موظف الخدمة الافتراضي",
       "showReturnsInShiftPrint": "إظهار المرتجعات في تقرير الوردية",
       "showExpensesInShiftReport": "إظهار المصروفات في تقرير الوردية",
+      "useOpeningBalanceWhenOpeningShift": "استخدام الرصيد الافتتاحي عند فتح الوردية",
       "categorySize": "التصنيفات",
       "itemNameSize": "اسم الصنف",
       "itemPriceSize": "سعر الصنف",

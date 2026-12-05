@@ -1653,6 +1653,7 @@
       "defaultServiceEmployeeId": "Difalt porisheba kormochari",
       "showReturnsInShiftPrint": "Sift reporte return dekhan",
       "showExpensesInShiftReport": "Sift reporte kharcha dekhan",
+      "useOpeningBalanceWhenOpeningShift": "Shift kholar somoy suruar balance byabohar korun",
       "categorySize": "Catagori",
       "itemNameSize": "Itemer nam",
       "itemPriceSize": "Item-er dam",
