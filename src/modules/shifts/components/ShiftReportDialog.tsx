@@ -8,6 +8,7 @@ import { useAppSettings } from "@/modules/settings"
 import { useShiftReport } from "../queries"
 import { useShiftReportOutput } from "../print/useShiftReportOutput"
 import type { Shift } from "../types"
+import { RawMaterialsButton } from "./RawMaterialsButton"
 
 const fmt = (v: number | null | undefined) => (typeof v === "number" && !Number.isNaN(v) ? v.toFixed(2) : "00.00")
 
@@ -146,6 +147,8 @@ export function ShiftReportDialog({ shift, onOpenChange, onClose }: Props) {
                 )}
                 <div className="flex items-center justify-between"><span className="text-sm font-bold">{t("shiftStatement.grandTotal")}</span><span className="text-lg font-black text-primary">{fmt(r.salesGrandTotal)}</span></div>
               </div>
+
+              {!!r.rawMaterials?.length && <RawMaterialsButton report={r} items={r.rawMaterials} />}
 
               {(r.deferredSalesInvoicesCount ?? 0) > 0 && (
                 <div className="mb-6"><Box>

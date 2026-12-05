@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import type { Category } from "@/modules/categories/types"
-import { useDebounced } from "@/modules/products/lookup"
+import { useDebounced } from "@/shared/hooks/useDebounced"
 import { listedPrice } from "@/modules/products/pricing"
 import type { Product } from "@/modules/products/types"
 import { useAppSettings } from "@/modules/settings"

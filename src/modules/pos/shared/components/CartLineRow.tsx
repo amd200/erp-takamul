@@ -5,7 +5,7 @@ import { CategoryDiscountBadge } from "@/modules/sales/components/CategoryDiscou
 import { formatMoney } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { lineAmounts } from "@/modules/sales/totals"
-import type { CartLine } from "../types"
+import type { CartLine } from "../../types"
 
 /** The columns of the cart table; the header row in the cart uses the same ones. */
 export const CART_GRID = "grid grid-cols-[18px_minmax(64px,1fr)_72px_50px_60px_32px] gap-1 px-2"

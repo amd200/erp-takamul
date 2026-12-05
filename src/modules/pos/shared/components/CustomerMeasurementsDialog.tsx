@@ -10,7 +10,7 @@ import { useCustomers, useCustomer } from "@/modules/customers/queries"
 import { EYE_FIELDS, type Measurement, type SelectedMeasurement } from "@/modules/customers/types"
 import { cn } from "@/lib/utils"
 import { PartyPicker } from "./PartyPicker"
-import { usePosStore } from "../store"
+import { usePosStore } from "../../store"
 
 const LABELS: Record<(typeof EYE_FIELDS)[number], string> = { sphRight: "SPH R", sphLeft: "SPH L", cylRight: "CYL R", cylLeft: "CYL L", axisRight: "AXIS R", axisLeft: "AXIS L", add: "ADD", ipd: "IPD", clRight: "C.L", clLeft: "" }
 /** Both contact lens values share one column, right | left, as in the current POS. */

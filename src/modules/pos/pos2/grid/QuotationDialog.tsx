@@ -8,10 +8,10 @@ import { Input } from "@/components/ui/input"
 import { formatDay } from "@/lib/format"
 import { useIsMobile } from "@/lib/use-mobile"
 import { cn } from "@/lib/utils"
-import { useDebounced } from "@/modules/products/lookup"
+import { useDebounced } from "@/shared/hooks/useDebounced"
 import { quotesApi } from "@/modules/quotes/service"
 import { useAppSettings } from "@/modules/settings"
-import { useLoadQuotation } from "../useLoadQuotation"
+import { useLoadQuotation } from "../../shared/hooks/useLoadQuotation"
 import { quoteKeys } from "@/modules/quotes/keys"
 
 /**

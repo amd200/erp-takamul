@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
-import { useDebounced } from "@/modules/products/lookup"
+import { useDebounced } from "@/shared/hooks/useDebounced"
 import type { Product } from "@/modules/products/types"
 import { usePos4Items } from "./queries"
 

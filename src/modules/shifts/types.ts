@@ -41,6 +41,8 @@ export type EmployeeSales = {
   treasuries: EmployeeTreasury[]
 }
 
+export type RawMaterial = { rawMaterialName: string; totalQuantityConsumed: number; unitName: string }
+
 export type ShiftReport = {
   shiftId: number
   shiftNumber?: string | null
@@ -66,6 +68,7 @@ export type ShiftReport = {
   unlinkedVoucherTreasuries?: VoucherTreasury[] | null
   treasuries?: NetTreasury[] | null
   employeeSalesSummary?: EmployeeSales[] | null
+  rawMaterials?: RawMaterial[] | null
 }
 
 export type OpenShiftInput = { branchId: number; employeeId: number; deviceId: number; openingBalance: number }

@@ -1,6 +1,6 @@
 import { memo, useState } from "react"
 import { Check, PackageSearch, RotateCw, Store } from "lucide-react"
-import { CurrencySymbol } from "../../shared/CurrencySymbol"
+import { CurrencySymbol } from "../../shared/components/CurrencySymbol"
 import { useAppSettings } from "@/modules/settings"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"

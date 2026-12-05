@@ -8,7 +8,7 @@ import type { Shift } from "@/modules/shifts/types"
 import { OpenShiftDialog } from "@/modules/shifts/components/OpenShiftDialog"
 import { Can } from "@/shared/permissions/usePermission"
 import { P } from "@/shared/permissions/permissions"
-import { isSuperAdmin, useCurrentShift } from "../queries"
+import { isSuperAdmin, useCurrentShift } from "../../queries"
 
 /** Stand-in for the SuperAdmin, who has no shift of their own: the screen opens to look at, never to sell from. */
 const VIEW_ONLY_SHIFT: Shift = { id: 0, shiftDate: "", startTime: "", endDate: null, endTime: null, openingBalance: 0, totalSales: 0, totalPurchases: 0, totalExpenses: 0, totalRevenues: 0, netTotal: 0, status: "Open", deviceId: "", employeeName: "", branchName: "", deviceName: "" }

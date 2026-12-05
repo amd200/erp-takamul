@@ -10,8 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { useTheme } from "@/shared/theme/ThemeProvider"
 import { useAppSettings, useLanguages } from "@/modules/settings"
-import { CashDrawerButton } from "../../shared/CashDrawerButton"
-import { CustomerPicker } from "../../shared/CustomerPicker"
+import { CashDrawerButton } from "../../shared/components/CashDrawerButton"
+import { CustomerPicker } from "../../shared/components/CustomerPicker"
 
 const toolButton = "size-6.75 rounded-[9px] border-[#dfe8f1] bg-white text-[#17375f] shadow-[0_3px_10px_rgba(18,60,99,0.07)] transition-colors duration-200 hover:bg-[#f3f8fc] dark:bg-background dark:text-foreground dark:border-border"
 const greenButton = "h-6.75 min-w-0 rounded-full border border-[#0fa95a]/70 bg-gradient-to-b from-[#27c978] to-[#16ae61] px-1.5 text-[11px] font-bold text-white shadow-[0_5px_12px_rgba(22,174,97,0.30),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-200 hover:from-[#20bd6e] hover:to-[#119c54] hover:text-white active:scale-[0.97] sm:px-2.25 sm:text-[12px] xl:px-3 xl:text-[13px]"

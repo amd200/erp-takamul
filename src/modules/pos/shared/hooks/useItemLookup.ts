@@ -6,9 +6,9 @@ import { useFindByBarcode } from "@/modules/products/queries"
 import { rememberProduct, searchProducts, useProductSearch, useProductsByIds } from "@/modules/products/lookup"
 import type { Product } from "@/modules/products/types"
 import { useAppSettings } from "@/modules/settings"
-import { useSellLine, type SellLine } from "../hooks"
-import { matchesScaleCode, readScale, scaleRule } from "./lib/scale"
-import type { SearchOption } from "./ItemSearch"
+import { useSellLine, type SellLine } from "./hooks"
+import { matchesScaleCode, readScale, scaleRule } from "../lib/scale"
+import type { SearchOption } from "../components/ItemSearch"
 
 const sellable = (p: Product) => showsInSales(p) && p.productType !== "RawMatrial" && p.productType !== "Branched"
 

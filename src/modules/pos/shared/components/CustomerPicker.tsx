@@ -6,7 +6,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { useCustomers } from "@/modules/customers/queries"
-import { usePosStore } from "../store"
+import { usePosStore } from "../../store"
 import { CustomerMeasurementsDialog } from "./CustomerMeasurementsDialog"
 import { CustomerMovementDialog } from "./CustomerMovementDialog"
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { BellRing, Clock, CreditCard, FileText, Loader2, Plus, Printer, QrCode, Search, Trash2, User, X } from "lucide-react"
+import { BellRing, ChefHat, Clock, CreditCard, FileText, Loader2, Plus, Printer, QrCode, Search, Trash2, User, X } from "lucide-react"
 import { CurrencySymbol } from "./CurrencySymbol"
 import { InvoiceQrDialog } from "./InvoiceQrDialog"
 import { useTranslation } from "react-i18next"
@@ -8,17 +8,18 @@ import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { formatDateTime } from "@/lib/format"
 import { errorToast } from "@/shared/api/errors"
-import { invoicesApi } from "@/modules/sales/service"
 import { editorLineOf, lineAmounts } from "@/modules/sales/totals"
 import { useInvoiceOutput } from "@/modules/sales/print/useInvoiceOutput"
 import { useAppSettings } from "@/modules/settings"
+import { bonDoc, ticketOptions } from "@/modules/preparation/bon"
+import { printDocument } from "@/shared/print"
 import { invoicePaperOf } from "@/modules/sales/print/paper"
-import { dineInLineOf } from "../cart"
-import { useDeleteHeld, usePosOrders } from "../queries"
-import { badgeOf, matchesOrderSearch, statusLabel } from "./lib/orderStatus"
-import type { Order } from "../types"
-import { usePosStore } from "../store"
-import { posKeys } from "../keys"
+import { dineInLineOf } from "../lib/cart"
+import { useDeleteHeld, usePosOrders } from "../../queries"
+import { badgeOf, matchesOrderSearch, statusLabel } from "../lib/orderStatus"
+import type { Order } from "../../types"
+import { usePosStore } from "../../store"
+import { posKeys } from "../../keys"
 import { salesKeys } from "@/modules/sales/keys"
 import { useSendInvoiceNotification } from "@/modules/public-invoice/queries"
 
@@ -27,18 +28,17 @@ type Tab = "completed" | "pending" | "tables"
 /** A held order goes back to the cart as it was saved: lines, customer, discount, note, pager and service employee. */
 export function useOrderToCart(done: () => void) {
   const { t } = useTranslation()
-  return async (o: { id: number }) => {
+  return (inv: Order) => {
     const pos = usePosStore.getState()
     if (pos.save !== "idle") return toast.error(t("pos.lockedHint"))
     try {
-      const inv = (await invoicesApi.get(o.id)) as Order
       // A table's open order is paid on its table; the held-order release does not apply to it.
       if (inv.orderType === "InDine") {
         if (inv.orderStatus !== "InProgress" || !inv.tableId) return
         if (!pos.startDineIn({ mode: "checkout", tableId: inv.tableId, orderId: inv.id, lines: (inv.items ?? []).map(dineInLineOf), customerId: inv.customerId || null, customerName: inv.customerName ?? "", note: inv.notes ?? "", orderDeviceNumber: inv.orderDeviceNumber ? String(inv.orderDeviceNumber) : null, employeeId: inv.employeeId })) return
         return done()
       }
-      if (!pos.loadHeld(o.id, (inv.items ?? []).map((l) => ({ ...dineInLineOf(l), notes: "" })), inv.customerId || null, inv.customerName ?? "", inv.notes ?? "")) return
+      if (!pos.loadHeld(inv.id, (inv.items ?? []).map((l) => ({ ...dineInLineOf(l), notes: "" })), inv.customerId || null, inv.customerName ?? "", inv.notes ?? "")) return
       const s = usePosStore.getState()
       // The saved discountAmount holds the line discounts too; those are already on the lines.
       const lineDiscounts = (inv.items ?? []).reduce((sum, l) => sum + lineAmounts(editorLineOf(l)).discount, 0)
@@ -81,7 +81,9 @@ export function OrdersDialog({ open, onOpenChange, onlySuspended = false, onDisc
   })
   const del = useDeleteHeld()
   const printInvoice = useInvoiceOutput()
-  const paper = invoicePaperOf(useAppSettings())
+  const settings = useAppSettings()
+  const paper = invoicePaperOf(settings)
+  const printBon = (o: Order) => printDocument(bonDoc(o, ticketOptions(settings, "pending", "print"))).catch(() => toast.error(t("posTables.bonFailed")))
 
   const filtered = useMemo(() => {
     return data.filter((o) => {
@@ -160,6 +162,9 @@ export function OrdersDialog({ open, onOpenChange, onlySuspended = false, onDisc
                         <span className="flex items-center gap-1 text-[12px] font-bold text-foreground">{(o.grandTotal ?? 0).toFixed(2)}<CurrencySymbol size={11} /></span>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
+                        {o.orderStatus !== "Cancelled" && (
+                          <button type="button" title={t("pos2.printPrepTicket")} aria-label={t("pos2.printPrepTicket")} className={icon} onClick={() => printBon(o)}><ChefHat size={15} /></button>
+                        )}
                         {notificationsOn && !held && o.orderStatus === "Confirmed" && !o.isHolding && (
                           <button type="button" title={t("invTrack.send")} aria-label={t("invTrack.send")} className={icon} disabled={sendNotification.isPending} onClick={() => sendNotification.mutate(o.id)}>
                             {sendNotification.isPending && sendNotification.variables === o.id ? <Loader2 size={15} className="animate-spin" /> : <BellRing size={15} />}

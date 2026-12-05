@@ -7,7 +7,7 @@ import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { showsInSales } from "@/modules/products/pricing"
 import { useProductSearch } from "@/modules/products/lookup"
 import type { Product } from "@/modules/products/types"
-import { CashDrawerButton } from "../../shared/CashDrawerButton"
+import { CashDrawerButton } from "../../shared/components/CashDrawerButton"
 
 /**
  * The bar above the catalog, as in the current POS: a search box that lists matching items under it (picking one adds

@@ -7,7 +7,7 @@ import { toast } from "sonner"
 import { discountOverTotal } from "@/modules/sales/totals"
 import type { InvoiceLine, Totals } from "@/modules/sales/types"
 import type { CartDiscount } from "../../types"
-import { CheckThenDiscard } from "../../shared/CheckThenDiscard"
+import { CheckThenDiscard } from "../../shared/components/CheckThenDiscard"
 
 const money = (n: number) => n.toFixed(2)
 const auxTile = "border-[#dfe7f1] bg-white text-[#344766] hover:border-[#344766]/30 hover:bg-[#344766]/5 dark:border-border dark:bg-card dark:text-primary dark:hover:border-primary/30 dark:hover:bg-primary/5"

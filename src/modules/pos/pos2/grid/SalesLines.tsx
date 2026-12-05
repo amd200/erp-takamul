@@ -11,7 +11,7 @@ import { CategoryDiscountBadge } from "@/modules/sales/components/CategoryDiscou
 import { lineAmounts } from "@/modules/sales/totals"
 import { usePosStore } from "../../store"
 import type { CartLine } from "../../types"
-import { ItemSearch, type SearchOption } from "../../shared/ItemSearch"
+import { ItemSearch, type SearchOption } from "../../shared/components/ItemSearch"
 
 export type LineOptions = { exempt: boolean; editPrice?: boolean; showCost?: boolean; saleUnits?: boolean }
 type UnitChoice = { unitId: number; name: string; price: number }

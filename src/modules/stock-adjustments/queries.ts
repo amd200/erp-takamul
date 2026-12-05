@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { toast } from "sonner"
 import i18n from "@/shared/i18n"
 import { errorToast, type ListSort } from "@/shared/api/errors"
-import { useDebounced } from "@/modules/products/lookup"
+import { useDebounced } from "@/shared/hooks/useDebounced"
 import { productKeys } from "@/modules/products/keys"
 import { adjustmentsApi } from "./service"
 import { formatDateTime } from "@/lib/format"

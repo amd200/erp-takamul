@@ -18,10 +18,10 @@ import type { Expense } from "@/modules/expenses/types"
 import { VoucherDialog } from "@/modules/vouchers/components/VoucherDialog"
 import { P } from "@/shared/permissions/permissions"
 import { useCan } from "@/shared/permissions/usePermission"
-import { PartyPicker } from "../../shared/PartyPicker"
+import { PartyPicker } from "../../shared/components/PartyPicker"
 import { usePosStore } from "../../store"
-import { CustomerMeasurementsDialog } from "../../shared/CustomerMeasurementsDialog"
-import { CustomerMovementDialog } from "../../shared/CustomerMovementDialog"
+import { CustomerMeasurementsDialog } from "../../shared/components/CustomerMeasurementsDialog"
+import { CustomerMovementDialog } from "../../shared/components/CustomerMovementDialog"
 
 type Tab = "customer" | "companion" | "measurements" | "movement" | "receipt" | "expenses"
 

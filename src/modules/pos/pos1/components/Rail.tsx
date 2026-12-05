@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { useAppSettings } from "@/modules/settings"
 import { CustomerScreenDialog } from "./CustomerScreenDialog"
-import { OrdersDialog } from "../../shared/OrdersDialog"
+import { OrdersDialog } from "../../shared/components/OrdersDialog"
 
 /** The slim column on the navy frame, as in the current POS: home, sales (this screen), tables (when dine-in is on) and orders, then the customer and preparation screens when the branch uses them. */
 export function Rail({ screen = "sales", onScreen }: { screen?: "sales" | "tables"; onScreen?: (s: "sales" | "tables") => void }) {

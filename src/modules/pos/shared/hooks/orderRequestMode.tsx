@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { useSaveOrderRequest } from "@/modules/order-requests/queries"
 import { orderRequestBody } from "@/modules/order-requests/service"
-import { usePosStore } from "../store"
+import { usePosStore } from "../../store"
 
 let leaving: ReturnType<typeof setTimeout> | undefined
 

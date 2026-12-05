@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { CustomerDialog } from "@/modules/customers/components/CustomerDialog"
-import { CustomerPicker } from "@/modules/pos/shared/CustomerPicker"
+import { CustomerPicker } from "@/modules/pos/shared/components/CustomerPicker"
 
 /** The first step of a new order: who it is for: an existing customer or a new one (required). Then the sales screen opens for the items. */
 export function OrderCustomerDialog({ open, onOpenChange, onContinue }: { open: boolean; onOpenChange: (o: boolean) => void; onContinue: (customer: { id: number; name: string }) => void }) {

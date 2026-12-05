@@ -1,6 +1,6 @@
 import { editorLineOf, invoiceTotals } from "@/modules/sales/totals"
 import type { ItemDto } from "@/modules/sales/types"
-import type { CartDiscount, CartLine } from "./types"
+import type { CartDiscount, CartLine } from "../../types"
 
 /** Totals of the cart, worked out the same way the invoice screens do (tax included in the price or on top of it). */
 export const cartTotals = (lines: CartLine[], discount: CartDiscount, taxInclusive = false) => invoiceTotals(lines, discount.kind, discount.value, taxInclusive)

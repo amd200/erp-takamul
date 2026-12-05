@@ -6,7 +6,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { quoteDetailOptions } from "@/modules/quotes/queries"
 import type { Quote } from "@/modules/quotes/types"
 import { errorToast } from "@/shared/api/errors"
-import { usePosStore } from "../store"
+import { usePosStore } from "../../store"
 
 /** Both quotation entry points replace the cart only after checking its current state. */
 export function useLoadQuotation(onLoaded: () => void) {

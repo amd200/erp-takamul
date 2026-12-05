@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { cn } from "@/lib/utils"
 import type { Addition } from "@/modules/additions/types"
 import { useAppSettings } from "@/modules/settings"
-import type { CartLine } from "../types"
+import type { CartLine } from "../../types"
 import { Numpad } from "./Numpad"
 
 type Tab = "qty" | "price" | "extras"

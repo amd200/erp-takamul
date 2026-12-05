@@ -10,13 +10,12 @@ import { useAdditions } from "@/modules/additions/queries"
 import { useCustomers } from "@/modules/customers/queries"
 import { discountOverTotal, invoiceTotals } from "@/modules/sales/totals"
 import { useAppSettings } from "@/modules/settings"
-import { cartTotals } from "../cart"
-import { usePosStore } from "../store"
+import { cartTotals } from "../lib/cart"
+import { usePosStore } from "../../store"
 import { CartHeader, useOrderTypes } from "./CartHeader"
 import { ItemEditor } from "./ItemEditor"
 import { CART_GRID, CartLineRow } from "./CartLineRow"
-import { CustomerPicker } from "./CustomerPicker"
-import { CustomerDialog } from "@/modules/customers/components/CustomerDialog"
+import { CustomerCard, useDefaultCustomer } from "./CustomerCard"
 import { CheckThenDiscard } from "./CheckThenDiscard"
 
 const TABS = ["add", "discount", "note"] as const
@@ -26,11 +25,9 @@ const fmt = (n: number) => n.toFixed(2)
 /** Puts the branch's default customer and service employee on a new sale, as the current POS does after each sale. */
 export function useSaleDefaults() {
   const settings = useAppSettings()
-  const { data: customers } = useCustomers()
+  const c = useDefaultCustomer()
   return () => {
     const s = usePosStore.getState()
-    const id = settings.customersTab?.defultCustomar
-    const c = (id ? customers?.find((x) => x.id === id) : undefined) ?? customers?.[0]
     if (c) s.setCustomer(c.id, c.customerName)
     s.setEmployee(settings.salonsTab?.defaultServiceEmployeeId ?? null)
   }
@@ -53,7 +50,6 @@ export function Cart({ onPay, onHold, onSend, busy, onShift, categoryId = null }
   const [tab, setTab] = useState<Tab>("add")
   const [discKind, setDiscKind] = useState<"value" | "percent">("percent")
   const [discInput, setDiscInput] = useState("")
-  const [adding, setAdding] = useState(false)
   const [editingKey, setEditingKey] = useState<string | null>(null)
   const editing = s.lines.find((l) => l.key === editingKey) ?? null
 
@@ -110,18 +106,7 @@ export function Cart({ onPay, onHold, onSend, busy, onShift, categoryId = null }
     <section aria-label={t("pos.cart")} className="flex h-full w-full max-w-full min-w-0 shrink-0 flex-col border-border lg:w-[360px] lg:border-r xl:w-[440px] 2xl:w-[550px]">
       <CartHeader onShift={onShift} />
 
-      <div className="flex items-center gap-2 border-b border-border px-3 py-[14.75px]">
-        {!s.customerId ? (
-          <div className="w-full"><CustomerPicker customerId={null} name="" disabled={locked} onPick={s.setCustomer} tools={false} /></div>
-        ) : (
-          <div className="flex flex-1 items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-1.5">
-            <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{s.customerName.slice(0, 2).toUpperCase()}</div>
-            <span className="flex-1 truncate text-xs font-bold text-primary">{s.customerName}</span>
-            {!s.orderRequest && <button type="button" disabled={locked} onClick={() => s.setCustomer(null, "")} className="text-base leading-none text-primary/60 hover:text-primary">×</button>}
-          </div>
-        )}
-        <Button type="button" size="icon-sm" variant="outline" disabled={locked} onClick={() => setAdding(true)} className="border-primary text-primary hover:bg-primary/10 hover:text-primary"><Plus size={14} /></Button>
-      </div>
+      <CustomerCard disabled={locked} />
 
       {locked && s.save === "uncertain" && (
         <div role="alert" className="border-b bg-destructive-soft px-3 py-2 text-xs text-destructive">
@@ -245,7 +230,6 @@ export function Cart({ onPay, onHold, onSend, busy, onShift, categoryId = null }
         )}
       </div>
 
-      <CustomerDialog open={adding} onOpenChange={setAdding} onCreated={(id, name) => s.setCustomer(id, name)} />
       <ItemEditor line={editing} additions={activeAdditions} onClose={() => setEditingKey(null)} onQty={s.setQty} onPatch={s.patchLine} />
     </section>
   )

@@ -9,7 +9,7 @@ import { newIdempotencyKey } from "@/shared/http/idempotency"
 import type { SelectedMeasurement } from "@/modules/customers/types"
 import type { Quote } from "@/modules/quotes/types"
 import { settingsApi } from "@/modules/settings/service"
-import { newLineKey, sameLine } from "./cart"
+import { newLineKey, sameLine } from "./shared/lib/cart"
 import type { CartDiscount, CartLine, DineInMode, OrderType } from "./types"
 
 /**
