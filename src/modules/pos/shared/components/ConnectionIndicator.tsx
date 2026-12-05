@@ -31,7 +31,7 @@ export function ConnectionIndicator() {
     <Popover>
       <PopoverTrigger asChild>
         <button type="button" aria-label={t("pos1.connectionTitle")} className={cn("flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-1 transition-colors hover:bg-muted", TONE[c.speed])}>
-          <span className="text-xs font-bold">{label}</span>
+          <span className="hidden text-xs font-bold @md:inline">{label}</span>
           <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden>
             <path d="M1.42 9a16 16 0 0 1 21.16 0" opacity={bars >= 3 ? 1 : 0.25} />
             <path d="M5 12.55a11 11 0 0 1 14.08 0" opacity={bars >= 2 ? 1 : 0.25} />

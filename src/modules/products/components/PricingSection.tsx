@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { FormInput, FormSelect } from "@/components/form/FormFields"
 import { SectionCard } from "@/components/SectionCard"
 import { useExemptionReasons, useTaxes } from "@/modules/taxes/service"
-import { kindRules, type ProductForm } from "../../schema"
+import { kindRules, type ProductForm } from "../schema"
 
 export function PricingSection({ computedCost }: { computedCost: number }) {
   const { t } = useTranslation()

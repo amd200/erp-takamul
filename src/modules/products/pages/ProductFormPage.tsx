@@ -12,13 +12,13 @@ import { useTaxes } from "@/modules/taxes/service"
 import { useUnits } from "@/modules/units/queries"
 import { productsApi } from "../service"
 import { BranchSection } from "@/modules/branches/BranchSection"
-import { BasicInfoSection } from "../components/modern/BasicInfoSection"
-import { ComponentsSection as ModernComponents } from "../components/modern/ComponentsSection"
-import { ChildrenSection as ModernChildren } from "../components/modern/ChildrenSection"
-import { PricingSection } from "../components/modern/PricingSection"
-import { StockUnitsSection } from "../components/modern/StockUnitsSection"
-import { ProductTypePicker as ModernTypePicker } from "../components/modern/ProductTypePicker"
-import { ImagePanel as SideImagePanel, OptionsPanel, PriceSummary } from "../components/modern/SidePanels"
+import { BasicInfoSection } from "../components/BasicInfoSection"
+import { ComponentsSection } from "../components/ComponentsSection"
+import { ChildrenSection } from "../components/ChildrenSection"
+import { PricingSection } from "../components/PricingSection"
+import { StockUnitsSection } from "../components/StockUnitsSection"
+import { ProductTypePicker } from "../components/ProductTypePicker"
+import { ImagePanel as SideImagePanel, OptionsPanel, PriceSummary } from "../components/SidePanels"
 import { parseProductType, useProduct, useSaveProduct } from "../queries"
 import { emptyProduct, kindRules, productFormOf, productSchema, type ProductForm } from "../schema"
 import type { ProductType } from "../types"
@@ -105,14 +105,14 @@ export default function ProductFormPage() {
             title={editId ? t("products.editTitle", { name: existing?.productNameAr }) : t("products.addTitle")} />
 
           <SectionCard title={t("products.type")} description={editId ? t("products.typeLocked") : t("products.typePick")}>
-            <ModernTypePicker value={type} onChange={changeType} locked={!!editId} />
+            <ProductTypePicker value={type} onChange={changeType} locked={!!editId} />
           </SectionCard>
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
             <div className="flex min-w-0 flex-col gap-5">
               <BasicInfoSection branchField={formBranch.show ? <BranchSection className="sm:col-span-2" value={formBranch.branchId} onChange={formBranch.pick} hint={t("products.branchHint")} /> : undefined} />
-              {rules.components && <ModernComponents computedCost={computedCost} />}
-              {rules.children && <ModernChildren selfId={editId} />}
+              {rules.components && <ComponentsSection computedCost={computedCost} />}
+              {rules.children && <ChildrenSection selfId={editId} />}
               {/* A branched item has no price, tax, unit or stock of its own; they belong to its children. */}
               {rules.children || (
                 <>

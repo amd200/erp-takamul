@@ -7,7 +7,7 @@ import { FormInput, FormSelect } from "@/components/form/FormFields"
 import { SectionCard } from "@/components/SectionCard"
 import { useUnits } from "@/modules/units/queries"
 import { useCategories } from "@/modules/categories/queries"
-import { kindRules, type ProductForm } from "../../schema"
+import { kindRules, type ProductForm } from "../schema"
 
 const randomBarcode = () => String(6221100000000 + Math.floor(Math.random() * 99999))
 

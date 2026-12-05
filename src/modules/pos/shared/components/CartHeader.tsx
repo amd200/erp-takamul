@@ -65,8 +65,8 @@ export function CartHeader({ onShift }: { onShift: () => void }) {
   }, [employees.isSuccess, employees.data, employeeId, setEmployee])
 
   return (
-    <div className="flex min-w-0 shrink-0 flex-nowrap items-center justify-between gap-1 overflow-x-auto border-b border-border px-2 py-3">
-      <div className="flex shrink-0 items-center gap-1">
+    <div className="@container flex min-w-0 shrink-0 flex-nowrap items-center justify-between gap-1 border-b border-border px-2 py-3">
+      <div className="flex shrink-0 items-center">
         <ConnectionIndicator />
 
         {showHeld && (
@@ -94,7 +94,7 @@ export function CartHeader({ onShift }: { onShift: () => void }) {
         )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex min-w-0 flex-1 items-center justify-end gap-1">
         {settings.preparationTicketTab?.showOrderDeviceNumber && (
           <Button type="button" size="sm" variant="outline" onClick={() => setPagerOpen(true)} className="h-7 shrink-0 rounded-full border-primary px-2 text-[11px] text-primary transition-all duration-200 hover:bg-primary hover:text-white">
             {t("pos.deviceNumberShort")}
@@ -103,36 +103,36 @@ export function CartHeader({ onShift }: { onShift: () => void }) {
         <Button type="button" size="sm" onClick={onShift} className="h-7 shrink-0 rounded-full text-[11px] transition-all duration-200"><Pause className="size-3" />{t("pos1.closeShift")}</Button>
 
         {show && (
-          <div className="w-20 shrink-0">
+          <div className="min-w-0 flex-1 basis-0 max-w-20">
             <Select value={orderType} disabled={open} onValueChange={(v) => { setOrderType(v as OrderType); setDeliveryCompany(null); setTable(null) }}>
-              <SelectTrigger className="h-8 w-full shrink-0 px-1.5 text-[11px]"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-8 w-full min-w-0 px-1.5 text-[11px]"><SelectValue /></SelectTrigger>
               <SelectContent>{types.map((o) => <SelectItem key={o} value={o}>{t(`pos.orderTypes.${o}`)}</SelectItem>)}</SelectContent>
             </Select>
           </div>
         )}
 
         {dineIn && (
-          <div className="w-24 shrink-0">
+          <div className="min-w-0 flex-1 basis-0 max-w-24">
             <Select value={tableId ? String(tableId) : ""} disabled={open} onValueChange={(v) => setTable(Number(v))}>
-              <SelectTrigger className="h-8 w-full px-2 text-[11px]"><SelectValue placeholder={t("posTables.chooseTable")} /></SelectTrigger>
+              <SelectTrigger className="h-8 w-full min-w-0 px-2 text-[11px]"><SelectValue placeholder={t("posTables.chooseTable")} /></SelectTrigger>
               <SelectContent>{(open ? allTables.data : freeTables.data)?.filter((x) => !open || x.id === tableId).map((x) => <SelectItem key={x.id} value={String(x.id)}>{x.tableName}</SelectItem>)}</SelectContent>
             </Select>
           </div>
         )}
 
         {delivery && (
-          <div className="w-24 shrink-0">
+          <div className="min-w-0 flex-1 basis-0 max-w-24">
             <Select value={companyId ? String(companyId) : ""} onValueChange={(v) => setDeliveryCompany(Number(v))}>
-              <SelectTrigger className="h-8 w-full px-2 text-[11px]"><SelectValue placeholder={t("pos.deliveryCompany")} /></SelectTrigger>
+              <SelectTrigger className="h-8 w-full min-w-0 px-2 text-[11px]"><SelectValue placeholder={t("pos.deliveryCompany")} /></SelectTrigger>
               <SelectContent>{companies.map((c) => <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>)}</SelectContent>
             </Select>
           </div>
         )}
 
         {showEmployee && (
-          <div className="w-28 shrink-0">
+          <div className="min-w-0 flex-1 basis-0 max-w-28">
             <Select value={employeeId ? String(employeeId) : ""} onValueChange={(v) => setEmployee(v === "none" || !v ? null : Number(v))}>
-              <SelectTrigger className="h-8 w-full px-2 text-[11px]"><SelectValue placeholder={t("pos.serviceEmployee")} /></SelectTrigger>
+              <SelectTrigger className="h-8 w-full min-w-0 px-2 text-[11px]"><SelectValue placeholder={t("pos.serviceEmployee")} /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">{t("pos1.choose")}</SelectItem>
                 {(employees.data ?? []).map((e) => <SelectItem key={e.id} value={String(e.id)}>{e.firstName}</SelectItem>)}

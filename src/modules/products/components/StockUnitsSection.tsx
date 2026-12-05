@@ -6,7 +6,7 @@ import { Separator } from "@/components/ui/separator"
 import { FormInput, FormSelect } from "@/components/form/FormFields"
 import { SectionCard } from "@/components/SectionCard"
 import { useUnits } from "@/modules/units/queries"
-import { kindRules, type ProductForm } from "../../schema"
+import { kindRules, type ProductForm } from "../schema"
 import { RepeatRows } from "./RepeatRows"
 
 export function StockUnitsSection() {
