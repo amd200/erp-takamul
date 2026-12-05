@@ -51,6 +51,7 @@ export function shiftReportDoc(r: ShiftReport, o: Opts): PrintDoc {
 <div class="time"><span class="meta-label">${t("end")}</span><span class="time-value">${esc(r.endDate?.slice(0, 10) || "---")}</span><span class="time-value">${esc(clock(r.endTime))}</span></div></div>
 ${section(`${t("statement")} (${t("sales")})`, `<div class="table-wrap"><table><colgroup><col style="width:46%"><col style="width:18%"><col style="width:12%"><col style="width:24%"></colgroup><thead><tr><th>${t("product")}</th><th>${t("price")}</th><th>${t("quantity")}</th><th>${t("total")}</th></tr></thead><tbody>${items}</tbody></table></div>`)}
 <section class="section"><div class="totals">
+${Number(r.openingBalance) > 0 ? `<div class="total-row muted"><span>${t("openingBalance")}</span><strong>${fmt(r.openingBalance)}</strong></div>` : ""}
 ${o.exempt ? "" : `<div class="total-row muted"><span>${t("beforeTax")}</span><strong>${fmt(r.salesSubTotal)}</strong></div><div class="total-row muted"><span>${t("totalTax")}</span><strong>${fmt(r.salesTaxAmount)}</strong></div>`}
 <div class="total-row grand"><span>${t("grandTotal")}</span><strong>${fmt(r.salesGrandTotal)}</strong></div></div></section>
 ${(r.deferredSalesInvoicesCount ?? 0) > 0 ? section(t("deferred"), `<div class="card">${row(t("invoicesCount"), r.deferredSalesInvoicesCount ?? "—")}${row(t("total"), fmt(r.deferredSalesInvoicesTotal))}</div>`) : ""}

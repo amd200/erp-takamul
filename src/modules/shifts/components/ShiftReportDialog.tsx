@@ -139,6 +139,9 @@ export function ShiftReportDialog({ shift, onOpenChange, onClose }: Props) {
               </Section>
 
               <div className="mb-6 rounded-xl border border-border bg-muted/50 px-4 py-2">
+                {Number(r.openingBalance) > 0 && (
+                  <div className="mb-3 flex items-center justify-between border-b border-dashed border-border pb-3 text-xs font-semibold"><span className="text-muted-foreground">{t("shiftStatement.openingBalance")}</span><span>{fmt(r.openingBalance)}</span></div>
+                )}
                 {!exempt && (
                   <div className="mb-3 space-y-2 border-b border-dashed border-border pb-3 font-semibold">
                     <div className="flex items-center justify-between text-xs"><span className="text-muted-foreground">{t("shiftStatement.beforeTax")}</span><span>{fmt(r.salesSubTotal)}</span></div>

@@ -76,6 +76,7 @@
   "shiftStatement": {
     "dailyStatement": "الكشف اليومي",
     "shiftNumber": "رقم الوردية",
+    "openingBalance": "رصيد الافتتاح",
     "closeShift": "غلق الوردية",
     "print": "طباعة",
     "userName": "اسم المستخدم",

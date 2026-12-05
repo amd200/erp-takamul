@@ -76,6 +76,7 @@
   "shiftStatement": {
     "dailyStatement": "Daily statement",
     "shiftNumber": "Shift number",
+    "openingBalance": "Opening balance",
     "closeShift": "Close shift",
     "print": "Print",
     "userName": "User name",

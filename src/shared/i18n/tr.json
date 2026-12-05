@@ -76,6 +76,7 @@
   "shiftStatement": {
     "dailyStatement": "Günlük ekstre",
     "shiftNumber": "Vardiya numarası",
+    "openingBalance": "Açılış bakiyesi",
     "closeShift": "Vardiyayı kapat",
     "print": "Yazdır",
     "userName": "Kullanıcı adı",

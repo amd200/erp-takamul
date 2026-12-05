@@ -76,6 +76,7 @@
   "shiftStatement": {
     "dailyStatement": "Dainik bibriti",
     "shiftNumber": "Sift nombor",
+    "openingBalance": "Opening balens",
     "closeShift": "Shift bondho korun",
     "print": "Print",
     "userName": "Byabaharkarir nam",
