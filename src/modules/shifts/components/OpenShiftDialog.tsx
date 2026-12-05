@@ -82,8 +82,10 @@ export function OpenShiftDialog({ open, onOpenChange }: { open: boolean; onOpenC
                 </Field>
               </div>
               {multi && <Pick id="shift-branch" label={t("shifts.branch")} value={branchId} onChange={(v) => { setBranchId(v); setEmployeeId(0) }} options={branches.map((b) => ({ id: b.id, name: b.name || String(b.id) }))} placeholder={t("reports.pick")} />}
-              <Pick id="shift-employee" label={t("shifts.employee")} value={employeeId} onChange={setEmployeeId} options={employees.map((e) => ({ id: e.id, name: e.firstName }))} placeholder={t("reports.pick")} />
-              <Pick id="shift-device" label={t("shifts.device")} value={deviceId} onChange={setDeviceId} options={devices.map((x) => ({ id: x.id, name: x.deviceName }))} placeholder={t("reports.pick")} />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Pick id="shift-employee" label={t("shifts.employee")} value={employeeId} onChange={setEmployeeId} options={employees.map((e) => ({ id: e.id, name: e.firstName }))} placeholder={t("reports.pick")} />
+                <Pick id="shift-device" label={t("shifts.device")} value={deviceId} onChange={setDeviceId} options={devices.map((x) => ({ id: x.id, name: x.deviceName }))} placeholder={t("reports.pick")} />
+              </div>
               <Field data-invalid={submitted && (!Number.isFinite(amount) || amount < 0)}>
                 <FieldLabel htmlFor="shift-balance">{t("shifts.openingBalance")}</FieldLabel>
                 <Input id="shift-balance" type="number" inputMode="decimal" min={0} className="h-10" value={balance} onChange={(e) => setBalance(e.target.value)} />
