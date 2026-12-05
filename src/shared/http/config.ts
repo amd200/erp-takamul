@@ -1,2 +1,7 @@
-/** The full server address (see .env.*), or "/api" when the app and the API share one domain behind a reverse proxy. */
-export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL || "/api"
+/**
+ * The full server address. Taken from the link (`?api=https://host/api`) when present,
+ * otherwise from the env (see .env.*), otherwise "/api" (app and API behind one domain).
+ * Read once when the app loads.
+ */
+export const API_BASE_URL: string =
+  new URLSearchParams(window.location.search).get("api")?.trim() || import.meta.env.VITE_API_BASE_URL || "/api"
