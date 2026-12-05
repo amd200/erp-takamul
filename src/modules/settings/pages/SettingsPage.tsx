@@ -14,6 +14,7 @@ import { LoyaltyTab } from "../components/LoyaltyTab"
 import { isForm, TABS } from "../tabs"
 import { useAppSettings } from "../queries"
 
+
 /**
  * One of the two settings pages, laid out as in the current system: the sales settings (tabs across the top of one
  * card) and the site settings (a side menu beside the chosen box).
