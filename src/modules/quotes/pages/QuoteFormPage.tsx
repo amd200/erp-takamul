@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { newIdempotencyKey, renewIfReused } from "@/shared/http/idempotency"
-import { quoteGlobalDiscount } from "../service"
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link, useNavigate, useParams } from "react-router-dom"
@@ -64,7 +63,7 @@ export default function QuoteFormPage() {
     if (!existing) return
     form.reset({
       customerId: existing.customerid ?? undefined, date: (existing.quotationDate ?? "").slice(0, 10), notes: existing.notes ?? "",
-      globalDiscountKind: "value", globalDiscount: quoteGlobalDiscount(existing), shipping: 0, lines: (existing.items ?? []).map(quoteLineOf),
+      globalDiscountKind: "value", globalDiscount: existing.discountAmount ?? 0, shipping: 0, lines: (existing.items ?? []).map((d) => quoteLineOf(d)),
     })
   }, [existing, form])
 

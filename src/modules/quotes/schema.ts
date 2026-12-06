@@ -15,8 +15,8 @@ export const quoteSchema = z.object({
 
 export type QuoteForm = z.infer<typeof quoteSchema>
 
-/** Prices come back before tax, so a saved line is an editable tax-exclusive one; what the server worked out is kept for display. */
-export const quoteLineOf = (d: QuoteItemDto, taxInclusive = false): InvoiceLine => ({
+/** Prices come back before tax, so a saved line is an editable tax-exclusive one; what the server worked out is kept for display. There is no item discount: the quotation's discountAmount is the whole-invoice discount. */
+export const quoteLineOf = (d: QuoteItemDto): InvoiceLine => ({
   productId: d.productId,
   unitId: d.baseUnitId ?? 0,
   productName: d.productName ?? "",
@@ -25,9 +25,9 @@ export const quoteLineOf = (d: QuoteItemDto, taxInclusive = false): InvoiceLine 
   unitPrice: d.priceBeforeTax ?? d.unitPrice ?? 0,
   taxPercentage: d.taxPercentage ?? 0,
   taxCalculation: 3,
-  discountKind: (d.discountPercentage ?? 0) > 0 ? "percent" : "value",
-  discount: (d.discountPercentage ?? 0) > 0 ? d.discountPercentage ?? 0 : Math.round((d.discountAmount ?? 0) * (taxInclusive ? 1 + (d.taxPercentage ?? 0) / 100 : 1) * 100) / 100,
-  amounts: { discount: d.discountAmount ?? 0, tax: d.taxAmount ?? 0, total: d.lineTotal ?? 0 },
+  discountKind: "value",
+  discount: 0,
+  amounts: { discount: 0, tax: d.taxAmount ?? 0, total: d.lineTotal ?? 0 },
 })
 
 const today = () => new Date().toISOString().slice(0, 10)

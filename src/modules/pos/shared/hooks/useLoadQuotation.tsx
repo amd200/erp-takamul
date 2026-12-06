@@ -5,7 +5,6 @@ import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { quoteDetailOptions } from "@/modules/quotes/queries"
 import type { Quote } from "@/modules/quotes/types"
-import { useAppSettings } from "@/modules/settings"
 import { errorToast } from "@/shared/api/errors"
 import { usePosStore } from "../../store"
 
@@ -13,7 +12,6 @@ import { usePosStore } from "../../store"
 export function useLoadQuotation(onLoaded: () => void) {
   const { t } = useTranslation()
   const qc = useQueryClient()
-  const taxInclusive = useAppSettings().sales?.enableReverseInvoiceDiscount === true
   const [replacement, setReplacement] = useState<Quote | null>(null)
   const details = useMutation({
     mutationFn: (id: number) => qc.fetchQuery(quoteDetailOptions(id)),
@@ -28,7 +26,7 @@ export function useLoadQuotation(onLoaded: () => void) {
 
   const commit = (quote: Quote) => {
     if (!cartIsEditable()) return
-    if (usePosStore.getState().loadQuotation(quote, taxInclusive)) {
+    if (usePosStore.getState().loadQuotation(quote)) {
       setReplacement(null)
       onLoaded()
     }

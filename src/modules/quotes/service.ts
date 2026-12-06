@@ -44,9 +44,3 @@ export const quotesApi = {
   remove: (id: number) => http<unknown>(`/Quotation/${id}`, { method: "DELETE" }),
   duplicate: (id: number, key?: string) => retryWhileInProgress(() => http<unknown>(`/Quotation/${id}/duplicate`, { method: "POST", headers: idempotencyHeaders(key) })),
 }
-
-/** The invoice-level discount of a saved quotation: what the server took off beyond the lines' own discounts. */
-export const quoteGlobalDiscount = (q: Quote) => {
-  const lineDiscounts = (q.items ?? []).reduce((s, l) => s + (l.discountAmount ?? 0), 0)
-  return Math.max(0, Math.round(((q.discountAmount ?? 0) - lineDiscounts) * 100) / 100)
-}

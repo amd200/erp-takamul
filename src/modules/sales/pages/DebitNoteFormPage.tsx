@@ -52,7 +52,7 @@ export default function DebitNoteFormPage() {
 
   // The items start as the invoice's.
   useEffect(() => {
-    if (inv && form.getValues("lines").length === 0) form.setValue("lines", (inv.items ?? []).map(editorLineOf));
+    if (inv && form.getValues("lines").length === 0) form.setValue("lines", (inv.items ?? []).map((d) => editorLineOf(d)));
   }, [inv, form]);
   useEffect(() => {
     form.setValue("invoiceId", invoiceId);
