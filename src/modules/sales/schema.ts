@@ -18,7 +18,8 @@ const lineFields = z.object({
   categoryDiscount: z.object({ kind: z.enum(["percent", "value"]), value: z.number() }).optional(),
 })
 
-export const lineSchema = lineFields.refine((l) => l.discountKind !== "percent" || l.discount <= 100, { path: ["discount"], message: "validation.percentMax" })
+/** No line discount is typed anywhere; `discount` only carries what a saved document already had (0 for every new line). */
+export const lineSchema = lineFields
 
 /** A return line is the invoice line it comes from (same fields) plus its id; only the quantity can change, and 0 means not returned. */
 const returnLineSchema = lineFields.extend({ originalItemId: z.number(), quantity: num().min(0, "validation.min0") })
