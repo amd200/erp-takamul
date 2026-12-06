@@ -60,7 +60,7 @@ export async function listPrinters(): Promise<string[]> {
 export async function printHtml(printerName: string, html: string, widthMm: number, heightMm: number) {
   await connect()
   const printer = await qz.printers.find(printerName)
-  const config = qz.configs.create(printer, { units: "mm", size: { width: widthMm, height: heightMm }, margins: 0, scaleContent: false, rasterize: true })
+  const config = qz.configs.create(printer, { units: "mm", size: { width: widthMm, height: heightMm }, margins: 0, scaleContent: true, rasterize: true })
   await qz.print(config, [{ type: "pixel", format: "html", flavor: "plain", data: html, options: { pageWidth: widthMm, pageHeight: heightMm } }])
 }
 
