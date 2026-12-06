@@ -2610,6 +2610,8 @@
     "testPrintTitle": "Yazıcı test sayfası",
     "testPrintDone": "Test sayfası yazıcıya gönderildi.",
     "testPrintFailed": "Test sayfası yazdırılamadı. QZ Tray ve yazıcının çalıştığından emin olun.",
+    "rawPrint": "Bu bilgisayarda doğrudan yazdırma (ESC/POS)",
+    "rawPrintHint": "Fişi sürücünün kağıt boyutunu yok sayarak ESC/POS resmi olarak yazıcıya gönderir. Kapalıyken normal yazdırma kullanılır.",
     "pickCustomer": "Bir müşteri seçin",
     "priceTab": "Fiyat",
     "additionsTab": "Ekstralar",

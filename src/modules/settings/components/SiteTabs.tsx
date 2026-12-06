@@ -1,8 +1,11 @@
+import { useState } from "react"
 import { useMutation } from "@tanstack/react-query"
 import { Loader2, Printer } from "lucide-react"
 import { useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { Switch } from "@/components/ui/switch"
+import { getRawPrint, setRawPrint } from "@/shared/print/escpos"
 import { useTranslation } from "react-i18next"
 import { FormInput, FormSelect } from "@/components/form/FormFields"
 import { LANGUAGES } from "@/shared/i18n"
@@ -32,6 +35,18 @@ export function LanguagesFields({ form: { control } }: FieldsProps) {
         return <Flag key={setting} control={control} name={`languagesTab.${setting}`} disabled={last} hint={last ? t("validation.oneLanguage") : undefined} />
       })}
     </Grid>
+  )
+}
+
+/** Per computer, not saved on the server: how the receipt reaches the printer. */
+function RawPrintSwitch() {
+  const { t } = useTranslation()
+  const [on, setOn] = useState(getRawPrint)
+  return (
+    <label className="flex w-full items-start gap-3">
+      <Switch checked={on} onCheckedChange={(v) => { setOn(v); setRawPrint(v) }} />
+      <span className="grid gap-0.5 text-sm"><span className="font-medium">{t("pos.rawPrint")}</span><span className="text-muted-foreground">{t("pos.rawPrintHint")}</span></span>
+    </label>
   )
 }
 
@@ -72,6 +87,7 @@ export function PrintRoutingFields({ form: { control } }: FieldsProps) {
       <PrinterRow printer={values?.defultPreparedPrinter}>
         <FormSelect control={control} name="print.defultPreparedPrinter" label={label("defultPreparedPrinter")} allowEmpty={t("common.none")} options={ticketPrinters} />
       </PrinterRow>
+      <RawPrintSwitch />
     </div>
   )
 }

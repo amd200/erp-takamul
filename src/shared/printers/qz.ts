@@ -53,19 +53,25 @@ export async function listPrinters(): Promise<string[]> {
   return Array.isArray(found) ? found : found ? [found] : []
 }
 
-/**
- * Prints a finished HTML page straight to `printerName`, with no dialog, at the full roll width (`widthMm`) and without
- * scaling or fitting to the page, so the content keeps its width however long the receipt is. QZ Tray sizes the length.
- */
-export async function printHtml(printerName: string, html: string, widthMm: number) {
+/** Prints a finished HTML page straight to `printerName`, with no dialog. The page is `widthMm` wide and `heightMm` tall. */
+export async function printHtml(printerName: string, html: string, widthMm: number, heightMm: number) {
   await connect()
   const printer = await qz.printers.find(printerName)
-  const config = qz.configs.create(printer, { units: "mm", size: { width: widthMm }, margins: 0, scaleContent: true, rasterize: true })
-  await qz.print(config, [{ type: "pixel", format: "html", flavor: "plain", data: html, options: { pageWidth: widthMm } }])
+  const config = qz.configs.create(printer, { units: "mm", size: { width: widthMm, height: heightMm }, margins: 0, scaleContent: true, rasterize: true })
+  await qz.print(config, [{ type: "pixel", format: "html", flavor: "plain", data: html, options: { pageWidth: widthMm, pageHeight: heightMm } }])
+}
+
+/** Sends ESC/POS bytes (already built, e.g. a raster picture with feed and cut) to `printerName` as one raw job. */
+export async function printEscPos(printerName: string, bytes: Uint8Array) {
+  await connect()
+  const printer = await qz.printers.find(printerName)
+  let binary = ""
+  for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
+  await qz.print(qz.configs.create(printer), [{ type: "raw", format: "command", flavor: "base64", data: btoa(binary) }])
 }
 
 /** A short test page for `printerName`, to check that QZ Tray and the printer work together. Failures are thrown. */
 export async function printTestPage(printerName: string, title: string) {
   const html = `<!doctype html><html><body style="margin:0;padding:4mm;font:14px Arial,sans-serif;text-align:center"><h2 style="margin:0 0 6px">${title}</h2><div dir="ltr">${printerName}</div><div dir="ltr">${new Date().toLocaleString()}</div></body></html>`
-  await printHtml(printerName, html, 80)
+  await printHtml(printerName, html, 80, 40)
 }
