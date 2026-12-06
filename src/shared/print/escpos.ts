@@ -33,8 +33,3 @@ export function escPosRaster(canvas: HTMLCanvasElement): Uint8Array {
   out.push(0x1b, 0x64, 0x04, 0x1d, 0x56, 0x42, 0x00)
   return Uint8Array.from(out)
 }
-
-/** Local choice between the two silent-print modes on this computer: "html" (default, through the driver) or "raw" (ESC/POS). */
-const MODE_KEY = "qz-print-mode"
-export const getRawPrint = () => { try { return localStorage.getItem(MODE_KEY) === "raw" } catch { return false } }
-export const setRawPrint = (on: boolean) => { try { localStorage.setItem(MODE_KEY, on ? "raw" : "html") } catch { /* private mode */ } }

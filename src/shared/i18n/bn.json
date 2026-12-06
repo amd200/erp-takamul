@@ -2608,8 +2608,6 @@
     "testPrintTitle": "Test print page",
     "testPrintDone": "Test page printer e pathano hoyeche.",
     "testPrintFailed": "Test page print korte akham. nischito karun je QZ tre ebong printer cholche.",
-    "rawPrint": "Direct printing (ESC/POS) ei computer e",
-    "rawPrintHint": "Receipt ke ESC/POS picture hishebe printer e pathay, driver er paper size na mene. Bondho thakle normal print hoy.",
     "pickCustomer": "Grahok choyon korun",
     "priceTab": "Dam",
     "additionsTab": "Sanjojon",

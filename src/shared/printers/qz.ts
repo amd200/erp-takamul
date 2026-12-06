@@ -52,8 +52,6 @@ export async function listPrinters(): Promise<string[]> {
   const found = await qz.printers.find()
   return Array.isArray(found) ? found : found ? [found] : []
 }
-
-/** Prints a finished HTML page straight to `printerName`, with no dialog. Only the width is sent; QZ Tray sizes the length. */
 export async function printHtml(printerName: string, html: string, widthMm: number) {
   await connect()
   const printer = await qz.printers.find(printerName)
@@ -69,8 +67,6 @@ export async function printEscPos(printerName: string, bytes: Uint8Array) {
   for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
   await qz.print(qz.configs.create(printer), [{ type: "raw", format: "command", flavor: "base64", data: btoa(binary) }])
 }
-
-/** A short test page for `printerName`, to check that QZ Tray and the printer work together. Failures are thrown. */
 export async function printTestPage(printerName: string, title: string) {
   const html = `<!doctype html><html><body style="margin:0;padding:4mm;font:14px Arial,sans-serif;text-align:center"><h2 style="margin:0 0 6px">${title}</h2><div dir="ltr">${printerName}</div><div dir="ltr">${new Date().toLocaleString()}</div></body></html>`
   await printHtml(printerName, html, 80)

@@ -2610,8 +2610,6 @@
     "testPrintTitle": "Print test page",
     "testPrintDone": "Test page sent to the printer.",
     "testPrintFailed": "Unable to print the test page. Make sure QZ Tray and the printer are running.",
-    "rawPrint": "Direct printing (ESC/POS) on this computer",
-    "rawPrintHint": "Sends the receipt to the printer as an ESC/POS picture, ignoring the driver's paper size. When off, normal printing is used.",
     "pickCustomer": "Choose a customer",
     "priceTab": "Price",
     "additionsTab": "Additions",

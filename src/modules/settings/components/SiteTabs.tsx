@@ -1,11 +1,9 @@
-import { useState } from "react"
 import { useMutation } from "@tanstack/react-query"
 import { Loader2, Printer } from "lucide-react"
 import { useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { Switch } from "@/components/ui/switch"
-import { getRawPrint, setRawPrint } from "@/shared/print/escpos"
+import { esc, printRoll } from "@/shared/print"
 import { useTranslation } from "react-i18next"
 import { FormInput, FormSelect } from "@/components/form/FormFields"
 import { LANGUAGES } from "@/shared/i18n"
@@ -38,18 +36,6 @@ export function LanguagesFields({ form: { control } }: FieldsProps) {
   )
 }
 
-/** Per computer, not saved on the server: how the receipt reaches the printer. */
-function RawPrintSwitch() {
-  const { t } = useTranslation()
-  const [on, setOn] = useState(getRawPrint)
-  return (
-    <label className="flex w-full items-start gap-3">
-      <Switch checked={on} onCheckedChange={(v) => { setOn(v); setRawPrint(v) }} />
-      <span className="grid gap-0.5 text-sm"><span className="font-medium">{t("pos.rawPrint")}</span><span className="text-muted-foreground">{t("pos.rawPrintHint")}</span></span>
-    </label>
-  )
-}
-
 function PrinterRow({ printer, children }: { printer?: string | null; children: React.ReactNode }) {
   return (
     <div className="flex min-w-72 flex-1 items-end gap-2 max-sm:flex-col max-sm:items-stretch">
@@ -62,7 +48,8 @@ function PrinterRow({ printer, children }: { printer?: string | null; children: 
 function TestPrintButton({ printer }: { printer?: string | null }) {
   const { t } = useTranslation()
   const test = useMutation({
-    mutationFn: async (name: string) => (await import("@/shared/printers/qz")).printTestPage(name, t("pos.testPrintTitle")),
+    mutationFn: (name: string) =>
+      printRoll({ title: t("pos.testPrintTitle"), paper: "roll80", body: `<h1>${esc(t("pos.testPrintTitle"))}</h1><div class="c" dir="ltr">${esc(name)}</div><div class="c muted" dir="ltr">${esc(new Date().toLocaleString())}</div>` }, name),
     onSuccess: () => toast.success(t("pos.testPrintDone")),
     onError: () => toast.error(t("pos.testPrintFailed")),
   })
@@ -87,7 +74,6 @@ export function PrintRoutingFields({ form: { control } }: FieldsProps) {
       <PrinterRow printer={values?.defultPreparedPrinter}>
         <FormSelect control={control} name="print.defultPreparedPrinter" label={label("defultPreparedPrinter")} allowEmpty={t("common.none")} options={ticketPrinters} />
       </PrinterRow>
-      <RawPrintSwitch />
     </div>
   )
 }
