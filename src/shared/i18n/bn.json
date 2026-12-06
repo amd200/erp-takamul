@@ -1725,7 +1725,7 @@
       "smtpPassword": "Passward",
       "postype": "Difalt bikroy screen",
       "billNumber": "Poroborti chalan number",
-      "showItemInOneLine": "Ekti notun line hishabe punorabritti item jog korun",
+      "showItemInOneLine": "Ekoi item ekti line-e dekhan",
       "saleBoneOrder": "Orderer rasid dekhan",
       "printCopiesCount": "Print kopi",
       "showItemCodeInSalesPrint": "Bikray item code dekhan",

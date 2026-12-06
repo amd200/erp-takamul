@@ -104,7 +104,7 @@ export const usePosStore = create<PosState>()(persist((set, get) => {
       const next: CartLine = { notes: "", extras: [], ...line, key: newLineKey() }
       set((s) => {
         // With "add repeated item as a new line" on, the same item is never merged into an existing line.
-        const same = settingsApi.snapshot().itemsTab?.showItemInOneLine ? undefined : s.lines.find((l) => sameLine(l, next))
+        const same = settingsApi.snapshot().itemsTab?.showItemInOneLine ? s.lines.find((l) => sameLine(l, next)) : undefined
         return same
           ? { lines: s.lines.map((l) => (l.key === same.key ? { ...l, quantity: l.quantity + next.quantity } : l)) }
           : { lines: [...s.lines, next] }

@@ -1727,7 +1727,7 @@
       "smtpPassword": "SMTP كلمة المرور",
       "postype": "شاشة البيع الافتراضية",
       "billNumber": "رقم الفاتورة التالي",
-      "showItemInOneLine": "إضافة الصنف كسطر جديد عند تكراره",
+      "showItemInOneLine": "عرض الصنف المكرر في سطر واحد",
       "saleBoneOrder": "إظهار بون الطلب",
       "printCopiesCount": "عدد نسخ الطباعة",
       "showItemCodeInSalesPrint": "إظهار كود الصنف في طباعة المبيعات",
