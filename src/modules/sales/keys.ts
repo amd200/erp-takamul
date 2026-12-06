@@ -11,7 +11,3 @@ export const salesKeys = {
   posLatest: ["sales", "pos-latest"] as const,
   posInvoices: (tab: string) => ["sales", "pos2-invoices", tab] as const,
 }
-
-export const categoryDiscountKeys = {
-  active: ["category-discounts", "active"] as const,
-}

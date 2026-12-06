@@ -27,6 +27,7 @@ const MAIN_WAREHOUSE = 1
  */
 export function Cart({ onContinueShopping }: { onContinueShopping?: () => void }) {
   const { t, i18n } = useTranslation()
+  const taxInclusive = useAppSettings().sales?.enableReverseInvoiceDiscount === true
   const sales = useAppSettings().salesScreenTab ?? {}
   const taxSetting = useAppSettings().taxSetting?.taxSetting
   const lines = usePosStore((s) => s.lines)
@@ -86,7 +87,7 @@ export function Cart({ onContinueShopping }: { onContinueShopping?: () => void }
         ) : phone ? (
           <div className="-mx-2 -my-1.5" dir={i18n.dir()}>
             {lines.map((l) => {
-              const unit = l.quantity > 0 ? lineAmounts(l).total / l.quantity : 0
+              const unit = l.quantity > 0 ? lineAmounts(l, taxInclusive).total / l.quantity : 0
               return (
                 <article key={l.key} className="flex min-h-32 gap-4 border-b border-border bg-card px-4 py-3">
                   <div className="flex min-w-0 flex-1 flex-col items-start py-1 text-start">

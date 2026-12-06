@@ -6,9 +6,8 @@ import { useDebounced } from "@/shared/hooks/useDebounced"
 import { productKeys } from "@/modules/products/keys"
 import { productsApi } from "@/modules/products/service"
 import type { Product } from "@/modules/products/types"
-import { useTaxes } from "@/modules/taxes/service"
 import { useUnits } from "@/modules/units/queries"
-import { useCategoryDiscountOf } from "@/modules/sales/categoryDiscount"
+import { categoryDiscountOf } from "@/modules/sales/categoryDiscount"
 import type { InvoiceLine } from "@/modules/sales/types"
 import { useAppSettings, useAppSettingsQuery } from "@/modules/settings"
 
@@ -25,21 +24,17 @@ export function useTaxesEnabled() {
 
 /** Turns an item into a cart line: its unit, price and the tax rate of the branch. */
 export function useSellLine() {
-  const taxesEnabled = useTaxesEnabled()
-  const taxes = useTaxes(taxesEnabled)
   const units = useUnits()
   const unitName = useCallback((id: number) => units.data?.find((u) => u.id === id)?.name ?? "", [units.data])
-  const rateOf = useCallback((p: Product) => taxesEnabled ? taxes.data?.find((x) => x.id === p.taxId)?.amount ?? 0 : 0, [taxesEnabled, taxes.data])
-  const categoryDiscountOf = useCategoryDiscountOf()
 
   return useCallback((p: Product, opts: { unitId?: number; price?: number; name?: string } = {}): SellLine => {
     const unitId = opts.unitId ?? p.baseUnitId ?? 0
     return {
       productId: p.id, unitId, productName: opts.name ?? p.productNameAr, unitName: unitName(unitId), quantity: 1, unitPrice: opts.price ?? enteredPrice(p),
-      taxPercentage: rateOf(p), taxCalculation: invoiceTaxCalcOf(p), discountKind: "value", discount: 0, imageUrl: p.imageUrl ?? null,
-      ...categoryDiscountOf(p.categoryId),
+      taxPercentage: p.taxPercentage ?? 0, taxCalculation: invoiceTaxCalcOf(p), discountKind: "value", discount: 0, imageUrl: p.imageUrl ?? null,
+      ...categoryDiscountOf(p),
     }
-  }, [unitName, rateOf, categoryDiscountOf])
+  }, [unitName])
 }
 
 /**

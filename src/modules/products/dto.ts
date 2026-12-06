@@ -44,6 +44,11 @@ export type ProductDto = Common & {
   minStockLevel?: number | null
   baseUnitId?: number | null
   showInSalesScreen?: boolean | null
+  /** The active discount of the item's category, as the server sends it with the item. */
+  hasCategoryDiscount?: boolean | null
+  categoryDiscountValue?: number | null
+  categoryDiscountType?: string | null
+  categoryDiscountAmount?: number | null
   units?: UnitDto[] | null
 }
 

@@ -66,7 +66,7 @@ export function Cart({ onPay, onHold, onSend, busy, onShift, categoryId = null }
 
   const taxInclusive = settings.sales?.enableReverseInvoiceDiscount === true
   const totals = useMemo(() => cartTotals(s.lines, s.discount, taxInclusive), [s.lines, s.discount, taxInclusive])
-  const before = useMemo(() => invoiceTotals(s.lines), [s.lines])
+  const before = useMemo(() => invoiceTotals(s.lines, "value", 0, taxInclusive), [s.lines, taxInclusive])
   const hasOrderDiscount = s.discount.value > 0
   const itemDiscounts = before.discount
   const hasItemDiscount = itemDiscounts > 0 // includes the category discount

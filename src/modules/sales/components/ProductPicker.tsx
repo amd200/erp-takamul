@@ -9,9 +9,8 @@ import { useQueryClient } from "@tanstack/react-query"
 import { rememberProduct, useProductSearch } from "@/modules/products/lookup"
 import { useFindByBarcode } from "@/modules/products/queries"
 import { useUnits } from "@/modules/units/queries"
-import { useTaxes } from "@/modules/taxes/service"
 import type { Product } from "@/modules/products/types"
-import { useCategoryDiscountOf } from "../categoryDiscount"
+import { categoryDiscountOf } from "../categoryDiscount"
 import type { InvoiceLine } from "../types"
 
 /**
@@ -23,16 +22,13 @@ export function ProductPicker({ onAdd, purchase, noCategoryDiscount }: { onAdd: 
   const qc = useQueryClient()
   const { mutateAsync: findByBarcode } = useFindByBarcode()
   const { data: units = [] } = useUnits()
-  const { data: taxes = [] } = useTaxes()
-  const categoryDiscountOf = useCategoryDiscountOf()
   const [q, setQ] = useState("")
   const [active, setActive] = useState(0)
   const [notFound, setNotFound] = useState(false)
 
   const unitName = (id: number) => units.find((u) => u.id === id)?.name ?? ""
-  const rateOf = (p: Product) => taxes.find((x) => x.id === p.taxId)?.amount ?? 0
   const base = (p: Product, unitId = p.baseUnitId ?? 0): Omit<InvoiceLine, "productName" | "unitName" | "unitPrice"> =>
-    ({ productId: p.id, taxId: p.taxId ?? undefined, unitId, quantity: 1, taxPercentage: rateOf(p), taxCalculation: purchase ? 3 : invoiceTaxCalcOf(p), discountKind: "value", discount: 0, ...(purchase || noCategoryDiscount ? {} : categoryDiscountOf(p.categoryId)) })
+    ({ productId: p.id, taxId: p.taxId ?? undefined, unitId, quantity: 1, taxPercentage: p.taxPercentage ?? 0, taxCalculation: purchase ? 3 : invoiceTaxCalcOf(p), discountKind: "value", discount: 0, ...(purchase || noCategoryDiscount ? {} : categoryDiscountOf(p)) })
   const priceOf = (p: Product, factor = 1) => (purchase ? (p.costPrice ?? 0) * factor : enteredPrice(p))
 
   // A branched item only groups existing items, and those are sold on their own, so it is not listed.

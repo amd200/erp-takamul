@@ -54,6 +54,7 @@ export function LinesEditor({ purchase, simple }: { purchase?: boolean; simple?:
 
   // A tax-exempt branch has no tax to show, so the tax type, the amount before tax and the tax itself are left out.
   const settings = useAppSettings();
+  const taxInclusive = !purchase && settings.sales?.enableReverseInvoiceDiscount === true;
   const exempt = settings.taxSetting?.taxSetting === "Exempt";
   // Purchase setting "تغيير سعر الإجمالي": the line total is typed and the unit cost is worked back from it, as in the current system.
   const editTotal = !!purchase && !!settings.purchasesScreenTab?.purchesSetting;
@@ -63,7 +64,7 @@ export function LinesEditor({ purchase, simple }: { purchase?: boolean; simple?:
   const setTax = (i: number, taxId: number) => {
     const rate = taxes.find((x) => x.id === taxId)?.amount ?? 0;
     const l = getValues(`lines.${i}`);
-    if (editTotal) setValue(`lines.${i}.unitPrice`, costFromTotal(lineAmounts(l).total, l.quantity, rate), { shouldValidate: true });
+    if (editTotal) setValue(`lines.${i}.unitPrice`, costFromTotal(lineAmounts(l, taxInclusive).total, l.quantity, rate), { shouldValidate: true });
     setValue(`lines.${i}.taxId`, taxId, { shouldValidate: true });
     setValue(`lines.${i}.taxPercentage`, rate, { shouldValidate: true });
   };
@@ -113,7 +114,7 @@ export function LinesEditor({ purchase, simple }: { purchase?: boolean; simple?:
           <div className="mt-3 space-y-3">
             {rows.fields.map((f, i) => {
               const l = lines[i] ?? f;
-              const a = lineAmounts(l);
+              const a = lineAmounts(l, taxInclusive);
               return (
                 <div key={f.id} className="grid grid-cols-1 items-center gap-3 rounded-xl border bg-muted/40 p-4 md:rounded-none md:border-none md:bg-transparent md:p-2 md:[grid-template-columns:var(--cols)] md:[&_[data-slot=field]]:relative md:[&_[data-slot=field-error]]:absolute md:[&_[data-slot=field-error]]:top-full md:[&_[data-slot=field-error]]:start-0 md:[&_[data-slot=field-error]]:text-xs md:[&_[data-slot=field-error]]:whitespace-nowrap">
                   <div className="min-w-0">

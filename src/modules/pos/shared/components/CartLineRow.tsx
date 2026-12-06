@@ -1,3 +1,4 @@
+import { useAppSettings } from "@/modules/settings"
 import { memo } from "react"
 import { Minus, Plus, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
@@ -27,7 +28,8 @@ const stop = (e: React.SyntheticEvent) => e.stopPropagation()
  */
 export const CartLineRow = memo(function CartLineRow({ line: l, index, locked, onQty, onRemove, onEdit }: Props) {
   const { t } = useTranslation()
-  const total = lineAmounts(l).total
+  const taxInclusive = useAppSettings().sales?.enableReverseInvoiceDiscount === true
+  const total = lineAmounts(l, taxInclusive).total
   // The unit price shown is what is actually charged: after the line's discount and tax.
   const unit = l.quantity > 0 ? total / l.quantity : 0
   const edit = () => { if (!locked) onEdit(l.key) }

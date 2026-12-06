@@ -2,15 +2,21 @@ import type { DiscountKind, InvoiceLine, ItemDto, Payment, PaymentStatus, Totals
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
-/** One line, after its own discount: net (before tax), tax, total. */
-export function lineAmounts(l: Pick<InvoiceLine, "quantity" | "unitPrice" | "taxPercentage" | "taxCalculation" | "discountKind" | "discount" | "categoryDiscount">) {
+/**
+ * One line, after its own discount: net (before tax), tax, total. With `taxInclusive` (sales.enableReverseInvoiceDiscount)
+ * the line discount comes off the line total after tax (a fixed 10 off a 24 item leaves 14), and the tax is backed out of
+ * what is left; the returned `discount` is then an amount that includes tax.
+ */
+export function lineAmounts(l: Pick<InvoiceLine, "quantity" | "unitPrice" | "taxPercentage" | "taxCalculation" | "discountKind" | "discount" | "categoryDiscount">, taxInclusive = false) {
   const unitNet = l.taxCalculation === 2 ? l.unitPrice / (1 + l.taxPercentage / 100) : l.unitPrice;
   const gross = unitNet * (l.quantity || 0);
+  const rate = l.taxCalculation === 1 ? 0 : l.taxPercentage / 100;
+  const base = taxInclusive ? gross * (1 + rate) : gross;
   const c = l.categoryDiscount;
-  const want = c ? (c.kind === "percent" ? (gross * c.value) / 100 : c.value * (l.quantity || 0)) : l.discountKind === "percent" ? (gross * (l.discount || 0)) / 100 : l.discount || 0;
-  const discount = Math.min(gross, want);
-  const net = gross - discount;
-  const tax = l.taxCalculation === 1 ? 0 : (net * l.taxPercentage) / 100;
+  const want = c ? (c.kind === "percent" ? (base * c.value) / 100 : c.value * (l.quantity || 0)) : l.discountKind === "percent" ? (base * (l.discount || 0)) / 100 : l.discount || 0;
+  const discount = Math.min(base, want);
+  const net = taxInclusive ? (base - discount) / (1 + rate) : base - discount;
+  const tax = net * rate;
   return { gross: round(gross), discount: round(discount), net: round(net), tax: round(tax), total: round(net + tax) };
 }
 
@@ -20,7 +26,7 @@ export function lineAmounts(l: Pick<InvoiceLine, "quantity" | "unitPrice" | "tax
  * the total after tax instead, and the tax shrinks by the same ratio.
  */
 export function invoiceTotals(lines: InvoiceLine[], invoiceDiscountKind: DiscountKind = "value", invoiceDiscountInput = 0, taxInclusive = false): Totals {
-  const parts = lines.map(lineAmounts);
+  const parts = lines.map((l) => lineAmounts(l, taxInclusive));
   const netBeforeInvoiceDiscount = parts.reduce((s, p) => s + p.net, 0);
   const lineDiscounts = parts.reduce((s, p) => s + p.discount, 0);
   const tax = parts.reduce((s, p) => s + p.tax, 0);
@@ -32,7 +38,7 @@ export function invoiceTotals(lines: InvoiceLine[], invoiceDiscountKind: Discoun
 
 /** A tax-inclusive invoice discount cannot be more than the total it comes off. */
 export function discountOverTotal(lines: InvoiceLine[], kind: DiscountKind, value: number) {
-  const { grandTotal } = invoiceTotals(lines);
+  const { grandTotal } = invoiceTotals(lines, "value", 0, true);
   return (kind === "percent" ? (grandTotal * (value || 0)) / 100 : value || 0) > grandTotal + 0.005;
 }
 

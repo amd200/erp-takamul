@@ -1,3 +1,4 @@
+import { useAppSettings } from "@/modules/settings"
 import { useState } from "react"
 import { enteredPrice } from "@/modules/products/pricing"
 import { Handbag, Plus, Trash2 } from "lucide-react"
@@ -99,6 +100,7 @@ function UnitCell({ line, choices, enabled, locked, className }: { line: CartLin
  */
 export function SalesLines({ lines, options: o, search, onPick, onCode, onQuery, searching, product, unitName, locked }: Props) {
   const { t } = useTranslation()
+  const taxInclusive = useAppSettings().sales?.enableReverseInvoiceDiscount === true
   const patch = usePosStore((s) => s.patchLine)
   const remove = usePosStore((s) => s.remove)
   const [noteKey, setNoteKey] = useState<string | null>(null)
@@ -153,7 +155,7 @@ export function SalesLines({ lines, options: o, search, onPick, onCode, onQuery,
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             {lines.map((l, idx) => {
-              const a = lineAmounts(l)
+              const a = lineAmounts(l, taxInclusive)
               return (
                 <article key={l.key} className="overflow-hidden rounded-xl border border-[#dfe7f1] bg-card shadow-[0_4px_14px_rgba(15,46,87,0.06)] dark:border-border">
                   <header className="flex items-start gap-3 border-b border-[#e7edf3] bg-[#f8fbfe] px-3 py-2.5 dark:border-border dark:bg-muted/20">
@@ -260,7 +262,7 @@ export function SalesLines({ lines, options: o, search, onPick, onCode, onQuery,
             </tr>
 
             {lines.map((l, idx) => {
-              const a = lineAmounts(l)
+              const a = lineAmounts(l, taxInclusive)
               const noting = noteKey === l.key
               return (
                 <tr key={l.key} className={cn("h-10.5 transition-colors [&>td]:border-b [&>td]:border-border", idx % 2 === 0 ? "bg-card" : "bg-muted/20")}>
