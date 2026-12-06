@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 import { PAPERS, printDocument, renderDocument, type PrintDoc } from "@/shared/print"
+import { useAppSettings } from "@/modules/settings"
 import { useInvoiceOutput } from "../print/useInvoiceOutput"
 import type { SalesOrderDto } from "../types"
 
@@ -21,6 +22,7 @@ const readPaper = (): Paper => { try { return localStorage.getItem(KEY) === "rol
 /** On-screen preview of an invoice with the same template the print uses (the A4 design chosen in settings, or the receipt roll). */
 export function InvoicePreviewDialog({ invoice, onOpenChange }: { invoice: SalesOrderDto | null; onOpenChange: (o: boolean) => void }) {
   const { t } = useTranslation()
+  const printer = useAppSettings().print?.defultPrinter
   const output = useInvoiceOutput()
   const pdf = useInvoiceOutput()
   const [paper, setPaper] = useState<Paper>(readPaper)
@@ -71,7 +73,7 @@ export function InvoicePreviewDialog({ invoice, onOpenChange }: { invoice: Sales
           <Button variant="outline" size="sm" className="h-7 bg-white px-2 text-xs" disabled={!doc || pdf.isPending} onClick={() => id !== undefined && pdf.mutate({ invoice: { id }, as: "pdf", paper })}>
             {pdf.isPending ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}PDF
           </Button>
-          <Button variant="outline" size="sm" className="h-7 bg-white px-2 text-xs" disabled={!doc} onClick={() => doc && printDocument(doc)}><Printer size={13} />{t("sales.actions.print")}</Button>
+          <Button variant="outline" size="sm" className="h-7 bg-white px-2 text-xs" disabled={!doc} onClick={() => doc && printDocument(doc, printer)}><Printer size={13} />{t("sales.actions.print")}</Button>
         </div>
         <div ref={setBoxEl} className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-white" style={{ padding: PAD }}>
           {doc ? (

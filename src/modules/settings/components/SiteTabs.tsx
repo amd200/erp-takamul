@@ -1,9 +1,13 @@
+import { useMutation } from "@tanstack/react-query"
+import { Loader2, Printer } from "lucide-react"
 import { useWatch } from "react-hook-form"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
 import { useTranslation } from "react-i18next"
 import { FormInput, FormSelect } from "@/components/form/FormFields"
 import { LANGUAGES } from "@/shared/i18n"
+import { usePrinterOptions } from "@/shared/printers/usePrinters"
 import { useAppSettings } from "../queries"
-import { PRINTERS } from "../service"
 import { Choice, Flag, useLabel, type FieldsProps } from "./fields"
 
 /** The fields of each site-settings tab. Names are the server's. */
@@ -31,14 +35,32 @@ export function LanguagesFields({ form: { control } }: FieldsProps) {
   )
 }
 
+function TestPrintButton({ printer }: { printer?: string | null }) {
+  const { t } = useTranslation()
+  const test = useMutation({
+    mutationFn: async (name: string) => (await import("@/shared/printers/qz")).printTestPage(name, t("pos.testPrintTitle")),
+    onSuccess: () => toast.success(t("pos.testPrintDone")),
+    onError: () => toast.error(t("pos.testPrintFailed")),
+  })
+  return (
+    <Button type="button" variant="outline" disabled={!printer || test.isPending} onClick={() => printer && test.mutate(printer)}>
+      {test.isPending ? <Loader2 className="animate-spin" /> : <Printer />}{t("pos.testPrint")}
+    </Button>
+  )
+}
+
 export function PrintRoutingFields({ form: { control } }: FieldsProps) {
   const { t } = useTranslation()
   const label = useLabel()
-  const options = PRINTERS.map((p) => ({ value: p, label: p }))
+  const values = useWatch({ control, name: "print" }) as { defultPrinter?: string | null; defultPreparedPrinter?: string | null } | undefined
+  const invoicePrinters = usePrinterOptions(values?.defultPrinter)
+  const ticketPrinters = usePrinterOptions(values?.defultPreparedPrinter)
   return (
     <Grid>
-      <FormSelect control={control} name="print.defultPrinter" label={label("defultPrinter")} allowEmpty={t("common.none")} options={options} />
-      <FormSelect control={control} name="print.defultPreparedPrinter" label={label("defultPreparedPrinter")} allowEmpty={t("common.none")} options={options} />
+      <FormSelect control={control} name="print.defultPrinter" label={label("defultPrinter")} allowEmpty={t("common.none")} options={invoicePrinters} />
+      <div className="md:col-start-1"><TestPrintButton printer={values?.defultPrinter} /></div>
+      <FormSelect control={control} name="print.defultPreparedPrinter" label={label("defultPreparedPrinter")} allowEmpty={t("common.none")} options={ticketPrinters} />
+      <div className="md:col-start-2"><TestPrintButton printer={values?.defultPreparedPrinter} /></div>
     </Grid>
   )
 }

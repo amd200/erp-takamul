@@ -5,7 +5,6 @@ import { emptyLoyalty, type LoyaltyValues } from "./schema"
 import type { GroupKey, LoyaltyPoints, Settings, SettingValue } from "./types"
 
 /** Printers the QZ Tray agent reports on this machine. */
-export const PRINTERS = ["Kitchen-Epson-TM20", "Bar-Xprinter-80", "HP-LaserJet-A4"]
 
 /** A form's values: field values by the server group they belong to (or `local`, kept in this browser). */
 export type Values = Record<string, Record<string, SettingValue>>

@@ -75,7 +75,7 @@ export function useInvoiceOutput() {
       ])
       if (voucher) {
         const opts = { branch: b, customerPhone: c?.phone }
-        return printDocument(voucher === "stock" ? stockVoucherDoc(invoice, opts) : claimVoucherDoc(invoice, opts))
+        return printDocument(voucher === "stock" ? stockVoucherDoc(invoice, opts) : claimVoucherDoc(invoice, opts), settings.print?.defultPrinter)
       }
       const isExempt = settings.taxSetting?.taxSetting === "Exempt"
       // Same as the old app: use the stored QR text, else ask the backend to generate it; a failure only leaves the QR box empty.
@@ -93,7 +93,7 @@ export function useInvoiceOutput() {
       // Preview: hand the finished document back; the caller shows it on screen instead of printing.
       if (as === "preview") return doc
       if (as === "pdf") await downloadPdf(doc, doc0.number)
-      else await printDocument(doc)
+      else await printDocument(doc, settings.print?.defultPrinter)
     },
     onError: (e, { as }) => errorToast(e, as === "pdf" ? "sales.pdfFailed" : as === "preview" ? "sales.previewFailed" : "sales.printFailed"),
   })

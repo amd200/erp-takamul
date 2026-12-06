@@ -1,9 +1,26 @@
 import { PAPERS, renderDocument, type PrintDoc } from "./document"
 import { withFrame } from "./frame"
 
-/** Opens the print dialog for `doc` from a hidden frame, so nothing on the screen is disturbed. */
-export function printDocument(doc: PrintDoc) {
-  return withFrame(renderDocument(doc), PAPERS[doc.paper].px, (_, win) => {
+const PX_PER_MM = 96 / 25.4
+
+/**
+ * Prints `doc` from a hidden frame, so nothing on the screen is disturbed.
+ * With a `printer` name the page goes straight to that printer through QZ Tray, without a dialog;
+ * when QZ Tray is not running (or fails), the normal print dialog opens instead.
+ */
+export async function printDocument(doc: PrintDoc, printer?: string | null) {
+  const html = renderDocument(doc)
+  const { px, width } = PAPERS[doc.paper]
+  if (printer && doc.paper === "roll80") {
+    try {
+      const height = await withFrame(html, px, (d) => d.documentElement.scrollHeight)
+      await (await import("../printers/qz")).printHtml(printer, html, parseFloat(width), Math.ceil(height / PX_PER_MM))
+      return
+    } catch {
+      // QZ Tray is closed or refused the job: fall back to the dialog below.
+    }
+  }
+  return withFrame(html, px, (_, win) => {
     win.focus()
     win.print()
   }, 2000)
