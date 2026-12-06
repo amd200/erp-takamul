@@ -37,8 +37,8 @@ export function LanguagesFields({ form: { control } }: FieldsProps) {
 
 function PrinterRow({ printer, children }: { printer?: string | null; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_auto]">
-      {children}
+    <div className="flex min-w-72 flex-1 items-end gap-2 max-sm:flex-col max-sm:items-stretch">
+      <div className="min-w-0 flex-1">{children}</div>
       <TestPrintButton printer={printer} />
     </div>
   )
@@ -65,7 +65,7 @@ export function PrintRoutingFields({ form: { control } }: FieldsProps) {
   const invoicePrinters = usePrinterOptions(values?.defultPrinter)
   const ticketPrinters = usePrinterOptions(values?.defultPreparedPrinter)
   return (
-    <div className="grid max-w-2xl grid-cols-1 gap-6">
+    <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
       <PrinterRow printer={values?.defultPrinter}>
         <FormSelect control={control} name="print.defultPrinter" label={label("defultPrinter")} allowEmpty={t("common.none")} options={invoicePrinters} />
       </PrinterRow>
