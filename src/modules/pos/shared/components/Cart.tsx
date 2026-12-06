@@ -69,7 +69,7 @@ export function Cart({ onPay, onHold, onSend, busy, onShift, categoryId = null }
   const before = useMemo(() => invoiceTotals(s.lines), [s.lines])
   const hasOrderDiscount = s.discount.value > 0
   const itemDiscounts = before.discount
-  const hasItemDiscount = s.lines.some((l) => l.discount > 0)
+  const hasItemDiscount = itemDiscounts > 0 // includes the category discount
   const exempt = settings.taxSetting?.taxSetting === "Exempt"
   const dineIn = s.orderType === "InDine"
   const canHold = settings.operationsTab?.btnHolding === true
