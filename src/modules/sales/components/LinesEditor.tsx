@@ -47,7 +47,7 @@ export function LinesEditor({ purchase, simple }: { purchase?: boolean; simple?:
   const rootError = errors.lines?.message ?? errors.lines?.root?.message;
 
   const add = (line: InvoiceLine) => {
-    const i = settings.itemsTab?.showItemInOneLine ? -1 : getValues("lines").findIndex((l) => l.productId === line.productId && l.productName === line.productName && l.unitName === line.unitName);
+    const i = settings.itemsTab?.showItemInOneLine ? getValues("lines").findIndex((l) => l.productId === line.productId && l.productName === line.productName && l.unitName === line.unitName) : -1;
     if (i >= 0) setValue(`lines.${i}.quantity`, getValues(`lines.${i}.quantity`) + 1, { shouldValidate: true });
     else rows.append(line, { shouldFocus: false });
   };
