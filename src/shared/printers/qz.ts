@@ -54,29 +54,18 @@ export async function listPrinters(): Promise<string[]> {
 }
 
 /**
- * Prints a finished HTML page straight to `printerName`, with no dialog, on a custom sheet of exactly `widthMm` x `heightMm`
- * (no scaling), so a printer whose driver paper has a fixed length does not add blank paper after a long receipt.
+ * Prints a finished HTML page straight to `printerName`, with no dialog, at the full roll width (`widthMm`) and without
+ * scaling or fitting to the page, so the content keeps its width however long the receipt is. QZ Tray sizes the length.
  */
-export async function printHtml(printerName: string, html: string, widthMm: number, heightMm: number) {
+export async function printHtml(printerName: string, html: string, widthMm: number) {
   await connect()
   const printer = await qz.printers.find(printerName)
-  const config = qz.configs.create(printer, { units: "mm", size: { width: widthMm, height: heightMm }, margins: 0, scaleContent: true, rasterize: true })
-  await qz.print(config, [{ type: "pixel", format: "html", flavor: "plain", data: html, options: { pageWidth: widthMm, pageHeight: heightMm } }])
-}
-
-/**
- * Prints a picture of the page, `widthMm` wide, as tall as its own proportions give. A picture has the same shape wherever it is
- * drawn, so unlike an HTML page it cannot come out taller or shorter in QZ Tray than on screen (no blank tail on a long receipt).
- */
-export async function printImage(printerName: string, pngBase64: string, widthMm: number, heightMm: number) {
-  await connect()
-  const printer = await qz.printers.find(printerName)
-  const config = qz.configs.create(printer, { units: "mm", size: { width: widthMm, height: heightMm }, margins: 0, scaleContent: true, rasterize: false })
-  await qz.print(config, [{ type: "pixel", format: "image", flavor: "base64", data: pngBase64 }])
+  const config = qz.configs.create(printer, { units: "mm", size: { width: widthMm }, margins: 0, scaleContent: true, rasterize: true })
+  await qz.print(config, [{ type: "pixel", format: "html", flavor: "plain", data: html, options: { pageWidth: widthMm } }])
 }
 
 /** A short test page for `printerName`, to check that QZ Tray and the printer work together. Failures are thrown. */
 export async function printTestPage(printerName: string, title: string) {
   const html = `<!doctype html><html><body style="margin:0;padding:4mm;font:14px Arial,sans-serif;text-align:center"><h2 style="margin:0 0 6px">${title}</h2><div dir="ltr">${printerName}</div><div dir="ltr">${new Date().toLocaleString()}</div></body></html>`
-  await printHtml(printerName, html, 80, 40)
+  await printHtml(printerName, html, 80)
 }
