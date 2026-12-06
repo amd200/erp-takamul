@@ -2,8 +2,6 @@ import { PAPERS, renderDocument, type PrintDoc } from "./document"
 import { ROLL_DOTS, escPosRaster, getRawPrint } from "./escpos"
 import { withFrame } from "./frame"
 
-const PX_PER_MM = 96 / 25.4
-
 /**
  * Prints `doc` from a hidden frame, so nothing on the screen is disturbed.
  * With a `printer` name a receipt goes straight to that printer through QZ Tray, without a dialog;
@@ -24,8 +22,7 @@ export async function printDocument(doc: PrintDoc, printer?: string | null) {
         await (await import("../printers/qz")).printEscPos(printer, bytes)
         return
       }
-      const height = await withFrame(html, px, (d) => d.documentElement.scrollHeight)
-      await (await import("../printers/qz")).printHtml(printer, html, parseFloat(width), Math.ceil(height / PX_PER_MM))
+      await (await import("../printers/qz")).printHtml(printer, html, parseFloat(width))
       return
     } catch {
       // QZ Tray is closed or refused the job: fall back to the dialog below.
