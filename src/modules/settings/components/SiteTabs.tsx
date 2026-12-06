@@ -35,6 +35,15 @@ export function LanguagesFields({ form: { control } }: FieldsProps) {
   )
 }
 
+function PrinterRow({ printer, children }: { printer?: string | null; children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_auto]">
+      {children}
+      <TestPrintButton printer={printer} />
+    </div>
+  )
+}
+
 function TestPrintButton({ printer }: { printer?: string | null }) {
   const { t } = useTranslation()
   const test = useMutation({
@@ -43,7 +52,7 @@ function TestPrintButton({ printer }: { printer?: string | null }) {
     onError: () => toast.error(t("pos.testPrintFailed")),
   })
   return (
-    <Button type="button" variant="outline" disabled={!printer || test.isPending} onClick={() => printer && test.mutate(printer)}>
+    <Button type="button" variant="outline" className="h-10" disabled={!printer || test.isPending} onClick={() => printer && test.mutate(printer)}>
       {test.isPending ? <Loader2 className="animate-spin" /> : <Printer />}{t("pos.testPrint")}
     </Button>
   )
@@ -56,12 +65,14 @@ export function PrintRoutingFields({ form: { control } }: FieldsProps) {
   const invoicePrinters = usePrinterOptions(values?.defultPrinter)
   const ticketPrinters = usePrinterOptions(values?.defultPreparedPrinter)
   return (
-    <Grid>
-      <FormSelect control={control} name="print.defultPrinter" label={label("defultPrinter")} allowEmpty={t("common.none")} options={invoicePrinters} />
-      <div className="md:col-start-1"><TestPrintButton printer={values?.defultPrinter} /></div>
-      <FormSelect control={control} name="print.defultPreparedPrinter" label={label("defultPreparedPrinter")} allowEmpty={t("common.none")} options={ticketPrinters} />
-      <div className="md:col-start-2"><TestPrintButton printer={values?.defultPreparedPrinter} /></div>
-    </Grid>
+    <div className="grid max-w-2xl grid-cols-1 gap-6">
+      <PrinterRow printer={values?.defultPrinter}>
+        <FormSelect control={control} name="print.defultPrinter" label={label("defultPrinter")} allowEmpty={t("common.none")} options={invoicePrinters} />
+      </PrinterRow>
+      <PrinterRow printer={values?.defultPreparedPrinter}>
+        <FormSelect control={control} name="print.defultPreparedPrinter" label={label("defultPreparedPrinter")} allowEmpty={t("common.none")} options={ticketPrinters} />
+      </PrinterRow>
+    </div>
   )
 }
 
