@@ -40,7 +40,7 @@ export const printInvoiceOf = (o: SalesOrderDto): PrintInvoice => ({
   id: o.id, number: o.orderNumber ?? "", date: o.orderDate ?? "", customerName: o.customerName ?? "", warehouseName: o.warehouseName ?? "",
   employeeName: o.employeeName ?? null, createdBy: o.createdBy ?? "", notes: o.notes ?? "",
   lines: (o.items ?? []).map((l) => ({
-    ...editorLineOf(l), amounts: { discount: l.discountValue ?? 0, tax: l.taxAmount ?? 0, total: l.lineTotal ?? 0 },
+    ...editorLineOf(l), unitPrice: l.unitPrice ?? 0, amounts: { discount: l.discountValue ?? 0, tax: l.taxAmount ?? 0, total: l.lineTotal ?? 0 },
     notes: l.notes ?? "", additions: (l.additions ?? []).map((a) => a.additionNameAr || a.additionNameEn || "").filter(Boolean),
   })),
   totals: {

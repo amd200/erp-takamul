@@ -51,18 +51,26 @@ export function paymentStatus(grandTotal: number, paid: number, returnedTotal = 
 }
 
 /**
- * A saved invoice item as an editable line (held sales and debit notes start from the invoice's items). The server
- * returns the unit price in the item's configured tax mode and a flat discount per unit.
+ * A saved invoice item as an editable line (held sales and debit notes start from the invoice's items). The saved unit
+ * price is always before tax and the saved discount is a flat amount per unit before tax, so the line is a tax-exclusive
+ * price; a line of an inclusive item (taxCalculation 2) is turned back into its price with tax. With `taxInclusive` (sales.enableReverseInvoiceDiscount) a flat discount is an amount including tax on the screen,
+ * so the saved one is raised by the tax rate and the line shows the same total the server saved.
  */
-export const editorLineOf = (d: ItemDto): InvoiceLine => ({
-  productId: d.productId,
-  taxId: d.taxId ?? undefined,
-  unitId: d.unitId ?? 0,
-  productName: d.productName ?? "",
-  unitName: d.unitName ?? "",
-  quantity: d.quantity,
-  unitPrice: d.unitPrice ?? 0,
-  taxPercentage: d.taxPercentage ?? 0,
-  taxCalculation: d.taxCalculation === 1 || d.taxCalculation === 2 || d.taxCalculation === 3 ? d.taxCalculation : 1,
-  ...(d.discountPercentage ? { discountKind: "percent", discount: d.discountPercentage } : { discountKind: "value", discount: (d.discountValue ?? 0) * d.quantity }),
-});
+export const editorLineOf = (d: ItemDto, taxInclusive = false): InvoiceLine => {
+  const taxCalculation = d.taxCalculation === 1 || d.taxCalculation === 2 ? d.taxCalculation : 3;
+  const taxPercentage = d.taxPercentage ?? 0;
+  const flat = (d.discountValue ?? 0) * d.quantity * (taxInclusive && taxCalculation !== 1 ? 1 + taxPercentage / 100 : 1);
+  return {
+    productId: d.productId,
+    taxId: d.taxId ?? undefined,
+    unitId: d.unitId ?? 0,
+    productName: d.productName ?? "",
+    unitName: d.unitName ?? "",
+    quantity: d.quantity,
+    // A tax-inclusive line (2) keeps its mode, so the saved price before tax goes back to the price with tax.
+    unitPrice: (d.unitPrice ?? 0) * (taxCalculation === 2 ? 1 + taxPercentage / 100 : 1),
+    taxPercentage,
+    taxCalculation,
+    ...(d.discountPercentage ? { discountKind: "percent", discount: d.discountPercentage } : { discountKind: "value", discount: round(flat) }),
+  };
+};

@@ -28,6 +28,7 @@ type Tab = "completed" | "pending" | "tables"
 /** A held order goes back to the cart as it was saved: lines, customer, discount, note, pager and service employee. */
 export function useOrderToCart(done: () => void) {
   const { t } = useTranslation()
+  const taxInclusive = useAppSettings().sales?.enableReverseInvoiceDiscount === true
   return (inv: Order) => {
     const pos = usePosStore.getState()
     if (pos.save !== "idle") return toast.error(t("pos.lockedHint"))
@@ -35,10 +36,10 @@ export function useOrderToCart(done: () => void) {
       // A table's open order is paid on its table; the held-order release does not apply to it.
       if (inv.orderType === "InDine") {
         if (inv.orderStatus !== "InProgress" || !inv.tableId) return
-        if (!pos.startDineIn({ mode: "checkout", tableId: inv.tableId, orderId: inv.id, lines: (inv.items ?? []).map(dineInLineOf), customerId: inv.customerId || null, customerName: inv.customerName ?? "", note: inv.notes ?? "", orderDeviceNumber: inv.orderDeviceNumber ? String(inv.orderDeviceNumber) : null, employeeId: inv.employeeId })) return
+        if (!pos.startDineIn({ mode: "checkout", tableId: inv.tableId, orderId: inv.id, lines: (inv.items ?? []).map((l) => dineInLineOf(l, taxInclusive)), customerId: inv.customerId || null, customerName: inv.customerName ?? "", note: inv.notes ?? "", orderDeviceNumber: inv.orderDeviceNumber ? String(inv.orderDeviceNumber) : null, employeeId: inv.employeeId })) return
         return done()
       }
-      if (!pos.loadHeld(inv.id, (inv.items ?? []).map((l) => ({ ...dineInLineOf(l), notes: "" })), inv.customerId || null, inv.customerName ?? "", inv.notes ?? "")) return
+      if (!pos.loadHeld(inv.id, (inv.items ?? []).map((l) => ({ ...dineInLineOf(l, taxInclusive), notes: "" })), inv.customerId || null, inv.customerName ?? "", inv.notes ?? "")) return
       const s = usePosStore.getState()
       // The saved discountAmount holds the line discounts too; those are already on the lines.
       const lineDiscounts = (inv.items ?? []).reduce((sum, l) => sum + lineAmounts(editorLineOf(l)).discount, 0)

@@ -16,8 +16,8 @@ let seq = 0
 export const newLineKey = () => `l${Date.now().toString(36)}${(seq++).toString(36)}`
 
 /** A saved POS item as a cart line. The server returns the unit price in the item's configured tax mode. */
-export const dineInLineOf = (d: ItemDto): CartLine => {
-  const line = editorLineOf(d)
+export const dineInLineOf = (d: ItemDto, taxInclusive = false): CartLine => {
+  const line = editorLineOf(d, taxInclusive)
   return {
     ...line,
     key: newLineKey(), notes: d.notes ?? "", extras: [], imageUrl: null,

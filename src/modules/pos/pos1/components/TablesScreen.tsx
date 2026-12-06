@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useAppSettings } from "@/modules/settings"
 import { errorToast } from "@/shared/api/errors"
 import { useTables } from "@/modules/tables/queries"
 import type { DiningTable } from "@/modules/tables/types"
@@ -51,6 +52,7 @@ function TableCard({ table, selected, onClick }: { table: DiningTable; selected:
  */
 export function TablesScreen({ onOpened }: { onOpened: () => void }) {
   const { t } = useTranslation()
+  const taxInclusive = useAppSettings().sales?.enableReverseInvoiceDiscount === true
   const [filter, setFilter] = useState<Filter>("all")
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
@@ -67,7 +69,7 @@ export function TablesScreen({ onOpened }: { onOpened: () => void }) {
     setBusy(true)
     posApi.dineIn.byTable(table.id)
       .then((order) => {
-        const lines = (order.items ?? []).map(dineInLineOf)
+        const lines = (order.items ?? []).map((l) => dineInLineOf(l, taxInclusive))
         const ok = usePosStore.getState().startDineIn({ mode, tableId: table.id, orderId: order.id, orderNumber: order.orderNumber, lines, customerId: order.customerId || null, customerName: order.customerName ?? "", note: order.notes ?? "", orderDeviceNumber: order.orderDeviceNumber ? String(order.orderDeviceNumber) : null, employeeId: order.employeeId })
         if (ok) onOpened()
       })

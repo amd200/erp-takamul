@@ -75,7 +75,7 @@ type PosState = {
   /** Starts an order request: an empty cart for a new one, or an existing order's lines, customer and note. A locked sale cannot be replaced. */
   startOrderRequest: (o: { mode: OrderRequestMode; lines?: CartLine[]; customerId?: number | null; customerName?: string; note?: string }) => boolean
   /** Starts a new sale from a quotation; a locked sale cannot be replaced. */
-  loadQuotation: (quote: Quote) => boolean
+  loadQuotation: (quote: Quote, taxInclusive?: boolean) => boolean
   /** Called right before sending: fixes the key and date so a retry sends the same sale. */
   beginSave: (ownerId: string | null, today: string) => { key: string; orderDate: string }
   /** The server answered with a refusal, so nothing was saved and the key can go. */
@@ -147,12 +147,12 @@ export const usePosStore = create<PosState>()(persist((set, get) => {
       set({ ...empty, orderRequest: o.mode, orderType: "TakeAway", deliveryCompanyId: null, employeeId: null, lines: o.lines ?? [], customerId: o.customerId ?? null, customerName: o.customerName ?? "", note: o.note ?? "" })
       return true
     },
-    loadQuotation: (quote) => {
+    loadQuotation: (quote, taxInclusive = false) => {
       if (locked() || (quote.items ?? []).length === 0) return false
       set({
         ...empty,
         orderType: "TakeAway", deliveryCompanyId: null, employeeId: null,
-        lines: (quote.items ?? []).map((item) => ({ ...quoteLineOf(item), amounts: undefined, key: newLineKey(), notes: "", extras: [], imageUrl: null })),
+        lines: (quote.items ?? []).map((item) => ({ ...quoteLineOf(item, taxInclusive), amounts: undefined, key: newLineKey(), notes: "", extras: [], imageUrl: null })),
         customerId: quote.customerid || null, customerName: quote.customerName ?? "", note: quote.notes ?? "",
         discount: { kind: "value", value: quoteGlobalDiscount(quote) },
       })
