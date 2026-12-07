@@ -9,6 +9,7 @@ import type { Product } from "@/modules/products/types"
 import type { Shift } from "@/modules/shifts/types"
 import { ShiftReportDialog } from "@/modules/shifts/components/ShiftReportDialog"
 import { useCloseShift } from "@/modules/shifts/queries"
+import { beep } from "../../shared/lib/beep"
 import { cartCount, cartTotals } from "../../shared/lib/cart"
 import { Cart, useSaleDefaults } from "../../shared/components/Cart"
 import { CategoryBar } from "../components/CategoryBar"
@@ -66,7 +67,8 @@ function PosScreen({ shift }: { shift: Shift }) {
   const customerId = usePosStore((s) => s.customerId)
   const customerName = usePosStore((s) => s.customerName)
   const discount = usePosStore((s) => s.discount)
-  const add = usePosStore((s) => s.add)
+  const addToCart = usePosStore((s) => s.add)
+  const add = useCallback((line: Parameters<typeof addToCart>[0]) => { addToCart(line); beep() }, [addToCart])
   const taxInclusive = useAppSettings().sales?.enableReverseInvoiceDiscount === true
   const totals = useMemo(() => cartTotals(lines, discount, taxInclusive), [lines, discount, taxInclusive])
 
