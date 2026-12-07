@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Maximize } from "lucide-react"
+import { Maximize, Volume2, VolumeX } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -7,13 +7,16 @@ import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { showsInSales } from "@/modules/products/pricing"
 import { useProductSearch } from "@/modules/products/lookup"
 import type { Product } from "@/modules/products/types"
+import { useBeepStore } from "../../shared/lib/beep"
 import { CashDrawerButton } from "../../shared/components/CashDrawerButton"
 
 /**
  * The bar above the catalog, as in the current POS: a search box that lists matching items under it (picking one adds
- * it to the cart; the grid itself is not filtered), the full-screen button and the cash drawer button.
+ * it to the cart; the grid itself is not filtered), the full-screen button, the cash drawer button and the sound on/off button.
  */
 export function TopBar({ onPick }: { onPick: (p: Product) => void }) {
+  const beepOn = useBeepStore((s) => s.on)
+  const toggleBeep = useBeepStore((s) => s.toggle)
   const { t } = useTranslation()
   const [search, setSearch] = useState("")
   const [open, setOpen] = useState(false)
@@ -60,6 +63,10 @@ export function TopBar({ onPick }: { onPick: (p: Product) => void }) {
         <Maximize size={18} />
       </Button>
       <CashDrawerButton className="h-10 shrink-0 border-primary px-2.5 text-primary hover:bg-primary hover:text-primary-foreground" />
+      <Button type="button" variant="outline" size="lg" title={t("pos1.sound")} aria-label={t("pos1.sound")} aria-pressed={beepOn} onClick={toggleBeep}
+        className="h-10 shrink-0 border-primary px-2.5 text-primary hover:bg-primary hover:text-primary-foreground">
+        {beepOn ? <Volume2 size={18} /> : <VolumeX size={18} />}<span className="max-sm:hidden">{t("pos1.sound")}</span>
+      </Button>
     </header>
   )
 }

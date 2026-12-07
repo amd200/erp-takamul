@@ -1,11 +1,10 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { ChefHat, ClipboardList, Home, LayoutGrid, ShoppingCart, Tv, Volume2, VolumeX, type LucideIcon } from "lucide-react"
+import { ChefHat, ClipboardList, Home, LayoutGrid, ShoppingCart, Tv, type LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { useAppSettings } from "@/modules/settings"
 import { CustomerScreenDialog } from "./CustomerScreenDialog"
-import { useBeepStore } from "../../shared/lib/beep"
 import { OrdersDialog } from "../../shared/components/OrdersDialog"
 
 /** The slim column on the navy frame, as in the current POS: home, sales (this screen), tables (when dine-in is on) and orders, then the customer and preparation screens when the branch uses them. */
@@ -14,8 +13,6 @@ export function Rail({ screen = "sales", onScreen }: { screen?: "sales" | "table
   const navigate = useNavigate()
   const settings = useAppSettings()
   const beauty = settings.salonsTab?.beautyTheme === true
-  const beepOn = useBeepStore((s) => s.on)
-  const toggleBeep = useBeepStore((s) => s.toggle)
   const [orders, setOrders] = useState(false)
   const [customerScreen, setCustomerScreen] = useState(false)
   const inactive = beauty ? "text-[var(--text-muted)] hover:text-primary" : "text-white"
@@ -41,7 +38,6 @@ export function Rail({ screen = "sales", onScreen }: { screen?: "sales" | "table
         {item("orders", t("pos.orders"), ClipboardList, () => setOrders(true))}
         {settings.sales?.showCustomaresSalsesOrder && item("customer", t("pos1.customerScreen"), Tv, () => setCustomerScreen(true))}
         {settings.preparationScreenTab?.enablePreparationScreen && item("prep", t("pos1.preparation"), ChefHat, () => window.open("/pos/preparation", "_blank"), false, true)}
-        {item("sound", t("pos1.sound"), beepOn ? Volume2 : VolumeX, toggleBeep)}
         <div className="flex-1" />
       </nav>
       <OrdersDialog open={orders} onOpenChange={setOrders} />
