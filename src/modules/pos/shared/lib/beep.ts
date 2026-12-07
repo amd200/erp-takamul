@@ -1,7 +1,16 @@
+import { create } from "zustand"
+import { persist } from "zustand/middleware"
+
+/** Whether the cart beep is on; the cashier's choice stays on this device. */
+export const useBeepStore = create<{ on: boolean; toggle: () => void }>()(
+  persist((set) => ({ on: true, toggle: () => set((s) => ({ on: !s.on })) }), { name: "pos-beep" }),
+)
+
 let ctx: AudioContext | undefined
 
 /** A short beep for an item added to the cart. Made with Web Audio, so there is no sound file; if the browser has not allowed sound yet, it stays silent. */
 export function beep() {
+  if (!useBeepStore.getState().on) return
   try {
     ctx ??= new AudioContext()
     if (ctx.state === "suspended") void ctx.resume().catch(() => undefined)
