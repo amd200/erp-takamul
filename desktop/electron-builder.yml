@@ -7,9 +7,18 @@ files:
   - "**/*"
   - "!electron-builder.yml"
   - "!README.md"
+  - "!installer.nsh"
+  - "!installer-assets/**"
+# SQL Server 2022 Express LocalDB setup, installed by installer.nsh when missing (place the MSI first: see installer-assets/README.md).
+extraResources:
+  - from: desktop/installer-assets
+    to: localdb
+    filter:
+      - SqlLocalDB.msi
 win:
   target: nsis
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   perMachine: false
+  include: desktop/installer.nsh

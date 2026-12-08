@@ -38,3 +38,4 @@ dist-ssr
 /desktop/web
 /desktop/build.json
 /release
+/desktop/installer-assets/*.msi

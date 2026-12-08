@@ -1,6 +1,6 @@
 import { http } from "@/shared/http/request"
 import { writeLocal } from "./local"
-import type { GroupKey, Settings, SettingValue } from "./types"
+import type { GroupKey, LocalBackup, Settings, SettingValue } from "./types"
 
 /** A form's values: field values by the server group they belong to (or `local`, kept in this browser). */
 export type Values = Record<string, Record<string, SettingValue>>
@@ -73,6 +73,18 @@ export const settingsApi = {
     const local = changes.find(([group]) => group === "local")
     if (local) writeLocal(local[1])
     return settingsApi.get()
+  },
+
+  /** POST /local-database/backup (desktop Local API): writes a .bak at `filePath` on the Local API machine; never overwrites. A big database can take minutes. */
+  backupLocalDatabase: (filePath: string) => http<LocalBackup>("/local-database/backup", { method: "POST", data: { filePath }, timeout: 15 * 60_000 }),
+
+  /** Desktop only: a new file name in the Backups folder (from Electron), the backup itself, then the oldest backups beyond the number kept are deleted. */
+  backupNow: async () => {
+    const filePath = await window.desktop?.backup.newPath()
+    if (!filePath) throw new Error("noFolder")
+    const result = await settingsApi.backupLocalDatabase(filePath)
+    await window.desktop?.backup.done()
+    return result
   },
 
   /** Real endpoint: POST /zatca-invoices/sell-all-unsent */

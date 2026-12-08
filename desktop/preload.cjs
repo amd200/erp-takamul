@@ -4,10 +4,17 @@ const { contextBridge, ipcRenderer } = require("electron")
 contextBridge.exposeInMainWorld("desktop", {
   /** The backend address from config.json; the web app calls it directly (no local proxy). */
   serverUrl: ipcRenderer.sendSync("server-url"),
-  /** Names of the printers installed on this computer. */
-  printers: () => ipcRenderer.invoke("printers"),
-  /** Prints the HTML silently on `printer`, on a page `widthPx` wide and as tall as the content; { ok, reason, size, info }: ok = the job reached the printer's queue (not that paper came out); info = build and print options used. */
-  print: (html, printer, widthPx) => ipcRenderer.invoke("print", html, printer, widthPx),
-  /** Shows the print log (print.log in the app data folder) in the file explorer. */
-  openPrintLog: () => ipcRenderer.invoke("open-print-log"),
+  /** Local database backups: the folder is <Takamul>/Backups, beside the app's install folder; the web app asks the local API to write the file. */
+  backup: {
+    /** A new, unused TakamulLocal-YYYYMMDD-HHmmss.bak path in that folder (created if missing), or null. */
+    newPath: () => ipcRenderer.invoke("backup-path"),
+    /** After a successful backup: deletes the oldest backups beyond the number kept. */
+    done: () => ipcRenderer.invoke("backup-done"),
+    /** Called when the user closes the window (backup on close is on); returns the unsubscribe function. */
+    onBeforeClose: (fn) => { const h = () => fn(); ipcRenderer.on("before-close", h); return () => ipcRenderer.removeListener("before-close", h) },
+    /** Tells the window the close request was received, so it waits instead of closing after a few seconds. */
+    ackClose: () => ipcRenderer.send("close-ack"),
+    /** Closes the window now (after the backup, or without one). */
+    closeNow: () => ipcRenderer.send("close-now"),
+  },
 })

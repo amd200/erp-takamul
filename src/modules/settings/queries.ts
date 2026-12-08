@@ -50,3 +50,6 @@ export function useResendUnsent() {
     onSuccess: () => qc.invalidateQueries({ queryKey: salesKeys.all }),
   })
 }
+
+/** Local database backup into the Backups folder when the desktop app is closed; the caller shows the result and the error. */
+export const useLocalBackup = () => useMutation({ mutationFn: settingsApi.backupNow })

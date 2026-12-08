@@ -15,56 +15,47 @@ function loadConfig() {
   return { ...defaults, ...user, serverUrl: process.env.TAKAMUL_SERVER_URL || user.serverUrl || defaults.serverUrl }
 }
 
-if (!app.requestSingleInstanceLock()) app.quit()
-
-const installedPrinters = (webContents) => webContents.getPrintersAsync().then((list) => list.map((p) => p.name))
-
-const MICRONS_PER_PX = 25400 / 96
-const MM_PER_PX = 25.4 / 96
-const SCALE_FACTOR = 99
-
-// Which code is running: bump PRINT_REV when the printing code changes; the build time is written by `npm run desktop:build` (desktop/build.json).
-const PRINT_REV = "print-r9"
-const builtAt = () => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "build.json"), "utf8")).built } catch { return "unknown build" } }
-const buildInfo = () => `${PRINT_REV} · ${builtAt()}`
-
-const printLog = () => path.join(app.getPath("userData"), "print.log")
-const logPrint = (entry) => fs.appendFile(printLog(), JSON.stringify({ time: new Date().toISOString(), ...entry }) + "\n", () => {})
+// Local database backups: the local API writes the .bak file itself into the Backups folder of the Takamul folder.
+const BACKUP_FILE = /^TakamulLocal-\d{8}-\d{6}\.bak$/i
+const isDir = (p) => { try { return fs.statSync(p).isDirectory() } catch { return false } }
 
 /**
- * Prints `html` without a dialog on the named printer, on a page as wide as the roll and as tall as its content (a roll has
- * no page height). Without an explicit page size the receipt printed cut off and split in two; with a page narrower than the
- * roll the driver enlarged it and cut both sides. So the page is the roll's width, and the receipt is kept inside the printable
- * `printWidthMm` by an equal margin on each side.
- * Resolves { ok, reason?, size }: ok means the job was handed to the printer's queue; Electron cannot tell whether paper came out.
- * When not ok the caller opens the print dialog.
+ * The Takamul folder: the parent of the folder the app is installed in (installed in <Takamul>\app, so <Takamul>), where the
+ * backups go (<Takamul>\Backups). TAKAMUL_ROOT overrides it; a development run (Electron from node_modules) uses the app data folder.
  */
-async function printSilently(webContents, html, printer, receiptPx, { printWidthMm }) {
-  const widthPx = receiptPx
-  // A roll is 80mm wide but its printer only prints the middle ~72mm (the driver's "80(72)" paper): the receipt gets a margin on each side so it stays inside.
-  const insetMm = receiptPx < 400 ? Math.max(0, (widthPx * MM_PER_PX - printWidthMm) / 2) : 0
-  const result = { ok: false, size: null }
-  if (!printer) return { ...result, reason: "No printer chosen" }
-  if (!(await installedPrinters(webContents)).includes(printer)) return { ...result, reason: "Printer not installed on this computer" }
-  const win = new BrowserWindow({ show: false, width: Math.ceil(widthPx), height: 800, useContentSize: true })
-  try {
-    await win.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(html))
-    if (insetMm) await win.webContents.insertCSS(`html,body{box-sizing:border-box}body{padding-left:${insetMm}mm!important;padding-right:${insetMm}mm!important}`)
-    // Fonts and images must be ready, otherwise the page is measured before the text is laid out.
-    const heightPx = await win.webContents.executeJavaScript(
-      `Promise.all([document.fonts.ready, ...Array.from(document.images, (i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r }))]).then(() => document.documentElement.scrollHeight)`)
-    result.size = `${Math.round(widthPx * MM_PER_PX)}×${Math.round((heightPx + 1) * MM_PER_PX)} mm`
-    // Page size in microns (Electron needs both width and height), and a scaleFactor other than 100: reported to be what makes silent printing work on Windows thermal drivers (electron/electron#41928).
-    const pageSize = { width: Math.round(widthPx * MICRONS_PER_PX), height: Math.round((heightPx + 1) * MICRONS_PER_PX) }
-    return await new Promise((resolve) => win.webContents.print(
-      { silent: true, deviceName: printer, printBackground: true, margins: { marginType: "none" }, scaleFactor: SCALE_FACTOR, pageSize },
-      (ok, reason) => resolve({ ...result, ok, reason: ok ? undefined : reason || "Print failed" })))
-  } catch (e) {
-    return { ...result, reason: String(e?.message ?? e) }
-  } finally {
-    win.destroy()
-  }
+function takamulRoot() {
+  if (process.env.TAKAMUL_ROOT) return process.env.TAKAMUL_ROOT
+  if (!app.isPackaged) return app.getPath("userData")
+  return path.dirname(path.dirname(process.execPath))
 }
+const backupFolder = () => { const root = takamulRoot(); return root ? path.join(root, "Backups") : null }
+
+const pad = (n) => String(n).padStart(2, "0")
+const stampOf = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`
+
+/** A new file path in Backups (the folder is created when missing); the local API refuses to overwrite, so the name is never one that exists. Null when there is no Takamul folder. */
+function newBackupPath() {
+  const folder = backupFolder()
+  if (!folder) return null
+  fs.mkdirSync(folder, { recursive: true })
+  let time = Date.now()
+  let file
+  do { file = path.join(folder, `TakamulLocal-${stampOf(new Date(time))}.bak`); time += 1000 } while (fs.existsSync(file))
+  return file
+}
+
+/** Keeps the newest `keep` backups made by this feature (names TakamulLocal-YYYYMMDD-HHmmss.bak); any other file in the folder is left alone. */
+function pruneBackups(keep) {
+  const folder = backupFolder()
+  if (!folder || !isDir(folder) || !(keep >= 1)) return
+  const names = fs.readdirSync(folder).filter((n) => BACKUP_FILE.test(n)).sort().reverse()
+  for (const n of names.slice(keep)) { try { fs.unlinkSync(path.join(folder, n)) } catch { /* in use or no right: keep it */ } }
+}
+
+if (!app.requestSingleInstanceLock()) app.quit()
+
+// The build time is written by `npm run desktop:build` (desktop/build.json) and shown in the window title, to tell which build is running.
+const builtAt = () => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "build.json"), "utf8")).built } catch { return "unknown build" } }
 
 app.whenReady().then(() => {
   const config = loadConfig()
@@ -89,16 +80,26 @@ app.whenReady().then(() => {
 
   server.listen(config.appPort, "127.0.0.1", () => {
     const win = new BrowserWindow({ width: 1366, height: 820, show: false, autoHideMenuBar: true, backgroundColor: "#ffffff", webPreferences: { preload: path.join(__dirname, "preload.cjs") } })
-    ipcMain.handle("printers", () => installedPrinters(win.webContents))
-    win.on("page-title-updated", (e) => { e.preventDefault(); win.setTitle(`Takamul ERP — ${buildInfo()}`) })
-    ipcMain.handle("print", async (_, html, printer, widthPx) => {
-      const result = await printSilently(win.webContents, html, printer, widthPx, config)
-      // `info` says which code and options produced this result; it is shown with the notice and kept in the log.
-      const info = `${buildInfo()} · ${config.printWidthMm}mm sf${SCALE_FACTOR}`
-      logPrint({ printer, info, ...result })
-      return { ...result, info }
+    win.on("page-title-updated", (e) => { e.preventDefault(); win.setTitle(`Takamul ERP — ${builtAt()}`) })
+
+    // Backups (see the functions above). The web app makes the request to the local API; Electron only owns the folder.
+    ipcMain.handle("backup-path", () => newBackupPath())
+    ipcMain.handle("backup-done", () => pruneBackups(config.backupKeep))
+
+    // Backup on close: the window asks the web app to make a backup first; the web app closes it when done, or when the user chooses to close without one.
+    // If the web app does not answer (still loading, or stuck), the window closes anyway: the user is never trapped.
+    let allowClose = false
+    let ackTimer = null
+    win.on("close", (e) => {
+      if (allowClose || config.backupOnClose === false) return
+      e.preventDefault()
+      if (ackTimer) return // already asked
+      win.webContents.send("before-close")
+      ackTimer = setTimeout(() => { allowClose = true; win.close() }, 4000)
     })
-    ipcMain.handle("open-print-log", () => { if (!fs.existsSync(printLog())) fs.writeFileSync(printLog(), ""); shell.showItemInFolder(printLog()) })
+    ipcMain.on("close-ack", () => { clearTimeout(ackTimer); ackTimer = true })
+    ipcMain.on("close-now", () => { allowClose = true; win.close() })
+    win.webContents.on("render-process-gone", () => { allowClose = true })
     win.maximize()
     win.once("ready-to-show", () => win.show())
     win.webContents.setWindowOpenHandler(({ url }) => {

@@ -1,5 +1,6 @@
 {
   "serverUrl": "https://localhost:5002",
   "appPort": 5301,
-  "printWidthMm": 72
+  "backupOnClose": true,
+  "backupKeep": 10
 }

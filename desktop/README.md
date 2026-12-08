@@ -18,16 +18,26 @@ Default: `https://localhost:5002` (`desktop/config.json`). After the first launc
 `%APPDATA%\Takamul ERP\config.json` (`serverUrl`, `appPort`); edit it and restart the app.
 `TAKAMUL_SERVER_URL` env var overrides both.
 
-## Silent receipt printing
-Roll receipts (invoice, kitchen bon) go to the printer chosen in print settings without a dialog (Electron's silent print, page size set in microns to the roll's width and the receipt's height, scaleFactor 99). If no printer is chosen, it is not installed, or printing fails, the normal print dialog opens.
-On the printer's driver, set the paper to the 80mm roll one (e.g. "80(72) x ...mm"), otherwise the output can be blank.
+## Printing
+Same as the web build: QZ Tray. Roll receipts go to the printer chosen in print settings as raw ESC/POS through QZ Tray (installed
+and running on the computer, not part of this installer); when QZ Tray is closed or refuses, the normal print dialog opens.
+QZ is given the public certificate `qz-production/certificate.pem` (in the web build) and a signature from `POST /api/qz/sign`
+on the configured server, so it does not ask "Allow" for each job.
 
-`printWidthMm` in `config.json` (default 72): the width the printer can really print on an 80mm roll. The page is the roll's width (80mm), and the
-receipt keeps an equal margin on each side so that it fits inside this width. If the edges are still clipped, lower it (e.g. 68); if there is a
-wide empty margin, raise it (up to 80). Restart the app after editing the file; unknown keys in an older copy are ignored.
+## SQL Server LocalDB in the installer
+The installer also installs **SQL Server 2022 Express LocalDB** when it is not installed yet (`installer.nsh`, checked by the
+registry key `HKLM\SOFTWARE\Microsoft\Microsoft SQL Server Local DB\Installed Versions\16.0`). It runs
+`msiexec /i SqlLocalDB.msi /qn IACCEPTSQLLOCALDBLICENSETERMS=YES /L*v <log>` with one admin (UAC) prompt; the app itself stays a
+per-user install. If it fails (or the prompt is refused) a warning is shown and the app is installed anyway; the log is
+`resources\localdb\install-localdb.log` in the install folder. It does not create a LocalDB instance or a database, and uninstalling the
+app leaves LocalDB and its data alone.
+The MSI is not in git: put it in `desktop/installer-assets/SqlLocalDB.msi` before `npm run desktop:dist` (see the README there).
+Without it the installer is built without LocalDB.
 
-### Diagnostics
-Every silent print is logged (time, printer, build and options, page size, result) to `print.log` in `%APPDATA%\Takamul ERP`; the print
-settings tab has a button that shows it in the explorer, and a notice tells the cashier the result. "ok" only means the job reached
-the printer queue: Electron cannot know whether paper came out. The notice, the log and the window title carry the build marker
-(`print-r9 · <build time> · 72mm sf99`), so you can tell which build is running.
+## Install folder and backups
+The installer's default folder is `<drive>:\Takamul\app` on the first local hard drive other than the Windows drive that the
+user can write to (usually `D:`), else `%LOCALAPPDATA%\Takamul\app`. It can be changed on the folder page; an update keeps the
+folder chosen before. On closing, the app backs up the local database to `Backups` in the parent of its install folder
+(`<Takamul>\Backups`), keeping the last `backupKeep` (10) files. Turn it off with `"backupOnClose": false` in
+`%APPDATA%\Takamul ERP\config.json`. `TAKAMUL_ROOT` (env var) sets the Takamul folder by hand; a development run
+(`npm run desktop`) without it uses `%APPDATA%\Takamul ERP\Backups`.

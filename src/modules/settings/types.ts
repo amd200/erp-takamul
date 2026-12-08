@@ -64,3 +64,6 @@ export type GroupKey = keyof Groups
 export type Settings = { [K in GroupKey]?: Partial<Groups[K]> }
 
 export type SettingValue = boolean | number | string | null
+
+/** POST /local-database/backup's answer as the Local API sends it: `length` in bytes, `sha256` upper-case hex. */
+export type LocalBackup = { filePath: string; length: number; sha256: string; createdAtUtc: string }
