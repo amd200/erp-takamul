@@ -13,7 +13,7 @@ import { printDocument } from "@/shared/print"
 import { invoicePaperOf } from "@/modules/sales/print/paper"
 import { useOrderToCart } from "../../shared/components/OrdersDialog"
 import { badgeOf, matchesOrderSearch, statusLabel } from "../../shared/lib/orderStatus"
-import type { Order } from "../../types"
+import type { SalesOrderDto } from "@/modules/sales/types"
 import { InvoiceQrDialog } from "../../shared/components/InvoiceQrDialog"
 import { useDeleteHeld, usePosOrders } from "../../queries"
 import { salesKeys } from "@/modules/sales/keys"
@@ -66,7 +66,7 @@ export function InvoicesDialog({ open, onOpenChange }: { open: boolean; onOpenCh
       className="h-8 w-full flex-1 rounded-lg border border-border bg-muted/50 px-3 text-[11px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary" />
   )
 
-  const actions = (o: Order, pending: boolean) => (
+  const actions = (o: SalesOrderDto, pending: boolean) => (
     <>
       <button type="button" title={t("pos2.printPrepTicket")} aria-label={t("pos2.printPrepTicket")} className={icon} onClick={() => printDocument(bonDoc(o, ticketOptions(settings, "pending", "print")), settings.print?.defultPreparedPrinter)}><ChefHat size={13} /></button>
       {notificationsOn && !pending && !o.isHolding && (
@@ -98,7 +98,7 @@ export function InvoicesDialog({ open, onOpenChange }: { open: boolean; onOpenCh
     </div>
   )
 
-  const rows = filtered.map((o: Order) => {
+  const rows = filtered.map((o: SalesOrderDto) => {
     const badge = badgeOf(o.orderStatus)
     const label = statusLabel(t, o.orderStatus)
     const pending = o.orderStatus !== "Confirmed"

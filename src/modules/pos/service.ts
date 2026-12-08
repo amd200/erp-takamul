@@ -1,7 +1,8 @@
 import { http } from "@/shared/http/request"
 import { fetchAllPages, type PagedResult } from "@/shared/http/paged"
 import { idempotencyHeaders, retryWhileInProgress } from "@/shared/http/idempotency"
-import type { CartLine, DeliveryCompany, HeldOrder, Order, PosPayment, SaleInput, SaleResult } from "./types"
+import type { CartLine, DeliveryCompany, HeldOrder, PosPayment, SaleInput, SaleResult } from "./types"
+import type { SalesOrderDto } from "@/modules/sales/types"
 
 // The server takes the unit price before tax; a line priced with tax (calculation 1) is divided by it first, as the old POS does.
 const priceBeforeTax = (l: CartLine) => (l.taxCalculation === 2 ? Math.round((l.unitPrice / (1 + l.taxPercentage / 100)) * 10000) / 10000 : l.unitPrice)
@@ -57,7 +58,7 @@ const dineIn = {
       },
     })),
   /** The open order of a busy table, as /sales-orders sends one. */
-  byTable: (tableId: number) => http<Order>(`/sales-orders/pos/indine/table/${tableId}`),
+  byTable: (tableId: number) => http<SalesOrderDto>(`/sales-orders/pos/indine/table/${tableId}`),
 }
 
 export const posApi = {
@@ -80,8 +81,8 @@ export const posApi = {
     return res.items ?? []
   },
   /** The latest POS invoices (pass held to ask only for held / only for the rest; leave it out for both), as /sales-orders sends them. */
-  orders: async (held?: boolean, size = 10): Promise<Order[]> =>
-    (await http<PagedResult<Order>>("/sales-orders", { params: { Page: 1, PageSize: size, OrderType: "POS", ...(held === undefined ? {} : { IsHold: held }) } })).items ?? [],
+  orders: async (held?: boolean, size = 10): Promise<SalesOrderDto[]> =>
+    (await http<PagedResult<SalesOrderDto>>("/sales-orders", { params: { Page: 1, PageSize: size, OrderType: "POS", ...(held === undefined ? {} : { IsHold: held }) } })).items ?? [],
   deleteHeld: (id: number) => http<unknown>(`/sales-orders/${id}/delete-holding`, { method: "DELETE" }),
 
   deliveryCompanies: () => fetchAllPages<DeliveryCompany>("/settings/delivery-companies"),

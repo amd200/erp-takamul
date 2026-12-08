@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next"
-import type { Order } from "../../types"
+import type { SalesOrderDto } from "@/modules/sales/types"
 
 /** The label of an order status for the POS lists (the raw status when it is not a known one). */
 export const statusLabel = (t: TFunction, s?: string | null) => {
@@ -22,7 +22,7 @@ export const badgeOf = (status?: string | null) => {
 }
 
 /** The list search box: number, customer or status contains the text (an empty text matches all). */
-export const matchesOrderSearch = (o: Order, search: string) => {
+export const matchesOrderSearch = (o: SalesOrderDto, search: string) => {
   const q = search.trim().toLowerCase()
   return !q || !!(o.orderNumber?.toLowerCase().includes(q) || o.customerName?.toLowerCase().includes(q) || o.orderStatus?.toLowerCase().includes(q))
 }

@@ -113,6 +113,9 @@ export type SalesOrderDto = {
   orderType?: string | null;
   orderTypeName?: string | null;
   tableNumber?: string | null;
+  tableId?: number | null;
+  employeeId?: number | null;
+  isHolding?: boolean | null;
   items?: ItemDto[] | null;
   payments?: PaymentDto[] | null;
   totalPaid?: number | null;

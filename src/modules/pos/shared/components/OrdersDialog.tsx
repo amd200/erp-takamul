@@ -17,7 +17,7 @@ import { invoicePaperOf } from "@/modules/sales/print/paper"
 import { dineInLineOf } from "../lib/cart"
 import { useDeleteHeld, usePosOrders } from "../../queries"
 import { badgeOf, matchesOrderSearch, statusLabel } from "../lib/orderStatus"
-import type { Order } from "../../types"
+import type { SalesOrderDto } from "@/modules/sales/types"
 import { usePosStore } from "../../store"
 import { posKeys } from "../../keys"
 import { salesKeys } from "@/modules/sales/keys"
@@ -29,7 +29,7 @@ type Tab = "completed" | "pending" | "tables"
 export function useOrderToCart(done: () => void) {
   const { t } = useTranslation()
   const taxInclusive = useAppSettings().sales?.enableReverseInvoiceDiscount === true
-  return (inv: Order) => {
+  return (inv: SalesOrderDto) => {
     const pos = usePosStore.getState()
     if (pos.save !== "idle") return toast.error(t("pos.lockedHint"))
     try {
@@ -84,7 +84,7 @@ export function OrdersDialog({ open, onOpenChange, onlySuspended = false, onDisc
   const printInvoice = useInvoiceOutput()
   const settings = useAppSettings()
   const paper = invoicePaperOf(settings)
-  const printBon = (o: Order) => printDocument(bonDoc(o, ticketOptions(settings, "pending", "print"))).catch(() => toast.error(t("posTables.bonFailed")))
+  const printBon = (o: SalesOrderDto) => printDocument(bonDoc(o, ticketOptions(settings, "pending", "print"))).catch(() => toast.error(t("posTables.bonFailed")))
 
   const filtered = useMemo(() => {
     return data.filter((o) => {
