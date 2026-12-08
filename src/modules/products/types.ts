@@ -4,8 +4,9 @@ import type { BranchedProductDto, PreparedProductDto, ProductDto, RawMaterialDto
 export const PRODUCT_TYPES = ["Direct", "Branched", "Prepared", "RawMatrial"] as const
 export type ProductType = (typeof PRODUCT_TYPES)[number]
 
-/** 1 = the entered price includes tax, 2 = tax is added on top. The form converts to the server's values (2 / 3). */
-export type TaxCalculation = 1 | 2
+/** The server's tax calculation: 1 = not applicable, 2 = the price includes tax, 3 = tax is added on top. */
+export const TAX_CALCULATION = { NotApplicable: 1, Inclusive: 2, Exclusive: 3 } as const
+export type TaxCalculation = (typeof TAX_CALCULATION)[keyof typeof TAX_CALCULATION]
 
 /** `id` is the existing unit row when editing; the server needs it to update instead of adding. */
 export type SaleUnit = { id?: number; unitId: number; conversionFactor: number; barcode: string; sellingPrice: number }

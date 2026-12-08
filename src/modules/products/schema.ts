@@ -1,6 +1,6 @@
 import { z } from "zod"
-import { PRODUCT_TYPES, type Product, type ProductType } from "./types"
-import { enteredPrice, numOr, taxCalcOf } from "./pricing"
+import { PRODUCT_TYPES, TAX_CALCULATION, type Product, type ProductType } from "./types"
+import { enteredPrice, numOr } from "./pricing"
 
 /** Messages are i18n keys; FormFields translates them. */
 const num = (msg = "validation.number") => z.number({ error: msg })
@@ -35,7 +35,7 @@ const productShape = z.object({
   costPrice: num().min(0, "validation.min0"),
   sellingPrice: num().min(0, "validation.min0"),
   taxId: num("validation.taxRequired"),
-  taxCalculation: z.union([z.literal(1), z.literal(2)]),
+  taxCalculation: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   taxExemptionReasonId: z.number().nullable(),
   minStockLevel: num().min(0, "validation.min0"),
   isActive: z.boolean(),
@@ -89,7 +89,7 @@ export const productSchema = productShape.superRefine((v, ctx) => {
 
 export const emptyProduct = (type: ProductType = "Direct"): ProductForm => ({
   productType: type, productNameAr: "", productNameEn: "", productNameUr: "", description: "", barcode: "", categoryId: null, baseUnitId: 0,
-  costPrice: 0, sellingPrice: 0, taxId: 0, taxCalculation: 1, taxExemptionReasonId: null, minStockLevel: 1,
+  costPrice: 0, sellingPrice: 0, taxId: 0, taxCalculation: TAX_CALCULATION.Inclusive, taxExemptionReasonId: null, minStockLevel: 1,
   isActive: true, showInSalesScreen: type !== "RawMatrial", printerName: null, displayOrder: 0, calories: null,
   units: [], components: [], children: [], purchaseUnitId: null, conversionFactor: null, image: null,
 })
@@ -97,7 +97,6 @@ export const emptyProduct = (type: ProductType = "Direct"): ProductForm => ({
 /** What the product form starts with when a saved item is opened. The form edits the price the way it was entered (with or without tax). */
 export function productFormOf(d: Product): ProductForm {
   const type = d.productType ?? "Direct"
-  const calc = taxCalcOf(d)
   return {
     productType: type,
     productNameAr: d.productNameAr ?? "",
@@ -110,7 +109,7 @@ export function productFormOf(d: Product): ProductForm {
     costPrice: numOr(d.costPrice),
     sellingPrice: type === "RawMatrial" || type === "Branched" ? 0 : enteredPrice(d),
     taxId: numOr(d.taxId),
-    taxCalculation: calc,
+    taxCalculation: d.taxCalculation === TAX_CALCULATION.NotApplicable || d.taxCalculation === TAX_CALCULATION.Exclusive ? d.taxCalculation : TAX_CALCULATION.Inclusive,
     taxExemptionReasonId: d.taxExemptionReasonId ?? null,
     minStockLevel: numOr(d.minStockLevel),
     isActive: d.isActive ?? true,

@@ -2,16 +2,15 @@ import { activeBranchId, canManageAllBranches, useAuthStore } from "@/shared/aut
 import { http } from "@/shared/http/request";
 import { fetchAllPages, toFormData, type PagedResult } from "@/shared/http/paged";
 import type { ImportResultDto } from "./dto";
-import { calcToServer } from "./pricing";
-import type { Product, ProductInput, ProductQuery, ProductType } from "./types";
+import { TAX_CALCULATION, type Product, type ProductInput, type ProductQuery, type ProductType } from "./types";
 
 /** Image: a new file is uploaded; on edit, keeping the old one sends its URL as ImageUrl. */
 const imageFields = (image: ProductInput["image"], editing: boolean) => (image instanceof File ? { Image: image } : editing && typeof image === "string" && image ? { ImageUrl: image } : {});
 
-/** An exempt item (it has an exemption reason) is sent as 1 = NotApplicable, otherwise 2 / 3. */
+/** An exempt item (it has an exemption reason) is sent as NotApplicable. */
 const taxFields = (p: ProductInput) => ({
   TaxId: p.taxId || undefined,
-  TaxCalculation: p.taxExemptionReasonId ? 1 : calcToServer(p.taxCalculation),
+  TaxCalculation: p.taxExemptionReasonId ? TAX_CALCULATION.NotApplicable : p.taxCalculation,
   TaxExemptionReasonId: p.taxExemptionReasonId ?? undefined,
 });
 

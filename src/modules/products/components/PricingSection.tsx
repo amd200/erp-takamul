@@ -5,6 +5,7 @@ import { FormInput, FormSelect } from "@/components/form/FormFields"
 import { SectionCard } from "@/components/SectionCard"
 import { useExemptionReasons, useTaxes } from "@/modules/taxes/service"
 import { kindRules, type ProductForm } from "../schema"
+import { TAX_CALCULATION } from "../types"
 
 export function PricingSection({ computedCost }: { computedCost: number }) {
   const { t } = useTranslation()
@@ -38,7 +39,7 @@ export function PricingSection({ computedCost }: { computedCost: number }) {
               options={taxes.map((x) => ({ value: String(x.id), label: `${x.name} (${x.amount}%)` }))} />
             {!zeroRate && (
               <FormSelect control={control} name="taxCalculation" numeric label={t("products.taxCalculation")}
-                options={[{ value: "1", label: t("products.taxInclusive") }, { value: "2", label: t("products.taxExclusive") }]} />
+                options={[{ value: String(TAX_CALCULATION.Inclusive), label: t("products.taxInclusive") }, { value: String(TAX_CALCULATION.Exclusive), label: t("products.taxExclusive") }]} />
             )}
             {zeroRate && (
               <FormSelect control={control} name="taxExemptionReasonId" numeric required label={t("products.exemptionReason")}
