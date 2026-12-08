@@ -8,8 +8,7 @@ import { formatDateTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { useInvoiceOutput } from "@/modules/sales/print/useInvoiceOutput"
 import { useAppSettings } from "@/modules/settings"
-import { bonDoc, ticketOptions } from "@/modules/preparation/bon"
-import { printDocument } from "@/shared/print"
+import { useKitchenBon } from "@/modules/pos/shared/hooks/useKitchenBon"
 import { invoicePaperOf } from "@/modules/sales/print/paper"
 import { useOrderToCart } from "../../shared/components/OrdersDialog"
 import { badgeOf, matchesOrderSearch, statusLabel } from "../../shared/lib/orderStatus"
@@ -35,6 +34,7 @@ export function InvoicesDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   const [search, setSearch] = useState("")
   const [qrId, setQrId] = useState<number | null>(null)
   const settings = useAppSettings()
+  const { reprint } = useKitchenBon()
   const notificationsOn = settings.notificationsTab?.enableNotifications === true
   const paper = invoicePaperOf(settings)
   const isHold = tab === "pending" ? true : tab === "completed" ? false : undefined
@@ -68,7 +68,7 @@ export function InvoicesDialog({ open, onOpenChange }: { open: boolean; onOpenCh
 
   const actions = (o: SalesOrderDto, pending: boolean) => (
     <>
-      <button type="button" title={t("pos2.printPrepTicket")} aria-label={t("pos2.printPrepTicket")} className={icon} onClick={() => printDocument(bonDoc(o, ticketOptions(settings, "pending", "print")), settings.print?.defultPreparedPrinter)}><ChefHat size={13} /></button>
+      <button type="button" title={t("pos2.printPrepTicket")} aria-label={t("pos2.printPrepTicket")} className={icon} onClick={() => reprint(o)}><ChefHat size={13} /></button>
       {notificationsOn && !pending && !o.isHolding && (
         <button type="button" title={t("pos1.showQr")} aria-label={t("pos1.showQr")} className={icon} onClick={() => setQrId(o.id)}><QrCode size={13} /></button>
       )}

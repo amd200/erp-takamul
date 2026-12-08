@@ -26,7 +26,7 @@ import { useCodeLookup } from "../../shared/hooks/useItemLookup"
 import { usePosBeauty, usePosGrid, useSellLine } from "../../shared/hooks/hooks"
 import { useSaveSale } from "../../queries"
 import { useScanner } from "../../shared/hooks/useScanner"
-import { useKitchenBon, type BonSale } from "../kitchenBon"
+import { useKitchenBon, type BonSale } from "../../shared/hooks/useKitchenBon"
 import { useInvoiceOutput } from "@/modules/sales/print/useInvoiceOutput"
 import { useAppSettings } from "@/modules/settings"
 import { invoicePaperOf } from "@/modules/sales/print/paper"
@@ -60,7 +60,7 @@ function PosScreen({ shift }: { shift: Shift }) {
   const order = useOrderRequestMode()
   const printInvoice = useInvoiceOutput()
   const paper = invoicePaperOf(useAppSettings())
-  const kitchenBon = useKitchenBon()
+  const { afterSave: kitchenBon } = useKitchenBon()
   const closeShift = useCloseShift()
 
   const lines = usePosStore((s) => s.lines)
@@ -102,7 +102,7 @@ function PosScreen({ shift }: { shift: Shift }) {
   // What the preparation ticket needs, taken before the save clears the cart. Adding to a dine-in order sends only the new lines.
   const bonOf = (): Omit<BonSale, "result" | "held"> => {
     const s = usePosStore.getState()
-    return { cart: s.lines, original: s.dineInMode === "add-items" ? s.originalLines : [], customerName: s.customerName, orderTypeName: s.orderType === "TakeAway" ? s.orderTypeName : null, orderDeviceNumber: s.orderDeviceNumber, tableNumber: s.dineInMode === "new-order" || s.dineInMode === "add-items" ? null : s.tableNumber, orderNumber: s.dineInOrderNumber }
+    return { cart: s.lines, original: s.dineInMode === "add-items" ? s.originalLines : [], customerName: s.customerName, orderTypeName: s.orderType === "TakeAway" ? s.orderTypeName : null, orderDeviceNumber: s.orderDeviceNumber, tableNumber: s.dineInMode === "new-order" || s.dineInMode === "add-items" ? null : s.tableNumber, tableId: s.orderType === "InDine" ? s.tableId : null, orderNumber: s.dineInOrderNumber }
   }
   const printBon = (bon: Omit<BonSale, "result" | "held">, result: SaleResult, held = false) => kitchenBon({ ...bon, result, held })
 

@@ -11,8 +11,7 @@ import { errorToast } from "@/shared/api/errors"
 import { editorLineOf, lineAmounts } from "@/modules/sales/totals"
 import { useInvoiceOutput } from "@/modules/sales/print/useInvoiceOutput"
 import { useAppSettings } from "@/modules/settings"
-import { bonDoc, ticketOptions } from "@/modules/preparation/bon"
-import { printDocument } from "@/shared/print"
+import { useKitchenBon } from "../hooks/useKitchenBon"
 import { invoicePaperOf } from "@/modules/sales/print/paper"
 import { dineInLineOf } from "../lib/cart"
 import { useDeleteHeld, usePosOrders } from "../../queries"
@@ -84,7 +83,7 @@ export function OrdersDialog({ open, onOpenChange, onlySuspended = false, onDisc
   const printInvoice = useInvoiceOutput()
   const settings = useAppSettings()
   const paper = invoicePaperOf(settings)
-  const printBon = (o: SalesOrderDto) => printDocument(bonDoc(o, ticketOptions(settings, "pending", "print"))).catch(() => toast.error(t("posTables.bonFailed")))
+  const { reprint } = useKitchenBon()
 
   const filtered = useMemo(() => {
     return data.filter((o) => {
@@ -164,7 +163,7 @@ export function OrdersDialog({ open, onOpenChange, onlySuspended = false, onDisc
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
                         {o.orderStatus !== "Cancelled" && (
-                          <button type="button" title={t("pos2.printPrepTicket")} aria-label={t("pos2.printPrepTicket")} className={icon} onClick={() => printBon(o)}><ChefHat size={15} /></button>
+                          <button type="button" title={t("pos2.printPrepTicket")} aria-label={t("pos2.printPrepTicket")} className={icon} onClick={() => reprint(o)}><ChefHat size={15} /></button>
                         )}
                         {notificationsOn && !held && o.orderStatus === "Confirmed" && !o.isHolding && (
                           <button type="button" title={t("invTrack.send")} aria-label={t("invTrack.send")} className={icon} disabled={sendNotification.isPending} onClick={() => sendNotification.mutate(o.id)}>
