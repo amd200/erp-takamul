@@ -3734,6 +3734,34 @@
   "reverseDiscount": {
     "overTotal": "İndirim fatura toplamını aşamaz"
   },
+  "desktopUpdate": {
+    "title": "Yeni sürüm hazır",
+    "ready": "{{version}} sürümü indirildi. Yüklemek için uygulamayı yeniden başlatın.",
+    "restart": "Yeniden başlat ve güncelle",
+    "later": "Daha sonra"
+  },
+  "localBackup": {
+    "title": "Yerel veritabanı yedeği",
+    "closing": {
+      "title": "Uygulama kapatılıyor",
+      "running": "Kapatmadan önce veritabanı yedeği kaydediliyor...",
+      "retry": "Tekrar dene",
+      "closeWithout": "Yedeksiz kapat"
+    },
+    "err": {
+      "invalid_path": "Yedekleme yolu geçersiz.",
+      "invalid_backup_target": "Yedek, Yedekler klasörüne kaydedilemiyor.",
+      "local_api_disabled": "Yerel sunucu devre dışı olduğu için yedek oluşturulamıyor.",
+      "backup_file_exists": "Bu adda bir dosya zaten var. Lütfen tekrar deneyin.",
+      "tenant_database_not_configured": "Yerel veritabanı yerel sunucuda yapılandırılmamış.",
+      "database_backup_failed": "Veritabanı yedeği oluşturamadı. SQL Server hizmetinin Yedekler klasörüne yazabildiğinden emin olun.",
+      "backup_file_unavailable": "Yedek oluşturuldu ancak doğrulamak için dosya okunamadı.",
+      "unauthorized": "Oturumunuzun süresi doldu. Lütfen yeniden giriş yapıp tekrar deneyin.",
+      "forbidden": "Yedekleme yalnızca yerel sunucuyu çalıştıran bilgisayardan yapılabilir.",
+      "noFolder": "Yedekler klasörü belirlenemedi.",
+      "generic": "Yedek oluşturulamadı."
+    }
+  },
   "sync": {
     "title": "Veri senkronizasyonu",
     "description": "Yerel cihazın merkezi sunucuyla senkronizasyonunu izleyin ve gerektiğinde çalıştırın",

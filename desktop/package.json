@@ -3,5 +3,8 @@
   "productName": "Takamul ERP",
   "version": "1.0.0",
   "description": "Takamul ERP desktop app",
-  "main": "main.cjs"
+  "main": "main.cjs",
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  }
 }

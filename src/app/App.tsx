@@ -9,6 +9,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { ThemeProvider } from "@/shared/theme/ThemeProvider"
 import { router } from "./router"
 import { CloseBackupDialog } from "@/modules/settings/components/CloseBackupDialog"
+import { UpdateNotice } from "@/modules/settings/components/UpdateNotice"
 
 // Payment-failure simulator for testing: always in dev; on a built app only after opening a link with ?sim=1 (remembered for the tab).
 const simEnabled = () => {
@@ -38,8 +39,8 @@ export function App() {
           <LanguageGuard />
           <TooltipProvider delayDuration={300}>
             <RouterProvider router={router} />
-            {/* Desktop app: backup of the local database when the window is closed. */}
-            {window.desktop && <CloseBackupDialog />}
+            {/* Desktop app: backup of the local database when the window is closed, and the notice of a downloaded update. */}
+            {window.desktop && <><CloseBackupDialog /><UpdateNotice /></>}
             {PosSimPanel && <Suspense fallback={null}><PosSimPanel /></Suspense>}
             <Toaster position={dir === "rtl" ? "bottom-left" : "bottom-right"} />
           </TooltipProvider>

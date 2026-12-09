@@ -17,4 +17,13 @@ contextBridge.exposeInMainWorld("desktop", {
     /** Closes the window now (after the backup, or without one). */
     closeNow: () => ipcRenderer.send("close-now"),
   },
+  /** Auto-update: a new version is downloaded and waiting for a restart (packaged app only). */
+  update: {
+    /** Runs `fn(version)` when an update has been downloaded; returns the unsubscribe function. */
+    onReady: (fn) => { const h = (_e, version) => fn(version); ipcRenderer.on("update-ready", h); return () => ipcRenderer.removeListener("update-ready", h) },
+    /** The version already downloaded before the web app started listening, or null. */
+    pending: () => ipcRenderer.invoke("update-pending"),
+    /** Closes the window (the backup on close still runs), then installs the update and starts the app again. */
+    restart: () => ipcRenderer.send("update-restart"),
+  },
 })

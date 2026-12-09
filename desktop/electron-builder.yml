@@ -15,10 +15,18 @@ extraResources:
     to: localdb
     filter:
       - SqlLocalDB.msi
+# Auto-update (electron-updater): the installed app reads latest.yml from the latest GitHub Release of this public repo (no token in the app).
+publish:
+  provider: github
+  owner: amd200
+  repo: takamul-erp-releases
+  releaseType: release
 win:
   target: nsis
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   perMachine: false
+  # No spaces: GitHub renames a release asset with spaces (dots), and then latest.yml no longer points to it.
+  artifactName: "Takamul-ERP-Setup-${version}.${ext}"
   include: desktop/installer.nsh

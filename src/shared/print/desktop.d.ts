@@ -13,5 +13,14 @@ interface Window {
       ackClose: () => void
       closeNow: () => void
     }
+    /** Auto-update of the packaged app (desktop/preload.cjs). */
+    update: {
+      /** Runs `fn(version)` when an update has been downloaded; returns the unsubscribe function. */
+      onReady: (fn: (version: string) => void) => () => void
+      /** The version downloaded before the listener was added, or null. */
+      pending: () => Promise<string | null>
+      /** Closes the window (backup on close still runs), installs the update and starts the app again. */
+      restart: () => void
+    }
   }
 }

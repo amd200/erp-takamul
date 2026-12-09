@@ -54,6 +54,30 @@ function pruneBackups(keep) {
 
 if (!app.requestSingleInstanceLock()) app.quit()
 
+// Auto-update (electron-updater, GitHub Releases of the public takamul-erp-releases repo; see electron-builder.yml `publish`).
+// Packaged app only. Downloads in the background, tells the web app when it is ready (UpdateNotice), and otherwise installs when the app quits.
+// Every failure (offline, no release yet, GitHub down) is silent: the app never waits for it.
+const UPDATE_CHECK_MS = 4 * 60 * 60 * 1000
+let updater = null
+let updateReady = null // the downloaded version, waiting for a restart
+let restartForUpdate = false // the user chose "restart and update": install once the window has closed (after the backup)
+
+function startUpdates(getWindow) {
+  if (!app.isPackaged || process.env.TAKAMUL_NO_UPDATE) return // never in development (`npm run desktop`)
+  try { updater = require("electron-updater").autoUpdater } catch { return } // not installed: run without updates
+  updater.autoDownload = true
+  updater.autoInstallOnAppQuit = true
+  updater.on("error", () => { /* offline or no release: try again at the next check */ })
+  updater.on("update-downloaded", (info) => {
+    updateReady = info.version
+    const win = getWindow()
+    if (win && !win.isDestroyed()) win.webContents.send("update-ready", info.version)
+  })
+  const check = () => { if (updateReady) return; try { updater.checkForUpdates().catch(() => {}) } catch { /* ignore */ } }
+  setTimeout(check, 30 * 1000) // not while the app is starting
+  setInterval(check, UPDATE_CHECK_MS)
+}
+
 // The build time is written by `npm run desktop:build` (desktop/build.json) and shown in the window title, to tell which build is running.
 const builtAt = () => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "build.json"), "utf8")).built } catch { return "unknown build" } }
 
@@ -99,6 +123,11 @@ app.whenReady().then(() => {
     })
     ipcMain.on("close-ack", () => { clearTimeout(ackTimer); ackTimer = true })
     ipcMain.on("close-now", () => { allowClose = true; win.close() })
+
+    // Auto-update: see startUpdates. "Restart and update" closes the window the normal way, so the backup on close still runs first.
+    ipcMain.handle("update-pending", () => updateReady)
+    ipcMain.on("update-restart", () => { if (!updateReady) return; restartForUpdate = true; win.close() })
+    startUpdates(() => win)
     win.webContents.on("render-process-gone", () => { allowClose = true })
     win.maximize()
     win.once("ready-to-show", () => win.show())
@@ -116,4 +145,7 @@ app.whenReady().then(() => {
   })
 })
 
-app.on("window-all-closed", () => app.quit())
+app.on("window-all-closed", () => {
+  if (restartForUpdate && updater) updater.quitAndInstall(true, true) // silent install, then start the app again
+  else app.quit() // an update already downloaded installs now (autoInstallOnAppQuit), without starting the app again
+})
