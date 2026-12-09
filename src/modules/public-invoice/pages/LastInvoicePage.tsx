@@ -70,7 +70,7 @@ function Tracking({ params }: { params: URLSearchParams }) {
   if (linkedInvoiceId && locked?.invoiceId !== linkedInvoiceId) setLocked({ invoiceId: linkedInvoiceId })
   else if (!locked && record) setLocked(followedRecord(record))
 
-  // Head tags for this page only (the back office is not installable): no phone links, and a manifest + touch icon so
+  // Head tags for this page only (the back office has its own manifest): no phone links, and a manifest + touch icon so
   // "Add to Home Screen" installs a standalone web app. iOS only exposes Notification/PushManager there.
   useEffect(() => {
     const tags: HTMLElement[] = []

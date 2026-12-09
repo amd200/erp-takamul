@@ -7,8 +7,10 @@ import { App } from "@/app/App"
 import { ErrorFallback } from "@/shared/monitoring/ErrorFallback"
 import { reloadOnce } from "@/shared/monitoring/chunkReload"
 import { initMonitoring } from "@/shared/monitoring/sentry"
+import { registerPwa } from "@/shared/pwa/register"
 
 initMonitoring()
+registerPwa()
 
 // After a new deploy old hashed chunks vanish: reload silently to get the new build
 window.addEventListener("vite:preloadError", (event) => {
