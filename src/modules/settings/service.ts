@@ -1,12 +1,8 @@
 import { http } from "@/shared/http/request"
-import { ApiError } from "@/shared/http/ApiError"
-import { writeLocal } from "./local"
 import { emptyLoyalty, type LoyaltyValues } from "./schema"
 import type { GroupKey, LoyaltyPoints, Settings, SettingValue } from "./types"
 
-/** Printers the QZ Tray agent reports on this machine. */
-
-/** A form's values: field values by the server group they belong to (or `local`, kept in this browser). */
+/** A form's values: field values by the server group they belong to. */
 export type Values = Record<string, Record<string, SettingValue>>
 
 /** The PUT that saves each server group. */
@@ -42,16 +38,20 @@ const ENDPOINT: Record<GroupKey, string> = {
 /** The last settings read, so the screens have something to draw before the first answer arrives. */
 let latest: Settings = {}
 
-/** What a form starts with: the server's (or this browser's) value for each field of `empty`, else the default. */
-export function valuesOf<T extends Values>(empty: T, s: Settings, local: Record<string, SettingValue>): T {
+/** What a form starts with: the server's value for each field of `empty`, else the default. */
+export function valuesOf<T extends Values>(empty: T, s: Settings): T {
   return Object.fromEntries(Object.entries(empty).map(([group, fields]) => {
-    const held = (group === "local" ? local : (s as Record<string, Record<string, SettingValue> | undefined>)[group]) ?? {}
+    const held = (s as Record<string, Record<string, SettingValue> | undefined>)[group] ?? {}
     return [group, Object.fromEntries(Object.entries(fields).map(([key, fallback]) => {
       const v = held[key]
       return [key, v === undefined || (v === null && fallback !== null) ? fallback : v]
     }))]
   })) as T
 }
+
+/** Whether any field of a group differs from what was saved. */
+const differs = (fields: Record<string, SettingValue>, saved: Record<string, SettingValue> | undefined) =>
+  Object.entries(fields).some(([key, v]) => v !== saved?.[key])
 
 export const settingsApi = {
   /** Synchronous read for first paint; the real answer follows. */
@@ -60,23 +60,18 @@ export const settingsApi = {
   get: async () => (latest = await http<Settings>("/Settings")),
 
   /**
-   * Saves what a form changed. Each server group with a change is read fresh, the changes are put into it, and it is
-   * sent back whole with its own PUT, so fields the page does not show keep their values.
+   * Saves what a form changed. The forms hold only the fields their page shows, so each changed server group is merged
+   * into a fresh copy of that group and sent back whole with its own PUT; fields the page does not show keep their values.
    */
   save: async (data: Values, saved: Values) => {
-    const changes = Object.entries(data)
-      .map(([group, fields]) => [group, Object.fromEntries(Object.entries(fields).filter(([key, v]) => v !== saved[group]?.[key]))] as const)
-      .filter(([, fields]) => Object.keys(fields).length > 0)
-    const server = changes.filter(([group]) => group !== "local")
-    if (server.length) {
+    const changed = Object.keys(data).filter(group => group in ENDPOINT && differs(data[group], saved[group]))
+    if (changed.length) {
       const fresh = await http<Settings>("/Settings")
       // One request at a time: a failure then leaves the earlier groups saved and the rest untouched.
-      for (const [group, fields] of server) {
-        await http<unknown>(ENDPOINT[group as GroupKey], { method: "PUT", data: { ...fresh[group as GroupKey], ...fields } })
+      for (const group of changed) {
+        await http<unknown>(ENDPOINT[group as GroupKey], { method: "PUT", data: { ...fresh[group as GroupKey], ...data[group] } })
       }
     }
-    const local = changes.find(([group]) => group === "local")
-    if (local) writeLocal(local[1])
     return settingsApi.get()
   },
 
@@ -84,14 +79,11 @@ export const settingsApi = {
   setLoyaltyEnabled: (enableLoyaltyPoints: boolean) => http<unknown>("/Settings/loyalty-points", { method: "PUT", data: { enableLoyaltyPoints } }),
 
   /** Real endpoint: POST /zatca-invoices/sell-all-unsent */
-  resendUnsent: async () => {
-    const res = await http<{ totalCount?: number; successCount?: number; failedCount?: number }>("/zatca-invoices/sell-all-unsent", { method: "POST" })
-    return { total: res?.totalCount ?? 0, sent: res?.successCount ?? 0, failed: res?.failedCount ?? 0 }
-  },
+  resendUnsent: () => http<{ totalCount?: number; successCount?: number; failedCount?: number }>("/zatca-invoices/sell-all-unsent", { method: "POST" }),
 }
 
-/** The loyalty tab's form values: the record as the server sends it (or its defaults when there is none) and the switch. */
-export function loyaltyFormOf(rec: LoyaltyPoints | null | undefined, enabled: boolean | undefined): LoyaltyValues {
+/** The loyalty tab's form values: the record as the server sends it (or its defaults until it is read) and the switch. */
+export function loyaltyFormOf(rec: LoyaltyPoints | undefined, enabled: boolean | undefined): LoyaltyValues {
   const base = emptyLoyalty.loyalty
   return {
     enableLoyaltyPoints: enabled === true,
@@ -107,21 +99,8 @@ export function loyaltyFormOf(rec: LoyaltyPoints | null | undefined, enabled: bo
 }
 
 export const loyaltyApi = {
-  /** GET /LoyaltyPoints. 404 means no record has been saved yet: `null`, and the tab shows the server's defaults. */
-  get: async () => {
-    try {
-      return await http<LoyaltyPoints>("/LoyaltyPoints")
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 404) return null
-      throw e
-    }
-  },
+  get: () => http<LoyaltyPoints>("/LoyaltyPoints"),
 
-  /**
-   * Saves what the tab changed: the rules with PUT /LoyaltyPoints (creates the record or updates it; days go as
-   * `DayOfWeek` names, "Saturday", as the current system sends them), then the switch with PUT /Settings/loyalty-points. Rules first, so a refused rule does not
-   * leave the program switched on.
-   */
   save: async (data: LoyaltyValues, saved: LoyaltyValues) => {
     if (JSON.stringify(data.loyalty) !== JSON.stringify(saved.loyalty)) {
       const all = data.loyalty.calculationScope === "AllCategories"
