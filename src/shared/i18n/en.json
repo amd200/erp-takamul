@@ -671,7 +671,11 @@
     "imageType": "Use a PNG or JPG image.",
     "listCount_one": "1 item",
     "listCount_other": "{{n}} items",
-    "noRawMaterials": "No raw materials yet. Add one first to use it as a component."
+    "noRawMaterials": "No raw materials yet. Add one first to use it as a component.",
+    "quick": {
+      "title": "New item",
+      "hint": "Enter the item's essential details; it is added to the invoice once saved."
+    }
   },
   "categories": {
     "title": "Categories",
@@ -3039,6 +3043,7 @@
     "branch": "Branch",
     "addNote": "Type a note",
     "addSupplier": "Add supplier",
+    "addItem": "New item",
     "delete": "Delete",
     "notesCol": "Notes",
     "title": "Purchases screen",

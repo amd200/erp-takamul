@@ -673,7 +673,11 @@
     "imageType": "PNG ba JPG chobi byabohar korun.",
     "listCount_one": "1 ti item",
     "listCount_other": "{{n}} ti item",
-    "noRawMaterials": "Ekhono kancha mal nei. Upadan hisabe byabohar korte age ekti jog korun."
+    "noRawMaterials": "Ekhono kancha mal nei. Upadan hisabe byabohar korte age ekti jog korun.",
+    "quick": {
+      "title": "Notun item",
+      "hint": "পণ্যের মূল তথ্য দিন; সংরক্ষণের পর এটি ইনভয়েসে যোগ হবে।"
+    }
   },
   "categories": {
     "title": "Catagori",
@@ -3037,6 +3041,7 @@
     "branch": "Sakha",
     "addNote": "Montobyo likhun",
     "addSupplier": "Sarborahokari jog korun",
+    "addItem": "Notun item",
     "delete": "Muchun",
     "notesCol": "Not",
     "title": "Cray screen",

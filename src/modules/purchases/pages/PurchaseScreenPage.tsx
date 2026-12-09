@@ -24,6 +24,7 @@ import type { CartDiscount, PosPayment } from "@/modules/pos/types"
 import { rememberProduct, useProductSearch } from "@/modules/products/lookup"
 import { useFindByBarcode } from "@/modules/products/queries"
 import type { Product } from "@/modules/products/types"
+import { QuickProductDialog } from "@/modules/products/components/QuickProductDialog"
 import { SupplierDialog } from "@/modules/suppliers/components/SupplierDialog"
 import { useSupplierList } from "@/modules/suppliers/queries"
 import { useTaxes } from "@/modules/taxes/service"
@@ -71,6 +72,7 @@ export default function PurchaseScreenPage() {
   const [payOpen, setPayOpen] = useState(false)
   const [clearOpen, setClearOpen] = useState(false)
   const [addingSupplier, setAddingSupplier] = useState(false)
+  const [addingItem, setAddingItem] = useState(false)
 
   const exempt = settings.taxSetting?.taxSetting === "Exempt"
   const totals = useMemo(() => buyTotals(lines, discount), [lines, discount])
@@ -158,7 +160,7 @@ export default function PurchaseScreenPage() {
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <div className="w-full shrink-0 rounded-sm border border-border text-sm">
           <div className="flex flex-col gap-3 px-4 py-3">
-            <PurchaseBar invoiceNumber={nextNumber.data ?? "---"} shiftId={shift.data?.id} />
+            <PurchaseBar invoiceNumber={nextNumber.data ?? "---"} shiftId={shift.data?.id} onAddItem={() => setAddingItem(true)} />
             <div className="h-px bg-border" />
             <div className={cn("grid grid-cols-1 items-end gap-3 sm:grid-cols-4", canPickBranch ? "lg:grid-cols-[180px_minmax(0,1fr)_150px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)_150px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]")}>
               {canPickBranch && (
@@ -254,6 +256,7 @@ export default function PurchaseScreenPage() {
         </div>
       </div>
 
+      <QuickProductDialog open={addingItem} onOpenChange={setAddingItem} onSaved={(code) => void scan(code)} />
       <SupplierDialog open={addingSupplier} onOpenChange={setAddingSupplier} onSaved={(saved) => {
         const made = (saved as { id?: number; data?: { id?: number } } | null | undefined)
         const id = made?.id ?? made?.data?.id

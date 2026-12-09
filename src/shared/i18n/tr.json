@@ -671,7 +671,11 @@
     "imageType": "PNG veya JPG görsel kullanın.",
     "listCount_one": "1 ürün",
     "listCount_other": "{{n}} ürün",
-    "noRawMaterials": "Henüz hammadde yok. Bileşen olarak kullanmak için önce bir tane ekleyin."
+    "noRawMaterials": "Henüz hammadde yok. Bileşen olarak kullanmak için önce bir tane ekleyin.",
+    "quick": {
+      "title": "Yeni ürün",
+      "hint": "Ürünün temel bilgilerini girin; kaydedildikten sonra faturaya eklenir."
+    }
   },
   "categories": {
     "title": "Kategoriler",
