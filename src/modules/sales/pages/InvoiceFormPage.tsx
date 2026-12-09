@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react"
-import { fullName } from "@/modules/lookups/types"
 import { Controller, FormProvider, useFieldArray, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link, useNavigate } from "react-router-dom"
@@ -8,22 +7,24 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { CustomerDialog } from "@/modules/customers/components/CustomerDialog"
 import { Field, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import { DatePicker } from "@/components/ui/date-picker"
 import { GlobalDiscountField } from "@/modules/sales/components/GlobalDiscountField"
-import { FormSelect, FormTextarea } from "@/components/form/FormFields"
+import { FormInput, FormSelect } from "@/components/form/FormFields"
 import { PageHeader } from "@/components/PageHeader"
 import { SectionCard } from "@/components/SectionCard"
 import { BalanceBox } from "@/components/BalanceBox"
 import { BranchSection } from "@/modules/branches/BranchSection"
 import { useFormBranch } from "@/modules/branches/useFormBranch"
 import { newIdempotencyKey, renewIfReused } from "@/shared/http/idempotency"
-import { pickTreasury, useCustomers, useEmployees, useTreasuries, useWarehouses } from "@/modules/lookups/service"
+import { pickTreasury, useTreasuries } from "@/modules/treasuries/queries"
+import { useCustomers } from "@/modules/customers/queries"
+import { useWarehouses } from "@/modules/warehouses/queries"
 import { LinesEditor } from "../components/LinesEditor"
 import { PaymentFields } from "../components/PaymentFields"
 import { TotalsPanel } from "../components/TotalsPanel"
 import { useCreateInvoice } from "../queries"
 import { invoiceSchema, today, type InvoiceForm } from "../schema"
-import { invoiceTotals, paidOf } from "../totals"
+import { discountOverTotal, invoiceTotals, paidOf } from "../totals"
 import { useAutoPayment } from "../useAutoPayment"
 import { useAppSettings } from "@/modules/settings"
 
@@ -31,12 +32,10 @@ export default function InvoiceFormPage() {
   const { t } = useTranslation()
   const appSettings = useAppSettings()
   const defaultCustomer = appSettings.customersTab?.defultCustomar
-  const defaultEmployee = appSettings.salonsTab?.defaultServiceEmployeeId
   const nav = useNavigate()
   const formBranch = useFormBranch()
   const { data: customers = [] } = useCustomers()
   const { data: warehouses = [] } = useWarehouses()
-  const { data: employees = [] } = useEmployees()
   const create = useCreateInvoice()
   const [addingCustomer, setAddingCustomer] = useState(false)
   const { data: treasuries = [] } = useTreasuries()
@@ -44,11 +43,13 @@ export default function InvoiceFormPage() {
 
   const form = useForm<InvoiceForm>({
     resolver: zodResolver(invoiceSchema),
-    defaultValues: { date: today(), customerId: 0, warehouseId: 1, employeeId: null, notes: "", globalDiscountKind: "value", globalDiscount: 0, lines: [], payments: [] },
+    defaultValues: { date: today(), customerId: 0, warehouseId: 1, notes: "", globalDiscountKind: "value", globalDiscount: 0, lines: [], payments: [] },
   })
   const payments = useFieldArray({ control: form.control, name: "payments" })
-  const [lines, gKind, gValue, pays, customerId] = useWatch({ control: form.control, name: ["lines", "globalDiscountKind", "globalDiscount", "payments", "customerId"] })
-  const totals = invoiceTotals(lines, gKind, gValue)
+  const [lines, invoiceDiscountKind, invoiceDiscountInput, pays, customerId] = useWatch({ control: form.control, name: ["lines", "globalDiscountKind", "globalDiscount", "payments", "customerId"] })
+  const taxInclusive = appSettings.sales?.enableReverseInvoiceDiscount === true
+  const totals = invoiceTotals(lines, invoiceDiscountKind, invoiceDiscountInput, taxInclusive)
+  const overDiscount = taxInclusive && discountOverTotal(lines, invoiceDiscountKind, invoiceDiscountInput)
   const [credit, setCredit] = useState(false)
   const paid = credit ? 0 : paidOf(pays.map((p) => ({ amount: p.amount || 0 })))
   const customer = customers.find((c) => c.id === customerId)
@@ -56,14 +57,11 @@ export default function InvoiceFormPage() {
   const overpaid = paid > totals.grandTotal + 0.005
 
   const defaulted = useRef(false)
-  const employeeDefaulted = useRef(false)
-  // The customers, warehouses, employees and items belong to the branch, so what was picked from the old branch is cleared and the defaults are picked again.
+  // The customers, warehouses and items belong to the branch, so what was picked from the old branch is cleared and the defaults are picked again.
   const changeBranch = async (next: number) => {
     await formBranch.pick(next)
     defaulted.current = false
-    employeeDefaulted.current = false
     form.setValue("customerId", 0)
-    form.setValue("employeeId", null)
     form.setValue("warehouseId", 0)
     form.setValue("lines", [])
   }
@@ -79,15 +77,8 @@ export default function InvoiceFormPage() {
     if (c && !form.getValues("customerId")) form.setValue("customerId", c.id)
   }, [customers, defaultCustomer, form])
 
-  useEffect(() => {
-    if (employeeDefaulted.current || !appSettings.salonsTab?.showEmployeeService || !employees.length) return
-    employeeDefaulted.current = true
-    const e = employees.find((x) => x.id === Number(defaultEmployee))
-    if (e && form.getValues("employeeId") == null) form.setValue("employeeId", e.id)
-  }, [employees, defaultEmployee, appSettings.salonsTab?.showEmployeeService, form])
-
   const submit = form.handleSubmit((data) => {
-    if (overpaid) return
+    if (overpaid || overDiscount) return
     const input = credit ? { ...data, payments: data.payments.map((p) => ({ ...p, amount: 0 })) } : data
     create.mutate({ input, key: key.current }, {
       onSuccess: () => nav("/sales/invoices"),
@@ -105,6 +96,10 @@ export default function InvoiceFormPage() {
     payments.append({ amount: (cents - share * (n - 1)) / 100, method: "Cash", treasuryId: pickTreasury(treasuries, appSettings.sales?.defaultSalesVault)?.id ?? 0, notes: "" })
   }
 
+  // Date, a wider customer column (branch / warehouse when shown), notes taking the rest of the row.
+  const topCols = (branch: boolean, wh: boolean) => branch
+    ? (wh ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)]" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)]")
+    : (wh ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)]" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)]")
   // Laid out as in the current system: basic data, invoice details, payments beside the summary, then one box with the two buttons.
   return (
     <FormProvider {...form}>
@@ -113,33 +108,30 @@ export default function InvoiceFormPage() {
           actions={<Button asChild variant="outline" className="border-primary text-primary hover:bg-primary/5 hover:text-primary"><Link to="/sales/invoices"><List />{t("sales.invoicesList")}</Link></Button>} />
 
         <SectionCard title={t("sales.basics")}>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={`grid grid-cols-1 items-start gap-6 sm:grid-cols-2 ${topCols(formBranch.show, warehouses.length > 1)}`}>
             {formBranch.show && <BranchSection plain value={formBranch.branchId} onChange={changeBranch} />}
             <Controller control={form.control} name="date" render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor="date">{t("common.date")}<span className="text-destructive">*</span></FieldLabel>
-                <Input id="date" type="date" {...field} />
+                <DatePicker id="date" value={field.value} onChange={field.onChange} onBlur={field.onBlur} aria-invalid={fieldState.invalid} />
               </Field>
             )} />
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
-                <FormSelect control={form.control} name="customerId" numeric required label={t("sales.customer")}
+                <FormSelect control={form.control} name="customerId" numeric required searchable label={t("sales.customer")} placeholder={t("reports.pick")}
                   options={customers.map((c) => ({ value: String(c.id), label: c.customerName }))} />
                 {appSettings.customersTab?.showActualBalance && customer && <BalanceBox label={t("sales.balanceLabel")} value={customer.balance ?? 0} debitWhenPositive />}
               </div>
               <Button type="button" variant="outline" size="icon-lg" className="mt-[27px] shrink-0" aria-label={t("customers.add")} title={t("customers.add")} onClick={() => setAddingCustomer(true)}><Plus /></Button>
             </div>
-            {appSettings.salonsTab?.showEmployeeService && <FormSelect control={form.control} name="employeeId" numeric label={t("sales.employee")} allowEmpty={t("common.none")} options={employees.map((e) => ({ value: String(e.id), label: fullName(e) }))} />}
             {warehouses.length > 1 && <FormSelect control={form.control} name="warehouseId" numeric required label={t("sales.warehouse")} options={warehouses.map((w) => ({ value: String(w.id), label: w.warehouseName ?? "" }))} />}
-          </div>
-          <div className="mt-6">
-            <FormTextarea control={form.control} name="notes" label={t("common.notes")} placeholder={t("sales.notesHint")} />
+            <div className="min-w-0 sm:col-span-2 lg:col-span-1"><FormInput control={form.control} name="notes" label={t("common.notes")} placeholder={t("purchases.notesHint")} /></div>
           </div>
         </SectionCard>
 
         <SectionCard title={t("sales.invoiceDetails")}>
           <h3 className="mb-4 text-sm font-semibold text-muted-foreground">{t("sales.itemsList")}</h3>
-          <LinesEditor hideDiscount />
+          <LinesEditor />
         </SectionCard>
 
         <section className="rounded-xl border border-border bg-background p-6">
@@ -167,6 +159,7 @@ export default function InvoiceFormPage() {
             <aside className="summary-box">
               <h3 className="mb-5 text-base font-semibold text-foreground">{t("sales.invoiceSummary")}</h3>
               <GlobalDiscountField />
+              {overDiscount && <p className="mb-4 text-sm text-destructive">{t("reverseDiscount.overTotal")}</p>}
               <TotalsPanel totals={totals} paid={paid} />
             </aside>
           </div>
@@ -177,7 +170,7 @@ export default function InvoiceFormPage() {
           <span className="text-sm text-destructive" role="status">
             {form.formState.submitCount > 0 && Object.keys(form.formState.errors).length > 0 ? t("products.fixErrors") : ""}
           </span>
-          <Button type="submit" size="xl" disabled={create.isPending || overpaid}>{t("sales.saveInvoice")}</Button>
+          <Button type="submit" size="xl" disabled={create.isPending || overpaid || overDiscount}>{t("sales.saveInvoice")}</Button>
         </div>
       </form>
       <CustomerDialog open={addingCustomer} onOpenChange={setAddingCustomer} onCreated={(id) => form.setValue("customerId", id, { shouldValidate: true })} />

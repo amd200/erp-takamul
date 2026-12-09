@@ -1,4 +1,4 @@
-import { FileText, Loader2, Printer, Save, Vault, X } from "lucide-react"
+import { FileText, Loader2, Printer, Save, X } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
@@ -64,7 +64,6 @@ export function ClassicDialog(props: PaymentProps) {
                   return (
                     <button key={x.id} type="button" disabled={busy} onClick={() => p.selectSingle(x.id)}
                       className={cn("flex shrink-0 items-center gap-1 rounded-lg border-2 px-2.5 py-1.5 transition-all", on ? "border-primary bg-primary/10" : "bg-card hover:border-border/80")}>
-                      <Vault className={cn("size-2.5", on ? "text-primary" : "text-muted-foreground")} />
                       <span className={cn("text-xs font-bold whitespace-nowrap", on ? "text-primary" : "text-muted-foreground")}>{x.name}</span>
                     </button>
                   )

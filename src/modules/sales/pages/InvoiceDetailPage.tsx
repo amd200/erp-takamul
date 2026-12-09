@@ -10,13 +10,12 @@ import { SectionCard } from "@/components/SectionCard"
 import { formatDateTime, formatMoney } from "@/lib/format"
 import { Can } from "@/shared/permissions/usePermission"
 import { P } from "@/shared/permissions/permissions"
-import { PaymentsDialog } from "../components/PaymentsDialog"
-import { PaymentBadge, ZatcaBadge } from "../components/StatusBadges"
+import { InvoicePaymentsDialog } from "../components/InvoicePaymentsDialog"
+import { PaymentBadge, ReturnBadge, ZatcaBadge } from "../components/StatusBadges"
 import { TotalsPanel } from "../components/TotalsPanel"
 import { useAppSettings } from "@/modules/settings"
 import { useInvoice } from "../queries"
 import { useInvoiceOutput } from "../print/useInvoiceOutput"
-import { orderTotals } from "../totals"
 
 export default function InvoiceDetailPage() {
   const { t, i18n } = useTranslation()
@@ -56,6 +55,7 @@ export default function InvoiceDetailPage() {
       <div className="flex flex-wrap gap-2">
         <PaymentBadge status={inv.paymentStatus} />
         <ZatcaBadge status={inv.zatcaStatus} message={message} />
+        <ReturnBadge isPartiallyReturned={inv.isPartiallyReturned} isFullyReturned={inv.isFullyReturned} />
       </div>
       {message && <div className="rounded-xl bg-destructive-soft px-4 py-3 text-destructive">{t("sales.zatcaRejectedBanner", { message })}</div>}
 
@@ -92,10 +92,10 @@ export default function InvoiceDetailPage() {
           </SectionCard>
         </div>
         <aside className="lg:sticky lg:top-20 lg:self-start">
-          <SectionCard title={t("sales.summary")}><TotalsPanel totals={orderTotals(inv)} paid={paid} /></SectionCard>
+          <SectionCard title={t("sales.summary")}><TotalsPanel totals={{ subTotal: inv.subTotal ?? 0, discount: inv.discountAmount ?? 0, tax: inv.taxAmount ?? 0, grandTotal: inv.grandTotal ?? 0 }} paid={paid} saved /></SectionCard>
         </aside>
       </div>
-      <PaymentsDialog invoice={payments ? inv : null} onOpenChange={setPayments} />
+      <InvoicePaymentsDialog invoice={payments ? inv : null} onOpenChange={setPayments} />
     </>
   )
 }

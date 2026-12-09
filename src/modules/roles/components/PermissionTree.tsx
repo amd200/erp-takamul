@@ -40,7 +40,7 @@ export function PermissionTree({ value, onChange, readOnly }: Props) {
           </div>
           <Icon className={cn("shrink-0", depth === 0 ? "size-4" : "size-3.5", folder ? (state !== "none" ? "text-primary" : depth === 0 ? "text-amber-500" : "text-amber-400") : "text-muted-foreground")} />
           <span className={cn("flex-1 text-sm", folder ? (state !== "none" ? "font-medium text-primary" : "text-foreground") : "text-muted-foreground")}>{name}</span>
-          {folder && state === "some" && depth === 0 && <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-xs text-primary">{t("oldRoles.partial")}</span>}
+          {folder && state === "some" && depth === 0 && <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-xs text-primary">{t("roleManage.partial")}</span>}
           {folder && <ChevronLeft className={cn("text-muted-foreground transition-transform", depth === 0 ? "size-3.5" : "size-3", isOpen && "-rotate-90")} />}
         </div>
         {folder && isOpen && <div>{children}</div>}

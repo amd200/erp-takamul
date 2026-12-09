@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { enteredPrice, taxCalcOf } from "@/modules/products/mappers"
+import { enteredPrice, invoiceTaxCalcOf } from "@/modules/products/pricing"
 import { ScanBarcode } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Input } from "@/components/ui/input"
@@ -9,9 +9,8 @@ import { useQueryClient } from "@tanstack/react-query"
 import { rememberProduct, useProductSearch } from "@/modules/products/lookup"
 import { useFindByBarcode } from "@/modules/products/queries"
 import { useUnits } from "@/modules/units/queries"
-import { useTaxes } from "@/modules/taxes/service"
 import type { Product } from "@/modules/products/types"
-import { useCategoryDiscountOf } from "../categoryDiscount"
+import { categoryDiscountOf } from "../categoryDiscount"
 import type { InvoiceLine } from "../types"
 
 /**
@@ -23,21 +22,18 @@ export function ProductPicker({ onAdd, purchase, noCategoryDiscount }: { onAdd: 
   const qc = useQueryClient()
   const { mutateAsync: findByBarcode } = useFindByBarcode()
   const { data: units = [] } = useUnits()
-  const { data: taxes = [] } = useTaxes()
-  const categoryDiscountOf = useCategoryDiscountOf()
   const [q, setQ] = useState("")
   const [active, setActive] = useState(0)
   const [notFound, setNotFound] = useState(false)
 
   const unitName = (id: number) => units.find((u) => u.id === id)?.name ?? ""
-  const rateOf = (p: Product) => taxes.find((x) => x.id === p.taxId)?.amount ?? 0
-  const base = (p: Product, unitId = p.baseUnitId ?? 0): Omit<InvoiceLine, "name" | "unitName" | "unitPrice"> =>
-    ({ productId: p.id, taxId: p.taxId ?? undefined, unitId, quantity: 1, taxRate: rateOf(p), taxCalculation: purchase ? 2 : taxCalcOf(p), discountKind: "value", discount: 0, ...(purchase || noCategoryDiscount ? {} : categoryDiscountOf(p.categoryId)) })
+  const base = (p: Product, unitId = p.baseUnitId ?? 0): Omit<InvoiceLine, "productName" | "unitName" | "unitPrice"> =>
+    ({ productId: p.id, taxId: p.taxId ?? undefined, unitId, quantity: 1, taxPercentage: p.taxPercentage ?? 0, taxCalculation: purchase ? 3 : invoiceTaxCalcOf(p), discountKind: "value", discount: 0, ...(purchase || noCategoryDiscount ? {} : categoryDiscountOf(p)) })
   const priceOf = (p: Product, factor = 1) => (purchase ? (p.costPrice ?? 0) * factor : enteredPrice(p))
 
   // A branched item only groups existing items, and those are sold on their own, so it is not listed.
   const sellable = (p: Product) => p.isActive !== false && p.productType !== "Branched" && (purchase ? p.productType !== "Prepared" : p.productType !== "RawMatrial")
-  const lineOf = (p: Product): InvoiceLine => ({ ...base(p), name: p.productNameAr, unitName: unitName(p.baseUnitId ?? 0), unitPrice: priceOf(p) })
+  const lineOf = (p: Product): InvoiceLine => ({ ...base(p), productName: p.productNameAr, unitName: unitName(p.baseUnitId ?? 0), unitPrice: priceOf(p) })
 
   // Whatever is typed or scanned drops the list down (the server searches names and barcodes); Enter on an exact barcode adds it.
   const query = q.trim()
@@ -57,7 +53,7 @@ export function ProductPicker({ onAdd, purchase, noCategoryDiscount }: { onAdd: 
     if (!hit) return matches[active] ? pick(matches[active]) : setNotFound(true)
     const { product: p, unit: u } = hit
     onAdd(u
-      ? { ...base(p, u.unitId), name: p.productNameAr, unitName: unitName(u.unitId), unitPrice: purchase ? priceOf(p, u.conversionFactor) : u.sellingPrice ?? 0 }
+      ? { ...base(p, u.unitId), productName: p.productNameAr, unitName: unitName(u.unitId), unitPrice: purchase ? priceOf(p, u.conversionFactor) : u.sellingPrice ?? 0 }
       : lineOf(p))
     reset()
   }

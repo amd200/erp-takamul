@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react"
 import { keepPreviousData, useQueries, useQuery, type QueryClient } from "@tanstack/react-query"
+import { useDebounced } from "@/shared/hooks/useDebounced"
 import { productKeys } from "./keys"
 import { productsApi } from "./service"
 import type { Product, ProductType } from "./types"
@@ -13,23 +13,12 @@ import type { Product, ProductType } from "./types"
 export const SEARCH_SIZE = 30
 /** Rows asked for a scanned code: the server's match may be loose, so the exact one is picked from a bigger page. */
 const CODE_SIZE = 100
-const DEBOUNCE_MS = 250
 
 type SearchOptions = { type?: ProductType; size?: number }
 
 const searchKey = productKeys.search
 const searchItems = async (term: string, type: ProductType | undefined, size: number) =>
   (await productsApi.page({ page: 1, pageSize: size, searchTerm: term || undefined, productType: type })).items
-
-/** A value that follows `value` after it has stopped changing for a moment, so typing does not ask the server per key. */
-export function useDebounced<T>(value: T, ms = DEBOUNCE_MS) {
-  const [settled, setSettled] = useState(value)
-  useEffect(() => {
-    const id = setTimeout(() => setSettled(value), ms)
-    return () => clearTimeout(id)
-  }, [value, ms])
-  return settled
-}
 
 /** The first page of items matching what is typed; an empty term lists the first page. Keeps the old list while the next loads. */
 export function useProductSearch(term: string, { type, size = SEARCH_SIZE, enabled = true }: SearchOptions & { enabled?: boolean } = {}) {

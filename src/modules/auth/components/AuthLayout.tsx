@@ -1,11 +1,13 @@
-import { Fragment, type ReactNode } from "react"
-import { ArrowRight, Moon, Sun } from "lucide-react"
+import { type ReactNode } from "react"
+import { ArrowRight, Check, ChevronDown, Globe, Moon, Sun } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { useLanguages, useSignedOutSettings } from "@/modules/settings"
 import { useTheme } from "@/shared/theme/ThemeProvider"
 
 /** The old system's sign-in frame (takamul2 auth pages): textured background, card + logos side by side. */
-const LANG_LABELS = { ar: "عربي", en: "English", bn: "Bangla" } as const
+const LANG_LABELS = { ar: "عربي", en: "English", bn: "Bangla", tr: "Türkçe", ur: "اردو" } as const
 
 type Props = { title: string; description?: string; onBack?: () => void; children: ReactNode }
 
@@ -13,7 +15,8 @@ export function AuthLayout({ title, description, onBack, children }: Props) {
   const { t, i18n } = useTranslation()
   const { resolved, setChoice } = useTheme()
   const isDark = resolved === "dark"
-  const lang = i18n.language === "en" || i18n.language === "bn" ? i18n.language : "ar"
+  const languages = useLanguages(useSignedOutSettings())
+  const lang = i18n.language in LANG_LABELS ? (i18n.language as keyof typeof LANG_LABELS) : "ar"
 
   return (
     <div
@@ -28,16 +31,30 @@ export function AuthLayout({ title, description, onBack, children }: Props) {
       <div className="absolute inset-0 transition-all duration-300" style={{ background: isDark ? "rgba(10,15,35,0.78)" : "rgba(220,228,240,0.42)" }} />
 
       <nav className="relative z-20 flex items-center justify-between px-4 py-4 sm:px-10 sm:py-5">
-        <div className={cn("flex items-center gap-3 rounded-full border px-5 py-2 text-sm font-bold", isDark ? "border-white/10 bg-white/5 text-slate-400" : "border-black/10 bg-white/70 text-slate-500")}>
-          {(["ar", "en", "bn"] as const).map((l, i) => (
-            <Fragment key={l}>
-              {i > 0 && <span className="opacity-40">|</span>}
-              <button type="button" onClick={() => i18n.changeLanguage(l)} className={cn("font-bold transition-colors", lang === l ? "text-success" : "hover:text-success")}>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label={t("topbar.language")}
+              className={cn(
+                "flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-bold transition-colors hover:text-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:text-success",
+                isDark ? "border-white/10 bg-white/5 text-slate-400" : "border-black/10 bg-white/70 text-slate-500",
+              )}
+            >
+              <Globe className="size-4" />
+              <span>{LANG_LABELS[lang]}</span>
+              <ChevronDown className="size-4 opacity-60" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="min-w-40">
+            {languages.map(({ code: l }) => (
+              <DropdownMenuItem key={l} onSelect={() => i18n.changeLanguage(l)} className={cn("font-bold", lang === l && "text-success focus:text-success")}>
                 {LANG_LABELS[l]}
-              </button>
-            </Fragment>
-          ))}
-        </div>
+                {lang === l && <Check className="ms-auto text-success" />}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
         <button type="button" onClick={() => setChoice(isDark ? "light" : "dark")} className={cn("flex size-12 items-center justify-center rounded-full transition-all hover:bg-success/10 hover:text-success", isDark ? "text-slate-400" : "text-slate-500")}>
           {isDark ? <Sun size={24} /> : <Moon size={24} />}
         </button>

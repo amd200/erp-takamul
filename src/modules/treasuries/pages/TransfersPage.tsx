@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import { DatePicker } from "@/components/ui/date-picker"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { DataTable, type Column } from "@/components/DataTable"
 import { useTableSort } from "@/components/useTableSort"
@@ -49,7 +49,7 @@ function TransferDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
               <div className="grid grid-cols-2 gap-3">
                 <FormInput control={form.control} name="amount" type="number" required label={t("sales.amount")} />
                 <Controller control={form.control} name="date" render={({ field }) => (
-                  <Field><FieldLabel htmlFor="tr-date">{t("common.date")}</FieldLabel><Input id="tr-date" type="date" className="h-10" {...field} /></Field>
+                  <Field><FieldLabel htmlFor="tr-date">{t("common.date")}</FieldLabel><DatePicker id="tr-date" value={field.value} onChange={field.onChange} onBlur={field.onBlur} /></Field>
                 )} />
               </div>
               {over && <p className="text-sm text-destructive">{t("treasuries.errors.insufficient")}</p>}
@@ -78,13 +78,13 @@ export default function TransfersPage() {
   const name = (id: number) => treasuries.find((x) => x.id === id)?.name ?? "—"
 
   const columns: Column<Transfer>[] = [
-    { id: "no", sortKey: "id", header: t("reports.c.doc"), cell: (x) => <span className="font-semibold">TRF-{x.id}</span> },
-    { id: "date", sortKey: "date", header: t("common.date"), cell: (x) => <span className="text-muted-foreground">{formatDateTime(x.date, i18n.language)}</span> },
-    { id: "route", sortKey: "fromTreasuryName", header: t("treasuries.route"), cell: (x) => (
+    { id: "id", sortable: true, header: t("reports.c.doc"), cell: (x) => <span className="font-semibold">TRF-{x.id}</span> },
+    { id: "date", sortable: true, header: t("common.date"), cell: (x) => <span className="text-muted-foreground">{formatDateTime(x.date, i18n.language)}</span> },
+    { id: "fromTreasuryName", sortable: true, header: t("treasuries.route"), cell: (x) => (
       <span className="inline-flex items-center gap-2">{name(x.fromTreasuryId)}<ArrowLeftRight className="size-3.5 text-faint" />{name(x.toTreasuryId)}</span>
     ) },
-    { id: "amount", sortKey: "amount", header: t("sales.amount"), cell: (x) => <span className="font-semibold">{formatMoney(x.amount)}</span> },
-    { id: "notes", sortKey: "notes", header: t("common.notes"), cell: (x) => <span className="text-muted-foreground">{x.notes || "—"}</span> },
+    { id: "amount", sortable: true, header: t("sales.amount"), cell: (x) => <span className="font-semibold">{formatMoney(x.amount)}</span> },
+    { id: "notes", sortable: true, header: t("common.notes"), cell: (x) => <span className="text-muted-foreground">{x.notes || "—"}</span> },
     { id: "actions", header: "", align: "end", cell: (x) => can(P.treasuries.transfers) && <RowActions onDelete={() => setToDelete(x)} /> },
   ]
 

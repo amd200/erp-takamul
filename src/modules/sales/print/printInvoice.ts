@@ -1,4 +1,7 @@
-import type { InvoiceLine, Payment, Totals } from "../types"
+import type { InvoiceLine, PaymentDto, Totals } from "../types"
+
+/** A line as it prints: its item note and the names of its additions, when the order has them. */
+export type PrintLine = InvoiceLine & { notes?: string; additions?: string[] }
 
 /**
  * What the invoice layouts print. Invoices, quotations and debit notes all print through the same layouts,
@@ -12,9 +15,15 @@ export type PrintInvoice = {
   warehouseName: string
   employeeName: string | null
   createdBy: string
-  lines: InvoiceLine[]
-  totals: Totals
+  lines: PrintLine[]
+  /** The taxable amount before and after the invoice discount, as each document hands it over: the layouts only print them. */
+  totals: Omit<Totals, "subTotal"> & { beforeDiscount: number; afterDiscount: number }
   notes: string
-  payments: Pick<Payment, "method" | "amount">[]
+  payments: Pick<PaymentDto, "paymentMethod" | "amount">[]
   paid: number
+  /** Restaurant data of a saved sale; printed on the roll when present. */
+  startNumber?: number | null
+  orderTypeName?: string | null
+  tableNumber?: string | null
+  deviceNumber?: number | null
 }

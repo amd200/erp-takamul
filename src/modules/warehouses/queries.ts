@@ -33,3 +33,6 @@ export function useDeleteWarehouse() {
     onError: (e) => errorToast(e, "common.deleteFailed"),
   })
 }
+
+/** Every warehouse, for pickers (`GET /Warehouse` returns a plain array). */
+export const useWarehouses = () => useQuery({ queryKey: warehouseKeys.refs, queryFn: () => warehousesApi.list(), staleTime: 5 * 60_000 })

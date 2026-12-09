@@ -13,7 +13,7 @@ import type { Customer } from "@/modules/customers/types"
 const publicClient = axios.create({ baseURL: API_BASE_URL })
 
 /** A sales order as /sales-orders/{id} sends it: the hold flags, and the issuing branch and the customer for the receipt. */
-export type PublicSalesOrder = SalesOrderDto & { isHolding?: boolean | null; holdingOrderId?: number | null; branch?: Branch | null; customer?: Customer | null }
+export type PublicSalesOrder = SalesOrderDto & { holdingOrderId?: number | null; branch?: Branch | null; customer?: Customer | null }
 
 /** `GET /public/invoices/last`: the latest record, a sales order or a customer's order request, in a typed envelope. */
 export type LastInvoice =

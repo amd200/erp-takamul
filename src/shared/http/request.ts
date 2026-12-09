@@ -2,6 +2,7 @@ import axios from "axios"
 import i18n from "@/shared/i18n"
 import { client } from "./client"
 import { ApiError } from "./ApiError"
+import { reportApiFailure } from "@/shared/monitoring/sentry"
 
 type Options = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
@@ -29,9 +30,12 @@ export async function http<T>(url: string, o: Options = {}): Promise<T> {
     if (axios.isCancel(e) || e instanceof ApiError) throw e
     if (!axios.isAxiosError(e)) throw e
     if (!e.response) {
+      reportApiFailure(o.method ?? "GET", url, 0)
       const timeout = e.code === "ECONNABORTED" || e.code === "ETIMEDOUT"
       throw new ApiError(i18n.t(timeout ? "common.timeout" : "common.network"), 0, { code: timeout ? "TIMEOUT" : "NETWORK", cause: e })
     }
+    // 401 is routine (the client refreshes the token itself, wrong login password) so it is not reported; every other HTTP error is.
+    if (e.response.status !== 401) reportApiFailure(o.method ?? "GET", url, e.response.status)
     // A blob request's error body arrives as a Blob; read it back to the JSON the server sent.
     const body = e.response.data instanceof Blob ? await readBlobJson(e.response.data) : e.response.data
     const errors = toErrorList((body as { errors?: unknown } | undefined)?.errors)
@@ -48,7 +52,10 @@ function toErrorMessage(data: unknown, errors: string[], fallback: string): stri
   if (typeof data === "string" && data.trim()) return data
   const b = data && typeof data === "object" ? (data as Record<string, unknown>) : {}
   const pick = [b.details, b.message, b.errorMessage, b.error, b.detail, errors[0], b.title].find((v): v is string => typeof v === "string" && v.trim() !== "")
-  return pick ?? fallback
+  // The back end's model-validation answer lists the offending field names in `fields`; keep them visible.
+  const fields = Array.isArray(b.fields) ? b.fields.filter((v): v is string => typeof v === "string" && v !== "") : []
+  const text = pick ?? fallback
+  return fields.length ? `${text} (${fields.join(", ")})` : text
 }
 
 /** `errors` is a list, or ASP.NET validation's `{ Field: ["..."] }`; both become one list. */

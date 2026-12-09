@@ -27,20 +27,20 @@ export default function RolesPage() {
   const usersOf = (r: Role) => users.filter((u) => u.roleName === r.roleName).length
 
   const columns: Column<Role>[] = [
-    { id: "name", sortKey: "roleName", header: t("oldRoles.roleName"), cell: (r) => r.roleName },
-    { id: "count", sortKey: "permissionsCount", header: t("oldRoles.count"), cell: (r) => r.permissions.length },
-    ...(can(P.roles.manage) ? [{ id: "actions", header: t("oldRoles.actions"), cell: (r: Role) => (
+    { id: "roleName", sortable: true, header: t("roleManage.roleName"), cell: (r) => r.roleName },
+    { id: "count", sortable: true, /* computed from `permissions`; the server returns no count field */ sortKey: "permissionsCount", header: t("roleManage.count"), cell: (r) => r.permissions.length },
+    ...(can(P.roles.manage) ? [{ id: "actions", header: t("roleManage.actions"), cell: (r: Role) => (
       <RowActions editTo={`/roles/${r.roleId}`} onDelete={() => setToDelete(r)} />
     ) }] : []),
   ]
 
   return (
     <>
-      <PageBox title={t("oldRoles.title")} subtitle={t("oldRoles.subtitle")}
-        action={<Can perm={P.roles.manage}><Button asChild><Link to="/roles/create">{t("oldRoles.add")}</Link></Button></Can>}>
+      <PageBox title={t("roleManage.title")} subtitle={t("roleManage.subtitle")}
+        action={<Can perm={P.roles.manage}><Button asChild><Link to="/roles/create">{t("roleManage.add")}</Link></Button></Can>}>
         <DataTable sort={sort} rows={data} loading={isLoading} columns={columns} rowKey={(r) => r.roleId}
-          searchText={(r) => r.roleName} searchPlaceholder={t("oldRoles.search")}
-          empty={<EmptyState icon={<ShieldCheck />} title={t("oldRoles.empty")} />} />
+          searchText={(r) => r.roleName} searchPlaceholder={t("roleManage.search")}
+          empty={<EmptyState icon={<ShieldCheck />} title={t("roleManage.empty")} />} />
       </PageBox>
       <ConfirmDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)} pending={del.isPending}
         title={t("roles.deleteTitle")}

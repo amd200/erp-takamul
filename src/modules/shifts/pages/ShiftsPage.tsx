@@ -40,7 +40,6 @@ export default function ShiftsPage() {
     { id: "branch", header: t("shifts.branch"), cell: (s) => <span className="text-muted-foreground">{s.branchName || "—"}</span> },
     { id: "device", header: t("shifts.device"), cell: (s) => <span className="text-muted-foreground">{s.deviceName || "—"}</span> },
     { id: "opening", header: t("shifts.openingBalance"), cell: (s) => s.openingBalance == null ? "—" : formatMoney(s.openingBalance) },
-    { id: "sales", header: t("shifts.sales"), cell: (s) => <span className="font-medium">{s.totalSales == null ? "—" : formatMoney(s.totalSales)}</span> },
     { id: "status", header: t("common.status"), cell: (s) => s.status !== "Open" && s.status !== "Closed" ? "—" : <StatusBadge tone={s.status === "Open" ? "success" : "danger"}>{t(s.status === "Open" ? "shifts.statusOpen" : "shifts.statusClosed")}</StatusBadge> },
     { id: "actions", header: "", align: "end", cell: (s) => {
       const pdfBusy = output.isPending && output.variables?.id === s.id

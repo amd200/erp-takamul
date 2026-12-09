@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { pickTreasury } from "@/modules/lookups/service"
+import { pickTreasury, useTreasuryList } from "@/modules/treasuries/queries"
 import { useAppSettings } from "@/modules/settings"
-import { useTreasuryList } from "@/modules/treasuries/queries"
 import type { PosPayment } from "../types"
 
 export type PaymentProps = {
@@ -129,7 +128,7 @@ export function usePayment({ open, total, hasCustomer, purchase, requestCheckout
     return rows.map((r) => {
       const amount = round(Math.min(amountOf(r.raw), room))
       room = round(room - amount)
-      return { treasuryId: r.treasuryId, method: "Cash" as const, amount }
+      return { treasuryId: r.treasuryId, paymentMethod: "Cash" as const, amount }
     }).filter((p) => p.amount > 0)
   }, [credit, mode, singleId, singleRaw, splits, total])
 

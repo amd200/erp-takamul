@@ -14,6 +14,7 @@ import { reservationRoutes } from "@/modules/reservations/routes"
 import { orderRequestRoutes } from "@/modules/order-requests/routes"
 import { pos4Routes, posRoutes } from "@/modules/pos/routes"
 import { expenseRoutes } from "@/modules/expenses/routes"
+import { assistantRoutes } from "@/modules/assistant/routes"
 import { publicInvoiceRoutes } from "@/modules/public-invoice/routes"
 import { authRoutes } from "@/modules/auth/routes"
 import { RequireAuth } from "@/modules/auth/components/AuthGate"
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([{ errorElement: <RouteError />, child
       ...expenseRoutes,
       ...reportRoutes,
       ...settingsRoutes,
+      ...assistantRoutes,
       { path: "*", element: <NotBuiltPage /> },
     ],
   }],

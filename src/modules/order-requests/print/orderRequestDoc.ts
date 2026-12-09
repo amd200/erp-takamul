@@ -10,8 +10,8 @@ const printLineOf = (d: OrderRequestItem): InvoiceLine => {
   const discount = percent > 0 ? (gross * percent) / 100 : d.discountValue ?? 0
   const total = d.lineTotal ?? 0
   return {
-    productId: d.productId ?? 0, unitId: d.unitId ?? 0, name: d.productName ?? "", unitName: "", quantity: d.quantity,
-    unitPrice: d.unitPrice ?? 0, taxRate: d.taxPercentage ?? 0, taxCalculation: 2,
+    productId: d.productId ?? 0, unitId: d.unitId ?? 0, productName: d.productName ?? "", unitName: "", quantity: d.quantity,
+    unitPrice: d.unitPrice ?? 0, taxPercentage: d.taxPercentage ?? 0, taxCalculation: 3,
     discountKind: percent > 0 ? "percent" : "value", discount: percent > 0 ? percent : discount,
     amounts: { discount, tax: total - (gross - discount), total },
   }
@@ -23,7 +23,7 @@ export function orderRequestDoc(o: OrderRequestDetails, options: InvoiceRollOpti
     id: o.id, number: o.orderNumber ?? "", date: o.orderDate ?? "", customerName: o.customerName ?? "",
     createdBy: "", employeeName: null, warehouseName: "",
     lines: (o.items ?? []).map(printLineOf),
-    totals: { subTotal: (o.subTotal ?? 0) + (o.discountAmount ?? 0), discount: o.discountAmount ?? 0, tax: o.taxAmount ?? 0, grandTotal: o.grandTotal ?? 0 },
+    totals: { beforeDiscount: (o.subTotal ?? 0) + (o.discountAmount ?? 0), afterDiscount: o.subTotal ?? 0, discount: o.discountAmount ?? 0, tax: o.taxAmount ?? 0, grandTotal: o.grandTotal ?? 0 },
     notes: o.notes ?? "", payments: [], paid: 0,
   }
   return invoiceRollDoc(invoice, {

@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useBranches } from "@/modules/lookups/service"
+import { useBranches } from "@/modules/branches/queries"
 
 /** Which branch a new record is created on, the first field of its form: shown to multi-branch users only (the server pins everyone else to their own). */
 export function BranchSection({ value, onChange, hint, className = "", plain = false }: { value: number | null; onChange: (branchId: number) => void; hint?: ReactNode; className?: string; plain?: boolean }) {

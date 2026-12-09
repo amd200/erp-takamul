@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
-import { LANGUAGES } from "@/shared/i18n"
 import { useTheme } from "@/shared/theme/ThemeProvider"
 import { formatMoney } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -17,6 +16,7 @@ import { MeasurementsDialog } from "./MeasurementsPanel"
 import { NewCustomerDialog } from "./NewCustomerDialog"
 import { PayDialog } from "./PayDialog"
 import { PieceEditor } from "./PieceEditor"
+import { useAppSettings, useLanguages } from "@/modules/settings"
 
 /** The cart table's columns, as in the sales screen: number, item, quantity, price, total, delete. */
 const CART_GRID = "grid grid-cols-[18px_minmax(64px,1fr)_72px_50px_60px_32px] gap-1 px-2"
@@ -55,6 +55,7 @@ function Remove({ onClick }: { onClick: () => void }) {
  */
 export function OrderCart() {
   const { t, i18n } = useTranslation()
+  const languages = useLanguages(useAppSettings())
   const { resolved, setChoice } = useTheme()
   const s = useTailoringStore()
   const [tab, setTab] = useState<Tab>("add")
@@ -95,7 +96,7 @@ export function OrderCart() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-8" aria-label={t("topbar.language")}><Globe className="size-4" /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              {LANGUAGES.map((l) => <DropdownMenuItem key={l.code} onClick={() => i18n.changeLanguage(l.code)} className="flex items-center justify-between"><span>{l.label}</span>{i18n.language === l.code && <Check size={14} className="text-primary" />}</DropdownMenuItem>)}
+              {languages.map((l) => <DropdownMenuItem key={l.code} onClick={() => i18n.changeLanguage(l.code)} className="flex items-center justify-between"><span>{l.label}</span>{i18n.language === l.code && <Check size={14} className="text-primary" />}</DropdownMenuItem>)}
             </DropdownMenuContent>
           </DropdownMenu>
           <DropdownMenu>

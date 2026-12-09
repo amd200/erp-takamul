@@ -9,6 +9,7 @@ import { EmbeddedDialog } from "@/components/EmbeddedDialog"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Field, FieldLabel } from "@/components/ui/field"
+import { DatePicker } from "@/components/ui/date-picker"
 import { Input } from "@/components/ui/input"
 import { FormSelect } from "@/components/form/FormFields"
 import { useCustomerList } from "@/modules/customers/queries"
@@ -49,8 +50,8 @@ export function VoucherDialog({ kind, open, onOpenChange, embedded = false, cust
   useEffect(() => { if (open) { form.reset(defaults()); key.current = newIdempotencyKey() } }, [open, treasuries.length, customerId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const parties = (partyType === "customer"
-    ? customers.filter((p) => p.isActive !== false).map((p) => ({ id: p.id, name: p.customerName, balance: p.balance ?? 0 }))
-    : suppliers.filter((p) => p.isActive !== false).map((p) => ({ id: p.id, name: p.supplierName, balance: p.balance ?? 0 })))
+    ? customers.map((p) => ({ id: p.id, name: p.customerName, balance: p.balance ?? 0 }))
+    : suppliers.map((p) => ({ id: p.id, name: p.supplierName, balance: p.balance ?? 0 })))
   const party = parties.find((p) => p.id === partyId)
   const treasury = treasuries.find((x) => x.id === treasuryId)
   const balance = party?.balance ?? 0
@@ -74,7 +75,7 @@ export function VoucherDialog({ kind, open, onOpenChange, embedded = false, cust
           {formBranch.show && <BranchSection value={formBranch.branchId} onChange={formBranch.pick} />}
           <div className="grid min-h-[76px] grid-cols-2 items-start gap-3">
             <Controller control={form.control} name="date" render={({ field }) => (
-              <Field><FieldLabel htmlFor="v-date">{t("common.date")}</FieldLabel><Input id="v-date" type="date" className="h-9" {...field} /></Field>
+              <Field><FieldLabel htmlFor="v-date">{t("common.date")}</FieldLabel><DatePicker id="v-date" value={field.value} onChange={field.onChange} onBlur={field.onBlur} className="h-9" /></Field>
             )} />
             <FormSelect control={form.control} name="treasuryId" numeric label={t("sales.treasury")} placeholder={t("vouchers.selectTreasury")}
               options={treasuries.map((x) => ({ value: String(x.id), label: x.name }))} />
@@ -97,10 +98,10 @@ export function VoucherDialog({ kind, open, onOpenChange, embedded = false, cust
             </div>
           </div>}
 
-          <div className="grid min-h-[76px] grid-cols-[2fr_1fr_1fr] items-start gap-3">
+          <div className="grid min-h-[76px] grid-cols-2 items-start gap-3 sm:grid-cols-[2fr_1fr_1fr_1fr]">
             <FormSelect control={form.control} name="partyId" numeric disabled={!!customerId} label={t(partyType === "customer" ? "vouchers.customerName" : "vouchers.supplierName")} placeholder={t(partyType === "customer" ? "vouchers.selectCustomer" : "vouchers.selectSupplier")}
               options={parties.map((p) => ({ value: String(p.id), label: p.name }))} />
-            <Field><FieldLabel>{t("vouchers.currentBalance")}</FieldLabel><Input readOnly value={num(balance)} className="h-9 bg-gray-50 text-center" /></Field>
+            <Field><FieldLabel>{t("vouchers.currentBalance")}</FieldLabel><Input readOnly value={num(balance)} className="h-9 bg-gray-50 text-center dark:bg-muted" /></Field>
             <Controller control={form.control} name="amount" render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel>{t("sales.amount")}</FieldLabel>
@@ -109,9 +110,8 @@ export function VoucherDialog({ kind, open, onOpenChange, embedded = false, cust
                   onChange={(e) => field.onChange(e.target.value === "" ? 0 : Number(e.target.value))} />
               </Field>
             )} />
+            <Field><FieldLabel>{t("vouchers.balanceAfter")}</FieldLabel><Input readOnly value={num(balanceAfter)} className="h-9 bg-gray-50 text-center font-semibold text-primary dark:bg-muted" /></Field>
           </div>
-
-          <Field><FieldLabel>{t("vouchers.balanceAfter")}</FieldLabel><Input readOnly value={num(balanceAfter)} className="h-9 bg-gray-50 text-center font-semibold text-primary" /></Field>
           {overdraw && <p className="text-sm text-destructive">{t("vouchers.overdraw", { amount: num(treasury!.currentBalance!) })}</p>}
 
           <Controller control={form.control} name="description" render={({ field }) => (

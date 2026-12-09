@@ -1,5 +1,5 @@
 import {
-  ArrowLeftRight, Barcode, Building2, CalendarDays, ClipboardList, DollarSign, FileText, Folder, HandCoins, LayoutGrid, List, ListChecks, Package, PlusCircle,
+  ArrowLeftRight, Barcode, BookOpen, Building2, ChartNoAxesColumn, CalendarDays, ClipboardList, DollarSign, FileText, Folder, HandCoins, LayoutGrid, List, ListChecks, Package, PlusCircle,
   RefreshCcw, Settings, Shield, ShoppingCart, SlidersHorizontal, Truck, User, Wallet, WalletCards, Wrench, type LucideIcon,
 } from "lucide-react"
 
@@ -13,7 +13,7 @@ const ICONS: [string, LucideIcon][] = [
   ["/treasuries/statement", WalletCards], ["/treasuries/transfers", ArrowLeftRight], ["/treasuries", Wallet],
   ["/branches", Building2], ["/warehouses", List], ["/reservations", CalendarDays], ["/orders", ClipboardList],
   ["/expenses/items", ListChecks], ["/expenses", DollarSign], ["/reports/category/customers", User], ["/reports/category/suppliers", Truck], ["/reports/category/items", Package],
-  ["/reports", ShoppingCart], ["/settings", Settings],
+  ["/reports", ShoppingCart], ["/settings", Settings], ["/help/articles", BookOpen], ["/help/reports", ChartNoAxesColumn],
 ]
 
 export function pageIcon(pathname: string): LucideIcon | undefined {

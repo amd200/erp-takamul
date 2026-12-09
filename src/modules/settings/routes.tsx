@@ -9,7 +9,9 @@ const settingsPerms = ALL_PERMISSIONS.filter((p) => p.startsWith("settings."))
 export const settingsRoutes: RouteObject[] = [
   { element: <RequirePermission perm={settingsPerms} />, children: [
     { path: "settings", element: <Navigate to="/settings/sales" replace /> },
-    { path: "settings/:group", lazy: lazyPage(() => import("./pages/SettingsPage")) },
-    { path: "settings/:group/:section", lazy: lazyPage(() => import("./pages/SettingsPage")) },
+    { path: "settings/sales", lazy: lazyPage(() => import("./sales/SalesPage")) },
+    { path: "settings/sales/:section", lazy: lazyPage(() => import("./sales/SalesPage")) },
+    { path: "settings/system", lazy: lazyPage(() => import("./system/SystemPage")) },
+    { path: "settings/system/:section", lazy: lazyPage(() => import("./system/SystemPage")) },
   ] },
 ]

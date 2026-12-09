@@ -14,16 +14,17 @@ import { activeBranchId, canManageAllBranches, useAuthStore, useBranchChoice } f
 import { newIdempotencyKey, renewIfReused } from "@/shared/http/idempotency"
 import { useAppSettings } from "@/modules/settings"
 import { useBranchList } from "@/modules/branches/queries"
-import { useWarehouses } from "@/modules/lookups/service"
-import { InvoiceDiscount } from "@/modules/pos/grid/InvoiceDiscount"
-import { PartyPicker } from "@/modules/pos/grid/PartyPicker"
-import { useScanner } from "@/modules/pos/grid/useScanner"
+import { useWarehouses } from "@/modules/warehouses/queries"
+import { InvoiceDiscount } from "@/modules/pos/shared/components/InvoiceDiscount"
+import { PartyPicker } from "@/modules/pos/shared/components/PartyPicker"
+import { useScanner } from "@/modules/pos/shared/hooks/useScanner"
 import { PaymentScreen } from "@/modules/pos/payment/PaymentScreen"
 import { useCurrentShift } from "@/modules/pos/queries"
 import type { CartDiscount, PosPayment } from "@/modules/pos/types"
 import { rememberProduct, useProductSearch } from "@/modules/products/lookup"
 import { useFindByBarcode } from "@/modules/products/queries"
 import type { Product } from "@/modules/products/types"
+import { QuickProductDialog } from "@/modules/products/components/QuickProductDialog"
 import { SupplierDialog } from "@/modules/suppliers/components/SupplierDialog"
 import { useSupplierList } from "@/modules/suppliers/queries"
 import { useTaxes } from "@/modules/taxes/service"
@@ -71,6 +72,7 @@ export default function PurchaseScreenPage() {
   const [payOpen, setPayOpen] = useState(false)
   const [clearOpen, setClearOpen] = useState(false)
   const [addingSupplier, setAddingSupplier] = useState(false)
+  const [addingItem, setAddingItem] = useState(false)
 
   const exempt = settings.taxSetting?.taxSetting === "Exempt"
   const totals = useMemo(() => buyTotals(lines, discount), [lines, discount])
@@ -92,11 +94,11 @@ export default function PurchaseScreenPage() {
   const [typed, setTyped] = useState("")
   const found = useProductSearch(typed, { enabled: typed.trim() !== "", size: 50 })
   const results = useMemo(() => (typed.trim() === "" ? [] : (found.data ?? []).filter(buyable)), [typed, found.data])
-  const search = useMemo(() => results.map((p) => ({ id: p.id, name: i18n.language === "bn" ? p.productNameUr || p.productNameEn || p.productNameAr : i18n.language === "en" && p.productNameEn ? p.productNameEn : p.productNameAr, code: p.barcode ?? "", price: p.costPrice ?? 0 })), [results, i18n.language])
+  const search = useMemo(() => results.map((p) => ({ id: p.id, name: i18n.language === "bn" || i18n.language === "ur" ? p.productNameUr || p.productNameEn || p.productNameAr : (i18n.language === "en" || i18n.language === "tr") && p.productNameEn ? p.productNameEn : p.productNameAr, code: p.barcode ?? "", price: p.costPrice ?? 0 })), [results, i18n.language])
 
   const toLine = (p: Product): BuyLine => ({
-    key: newBuyKey(), barcode: p.barcode ?? "", productId: p.id, unitId: p.baseUnitId ?? 0, name: p.productNameAr, unitName: units.find((u) => u.id === p.baseUnitId)?.name ?? "",
-    quantity: 1, unitPrice: p.costPrice ?? 0, taxId: p.taxId || undefined, taxRate: taxes.find((x) => x.id === p.taxId)?.amount ?? 0, taxCalculation: 2, discountKind: "value", discount: 0,
+    key: newBuyKey(), barcode: p.barcode ?? "", productId: p.id, unitId: p.baseUnitId ?? 0, productName: p.productNameAr, unitName: units.find((u) => u.id === p.baseUnitId)?.name ?? "",
+    quantity: 1, unitPrice: p.costPrice ?? 0, taxId: p.taxId || undefined, taxPercentage: taxes.find((x) => x.id === p.taxId)?.amount ?? 0, taxCalculation: 3, discountKind: "value", discount: 0,
   })
   // Scanning an item already on the purchase raises its quantity instead of adding a second row.
   const add = (p: Product) => setLines((all) => {
@@ -139,7 +141,7 @@ export default function PurchaseScreenPage() {
       data: {
         supplierId, warehouseId: warehouse, date, notes,
         lines: spreadDiscount(lines, discount).map(({ key: _k, barcode: _b, lineNote: _n, ...l }) => l),
-        payments: payments.map((p) => ({ amount: p.amount, method: p.method, treasuryId: p.treasuryId, notes: "" })),
+        payments: payments.map((p) => ({ amount: p.amount, method: p.paymentMethod, treasuryId: p.treasuryId, notes: "" })),
       },
     }, { onSuccess: () => { setPayOpen(false); reset(); setDate(nowLocal()) }, onError: renewIfReused(key) })
   }
@@ -158,7 +160,7 @@ export default function PurchaseScreenPage() {
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <div className="w-full shrink-0 rounded-sm border border-border text-sm">
           <div className="flex flex-col gap-3 px-4 py-3">
-            <PurchaseBar invoiceNumber={nextNumber.data ?? "---"} shiftId={shift.data?.id} />
+            <PurchaseBar invoiceNumber={nextNumber.data ?? "---"} shiftId={shift.data?.id} onAddItem={() => setAddingItem(true)} />
             <div className="h-px bg-border" />
             <div className={cn("grid grid-cols-1 items-end gap-3 sm:grid-cols-4", canPickBranch ? "lg:grid-cols-[180px_minmax(0,1fr)_150px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)_150px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]")}>
               {canPickBranch && (
@@ -254,6 +256,7 @@ export default function PurchaseScreenPage() {
         </div>
       </div>
 
+      <QuickProductDialog open={addingItem} onOpenChange={setAddingItem} onSaved={(code) => void scan(code)} />
       <SupplierDialog open={addingSupplier} onOpenChange={setAddingSupplier} onSaved={(saved) => {
         const made = (saved as { id?: number; data?: { id?: number } } | null | undefined)
         const id = made?.id ?? made?.data?.id

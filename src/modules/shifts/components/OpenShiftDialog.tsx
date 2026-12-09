@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useAppSettings } from "@/modules/settings"
 import { activeBranchId, canManageAllBranches, useAuthStore } from "@/shared/auth/authStore"
 import { useOpenShift, useShiftBranches, useShiftDevices, useShiftEmployees } from "../queries"
 
@@ -24,6 +25,7 @@ function Pick({ id, label, value, onChange, options, placeholder }: { id: string
 export function OpenShiftDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const { t } = useTranslation()
   const session = useAuthStore((s) => s.session)
+  const useBalance = !!useAppSettings().shiftsTab?.useOpeningBalanceWhenOpeningShift
   const multi = canManageAllBranches(session)
   const ownBranch = Number(session?.branchId) || 0
   const [branchId, setBranchId] = useState(0)
@@ -31,6 +33,7 @@ export function OpenShiftDialog({ open, onOpenChange }: { open: boolean; onOpenC
   const [deviceId, setDeviceId] = useState(0)
   const [balance, setBalance] = useState("0")
   const [submitted, setSubmitted] = useState(false)
+  const now = useMemo(() => new Date(), [open])
 
   const { data: branches = [] } = useShiftBranches(open && multi)
   const { data: employees = [] } = useShiftEmployees(branchId)
@@ -51,7 +54,7 @@ export function OpenShiftDialog({ open, onOpenChange }: { open: boolean; onOpenC
   }, [open, employeeId, employees, session?.userId])
   useEffect(() => { if (open && !deviceId && devices.length === 1) setDeviceId(devices[0].id) }, [open, deviceId, devices])
 
-  const amount = Number(balance)
+  const amount = useBalance ? Number(balance) : 0
   const invalid = !branchId || !employeeId || !deviceId || !Number.isFinite(amount) || amount < 0
   const submit = () => {
     setSubmitted(true)
@@ -69,14 +72,27 @@ export function OpenShiftDialog({ open, onOpenChange }: { open: boolean; onOpenC
         <DialogBody>
           <form id="open-shift" noValidate onSubmit={(e) => { e.preventDefault(); submit() }}>
             <FieldGroup className="gap-4">
+              {/* Shown only: the server stamps the shift with its own date and time. */}
+              <div className="grid grid-cols-2 gap-3">
+                <Field>
+                  <FieldLabel>{t("shifts.date")}</FieldLabel>
+                  <Input readOnly className="h-10 bg-muted" value={now.toLocaleDateString("en-EG")} />
+                </Field>
+                <Field>
+                  <FieldLabel>{t("shifts.time")}</FieldLabel>
+                  <Input readOnly className="h-10 bg-muted" value={now.toLocaleTimeString("en-EG", { hour: "2-digit", minute: "2-digit" })} />
+                </Field>
+              </div>
               {multi && <Pick id="shift-branch" label={t("shifts.branch")} value={branchId} onChange={(v) => { setBranchId(v); setEmployeeId(0) }} options={branches.map((b) => ({ id: b.id, name: b.name || String(b.id) }))} placeholder={t("reports.pick")} />}
-              <Pick id="shift-employee" label={t("shifts.employee")} value={employeeId} onChange={setEmployeeId} options={employees.map((e) => ({ id: e.id, name: e.firstName }))} placeholder={t("reports.pick")} />
-              <Pick id="shift-device" label={t("shifts.device")} value={deviceId} onChange={setDeviceId} options={devices.map((x) => ({ id: x.id, name: x.deviceName }))} placeholder={t("reports.pick")} />
-              <Field data-invalid={submitted && (!Number.isFinite(amount) || amount < 0)}>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Pick id="shift-employee" label={t("shifts.employee")} value={employeeId} onChange={setEmployeeId} options={employees.map((e) => ({ id: e.id, name: e.firstName }))} placeholder={t("reports.pick")} />
+                <Pick id="shift-device" label={t("shifts.device")} value={deviceId} onChange={setDeviceId} options={devices.map((x) => ({ id: x.id, name: x.deviceName }))} placeholder={t("reports.pick")} />
+              </div>
+              {useBalance && <Field data-invalid={submitted && (!Number.isFinite(amount) || amount < 0)}>
                 <FieldLabel htmlFor="shift-balance">{t("shifts.openingBalance")}</FieldLabel>
                 <Input id="shift-balance" type="number" inputMode="decimal" min={0} className="h-10" value={balance} onChange={(e) => setBalance(e.target.value)} />
                 {submitted && (!Number.isFinite(amount) || amount < 0) && <FieldError>{t("validation.min0")}</FieldError>}
-              </Field>
+              </Field>}
               {submitted && invalid && Number.isFinite(amount) && amount >= 0 && <p className="text-sm text-destructive">{t("shifts.fillAll")}</p>}
             </FieldGroup>
           </form>

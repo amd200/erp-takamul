@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { newIdempotencyKey, renewIfReused } from "@/shared/http/idempotency"
-import { quoteGlobalDiscount, quoteLineOf } from "../form"
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link, useNavigate, useParams } from "react-router-dom"
@@ -8,13 +7,13 @@ import { useTranslation } from "react-i18next"
 import { List, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Field, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import { DatePicker } from "@/components/ui/date-picker"
 import { GlobalDiscountField } from "@/modules/sales/components/GlobalDiscountField"
-import { FormSelect, FormTextarea } from "@/components/form/FormFields"
+import { FormInput, FormSelect } from "@/components/form/FormFields"
 import { BalanceBox } from "@/components/BalanceBox"
 import { PageHeader } from "@/components/PageHeader"
 import { SectionCard } from "@/components/SectionCard"
-import { useCustomers } from "@/modules/lookups/service"
+import { useCustomers } from "@/modules/customers/queries"
 import { LinesEditor } from "@/modules/sales/components/LinesEditor"
 import { invoiceTotals } from "@/modules/sales/totals"
 import { TotalsPanel } from "@/modules/sales/components/TotalsPanel"
@@ -23,7 +22,7 @@ import { BranchSection } from "@/modules/branches/BranchSection"
 import { useFormBranch } from "@/modules/branches/useFormBranch"
 import { useQuote, useSaveQuote } from "../queries"
 import { useAppSettings } from "@/modules/settings"
-import { emptyQuote, quoteSchema, type QuoteForm } from "../schema"
+import { emptyQuote, quoteLineOf, quoteSchema, type QuoteForm } from "../schema"
 
 /** New or edited quotation: who it is for, the lines, and what it comes to with delivery. */
 export default function QuoteFormPage() {
@@ -64,7 +63,7 @@ export default function QuoteFormPage() {
     if (!existing) return
     form.reset({
       customerId: existing.customerid ?? undefined, date: (existing.quotationDate ?? "").slice(0, 10), notes: existing.notes ?? "",
-      globalDiscountKind: "value", globalDiscount: quoteGlobalDiscount(existing), shipping: 0, lines: (existing.items ?? []).map(quoteLineOf),
+      globalDiscountKind: "value", globalDiscount: existing.discountAmount ?? 0, shipping: 0, lines: (existing.items ?? []).map((d) => quoteLineOf(d)),
     })
   }, [existing, form])
 
@@ -85,27 +84,25 @@ export default function QuoteFormPage() {
           actions={<Button asChild variant="outline" className="border-primary text-primary hover:bg-primary/5 hover:text-primary"><Link to="/quotes"><List />{t("quotes.backToList")}</Link></Button>} />
 
         <SectionCard title={t("sales.basics")}>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={`grid grid-cols-1 items-start gap-6 sm:grid-cols-2 ${formBranch.show ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)]" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)]"}`}>
             {formBranch.show && <BranchSection plain value={formBranch.branchId} onChange={changeBranch} />}
             <Controller control={form.control} name="date" render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor="q-date">{t("common.date")}<span className="text-destructive">*</span></FieldLabel>
-                <Input id="q-date" type="date" {...field} />
+                <DatePicker id="q-date" value={field.value} onChange={field.onChange} onBlur={field.onBlur} aria-invalid={fieldState.invalid} />
               </Field>
             )} />
             <div>
               <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
-              <FormSelect control={form.control} name="customerId" numeric required label={t("sales.customer")} placeholder={t("reports.pick")}
+              <FormSelect control={form.control} name="customerId" numeric required searchable label={t("sales.customer")} placeholder={t("reports.pick")}
                 options={customers.map((c) => ({ value: String(c.id), label: c.customerName }))} />
               </div>
               <Button type="button" variant="outline" size="icon-lg" className="mt-[27px] shrink-0" aria-label={t("customers.add")} title={t("customers.add")} onClick={() => setAddingCustomer(true)}><Plus /></Button>
               </div>
               {customersTab?.showActualBalance && customer && <BalanceBox label={t("sales.balanceLabel")} value={customer.balance ?? 0} debitWhenPositive />}
             </div>
-          </div>
-          <div className="mt-6">
-            <FormTextarea control={form.control} name="notes" label={t("common.notes")} placeholder={t("quotes.notesHint")} />
+            <div className="min-w-0 sm:col-span-2 lg:col-span-1"><FormInput control={form.control} name="notes" label={t("common.notes")} placeholder={t("purchases.notesHint")} /></div>
           </div>
         </SectionCard>
 
@@ -120,7 +117,7 @@ export default function QuoteFormPage() {
             <aside className="summary-box">
               <h3 className="mb-5 text-base font-semibold text-foreground">{t("sales.invoiceSummary")}</h3>
               <GlobalDiscountField />
-              <TotalsPanel totals={totals} />
+              <TotalsPanel totals={totals} saved={!!editId} />
             </aside>
           </div>
         </section>

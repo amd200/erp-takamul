@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { Handbag, Plus, Trash2 } from "lucide-react"
-import { CurrencySymbol } from "../components/CurrencySymbol"
+import { CurrencySymbol } from "../shared/components/CurrencySymbol"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
@@ -10,10 +10,10 @@ import { useAdditions } from "@/modules/additions/queries"
 import { useAppSettings } from "@/modules/settings"
 import { lineAmounts } from "@/modules/sales/totals"
 import { toast } from "sonner"
-import { cartTotals } from "../cart"
-import { CART_GRID, CartLineRow } from "../components/CartLineRow"
-import { ItemEditor } from "../components/ItemEditor"
-import { NumberPromptDialog } from "../components/NumberPromptDialog"
+import { cartTotals } from "../shared/lib/cart"
+import { CART_GRID, CartLineRow } from "../shared/components/CartLineRow"
+import { ItemEditor } from "../shared/components/ItemEditor"
+import { NumberPromptDialog } from "../shared/components/NumberPromptDialog"
 import { useSaveSale } from "../queries"
 import { usePosStore } from "../store"
 
@@ -27,6 +27,7 @@ const MAIN_WAREHOUSE = 1
  */
 export function Cart({ onContinueShopping }: { onContinueShopping?: () => void }) {
   const { t, i18n } = useTranslation()
+  const taxInclusive = useAppSettings().sales?.enableReverseInvoiceDiscount === true
   const sales = useAppSettings().salesScreenTab ?? {}
   const taxSetting = useAppSettings().taxSetting?.taxSetting
   const lines = usePosStore((s) => s.lines)
@@ -86,11 +87,11 @@ export function Cart({ onContinueShopping }: { onContinueShopping?: () => void }
         ) : phone ? (
           <div className="-mx-2 -my-1.5" dir={i18n.dir()}>
             {lines.map((l) => {
-              const unit = l.quantity > 0 ? lineAmounts(l).total / l.quantity : 0
+              const unit = l.quantity > 0 ? lineAmounts(l, taxInclusive).total / l.quantity : 0
               return (
                 <article key={l.key} className="flex min-h-32 gap-4 border-b border-border bg-card px-4 py-3">
                   <div className="flex min-w-0 flex-1 flex-col items-start py-1 text-start">
-                    <h3 className="text-base leading-7 font-bold text-foreground">{l.name}</h3>
+                    <h3 className="text-base leading-7 font-bold text-foreground">{l.productName}</h3>
                     {l.extras.length > 0 && <p className="mt-0.5 text-xs leading-5 text-muted-foreground">+ {l.extras.map((e) => e.name).join("، ")}</p>}
                     <div className="mt-auto flex flex-row-reverse items-center gap-1 font-bold text-foreground">
                       <CurrencySymbol size={13} />
@@ -98,7 +99,7 @@ export function Cart({ onContinueShopping }: { onContinueShopping?: () => void }
                     </div>
                   </div>
                   <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-muted/40">
-                    {l.imageUrl ? <img src={l.imageUrl} alt={l.name} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-muted-foreground/40"><Handbag size={30} /></div>}
+                    {l.imageUrl ? <img src={l.imageUrl} alt={l.productName} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-muted-foreground/40"><Handbag size={30} /></div>}
                     <div className="absolute right-2 bottom-2 left-2 flex h-8 items-center justify-between rounded-lg border border-border bg-card px-1 text-foreground shadow-sm" dir="ltr">
                       <button type="button" disabled={locked} onClick={() => setQty(l.key, l.quantity + 1)} aria-label={t("pos4.increaseQuantity")} className="flex size-7 items-center justify-center rounded-md hover:bg-primary/10 hover:text-primary disabled:opacity-40"><Plus size={16} strokeWidth={2.5} /></button>
                       <span className="min-w-6 text-center text-xs font-bold tabular-nums">{l.quantity}</span>

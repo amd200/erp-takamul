@@ -12,3 +12,5 @@ export type Employee = {
 }
 /** What the form sends; the branch only goes when the user may choose one. */
 export type EmployeeInput = { firstName: string; mobile: string; branchId?: number }
+
+export const fullName = (e: Pick<Employee, "firstName" | "lastName">) => [e.firstName, e.lastName].filter(Boolean).join(" ")

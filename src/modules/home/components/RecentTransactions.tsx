@@ -26,7 +26,7 @@ function PaymentState({ row }: { row: SalesOrderDto }) {
   const isRefunded = (row.paymentStatus as unknown) === 4 || row.paymentStatus === "Refunded"
   return (
     <span className={cn("inline-flex items-center rounded-md px-2 py-1 text-xs font-medium",
-      isPaid ? "bg-[#00e6821a] text-[#09ad95]" : isPartial ? "bg-[#fef3c7] text-[#f59e0b]" : isRefunded ? "bg-[#fee2e2] text-[#ef4444]" : "bg-[#f50b0b1a] text-[#b40b09]")}>
+      isPaid ? "bg-[#00e6821a] text-[#09ad95] dark:bg-success-soft dark:text-success" : isPartial ? "bg-[#fef3c7] text-[#f59e0b] dark:bg-warning-soft dark:text-warning" : isRefunded ? "bg-[#fee2e2] text-[#ef4444] dark:bg-destructive-soft dark:text-destructive" : "bg-[#f50b0b1a] text-[#b40b09] dark:bg-destructive-soft dark:text-destructive")}>
       {t(isPaid ? "home.pay.paid" : isPartial ? "home.pay.partial" : isRefunded ? "home.pay.refunded" : "home.pay.unpaid")}
     </span>
   )

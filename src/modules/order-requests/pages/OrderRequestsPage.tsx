@@ -1,12 +1,14 @@
 import { useCallback, useRef, useState } from "react"
-import { CheckCheck, ClipboardList, Eye, Printer, Trash2, Wallet } from "lucide-react"
+import { CheckCheck, ClipboardList, Eye, Pencil, Plus, Printer, Trash2, Wallet } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { useTranslation } from "react-i18next"
 import { StatusBadge } from "@/components/StatusBadge"
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
+import { DatePicker } from "@/components/ui/date-picker"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { RowMenu } from "@/components/RowActions"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { DataTable, type Column } from "@/components/DataTable"
 import { useTableSort } from "@/components/useTableSort"
 import { EmptyState } from "@/components/EmptyState"
@@ -16,6 +18,7 @@ import { newIdempotencyKey, renewIfReused } from "@/shared/http/idempotency"
 import { useCan } from "@/shared/permissions/usePermission"
 import { P } from "@/shared/permissions/permissions"
 import { useAppSettings } from "@/modules/settings"
+import { useOpenOrderRequest } from "../useOpenOrderRequest"
 import { PaymentScreen } from "@/modules/pos/payment/PaymentScreen"
 import type { PosPayment } from "@/modules/pos/types"
 import type { OrderRequest } from "../types"
@@ -71,6 +74,7 @@ function DetailsDialog({ id, onOpenChange }: { id: number | null; onOpenChange: 
 export default function OrderRequestsPage() {
   const { t, i18n } = useTranslation()
   const can = useCan()
+  const openInPos = useOpenOrderRequest()
   const [search, setSearch] = useState("")
   const [page, setPage] = useState(0)
   const [from, setFrom] = useState("")
@@ -95,37 +99,49 @@ export default function OrderRequestsPage() {
   }
 
   const columns: Column<OrderRequest>[] = [
-    { id: "number", sortKey: "orderNumber", header: t("orderRequests.number"), cell: (o) => <span className="font-semibold">{o.orderNumber}</span> },
-    { id: "customer", sortKey: "customerName", header: t("sales.customer"), cell: (o) => <div><div>{o.customerName || "—"}</div>{o.customerPhone && <div className="text-xs text-muted-foreground" dir="ltr">{o.customerPhone}</div>}</div> },
-    { id: "date", sortKey: "orderDate", header: t("common.date"), cell: (o) => <span className="text-muted-foreground">{o.orderDate ? formatDateTime(o.orderDate, i18n.language) : "—"}</span> },
-    { id: "items", sortKey: "itemsCount", header: t("orderRequests.items"), cell: (o) => o.itemsCount },
-    { id: "total", sortKey: "grandTotal", header: t("sales.grandTotal"), cell: (o) => <span className="font-semibold">{formatMoney(o.grandTotal ?? 0)}</span> },
-    { id: "status", sortKey: "status", header: t("common.status"), cell: (o) => <StatusBadge tone={o.salesOrderId ? "success" : "warning"}>{o.salesOrderId ? t("orderRequests.invoiced") : t(`orderRequests.statuses.${o.status}`, { defaultValue: o.status || t("orderRequests.pending") })}</StatusBadge> },
-    { id: "actions", header: "", align: "end", cell: (o) => <RowMenu items={[
-      { key: "view", label: t("sales.actions.view"), icon: <Eye />, onSelect: () => setViewing(o.id) },
-      { key: "roll", label: t("sales.actions.printRoll"), icon: <Printer />, disabled: print.isPending, onSelect: () => print.mutate(o.id) },
-      manage && !o.salesOrderId && { key: "ready", label: t("orderRequests.markReady"), icon: <CheckCheck />, disabled: ready.isPending, onSelect: () => ready.mutate(o.id) },
-      manage && !o.salesOrderId && { key: "checkout", label: t("orderRequests.checkout"), icon: <Wallet />, onSelect: () => setPaying(o) },
-      manage && !o.salesOrderId && { key: "delete", label: t("common.delete"), icon: <Trash2 />, destructive: true, onSelect: () => setToDelete(o) },
-    ]} /> },
+    { id: "orderNumber", sortable: true, header: t("orderRequests.number"), cell: (o) => <span className="font-semibold">{o.orderNumber}</span> },
+    { id: "customerName", sortable: true, header: t("sales.customer"), cell: (o) => <div><div>{o.customerName || "—"}</div>{o.customerPhone && <div className="text-xs text-muted-foreground" dir="ltr">{o.customerPhone}</div>}</div> },
+    { id: "orderDate", sortable: true, header: t("common.date"), cell: (o) => <span className="text-muted-foreground">{o.orderDate ? formatDateTime(o.orderDate, i18n.language) : "—"}</span> },
+    { id: "itemsCount", sortable: true, header: t("orderRequests.items"), cell: (o) => o.itemsCount },
+    { id: "grandTotal", sortable: true, header: t("sales.grandTotal"), cell: (o) => <span className="font-semibold">{formatMoney(o.grandTotal ?? 0)}</span> },
+    { id: "status", sortable: true, header: t("common.status"), cell: (o) => <StatusBadge tone={o.salesOrderId ? "success" : "warning"}>{o.salesOrderId ? t("orderRequests.invoiced") : t(`orderRequests.statuses.${o.status}`, { defaultValue: o.status || t("orderRequests.pending") })}</StatusBadge> },
+    { id: "actions", header: "", align: "end", cell: (o) => (
+      <div className="flex items-center justify-center gap-0.5">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button type="button" variant="ghost" size="icon" aria-label={t("sales.actions.view")} onClick={() => setViewing(o.id)}><Eye /></Button>
+          </TooltipTrigger>
+          <TooltipContent>{t("sales.actions.view")}</TooltipContent>
+        </Tooltip>
+        <RowMenu items={[
+        { key: "roll", label: t("sales.actions.printRoll"), icon: <Printer />, disabled: print.isPending, onSelect: () => print.mutate(o.id) },
+        manage && !o.salesOrderId && { key: "edit", label: t("common.edit"), icon: <Pencil />, onSelect: () => openInPos.edit(o.id) },
+        manage && !o.salesOrderId && { key: "ready", label: t("orderRequests.markReady"), icon: <CheckCheck />, disabled: ready.isPending, onSelect: () => ready.mutate(o.id) },
+        manage && !o.salesOrderId && { key: "checkout", label: t("orderRequests.checkout"), icon: <Wallet />, onSelect: () => setPaying(o) },
+        manage && !o.salesOrderId && { key: "delete", label: t("common.delete"), icon: <Trash2 />, destructive: true, onSelect: () => setToDelete(o) },
+        ]} />
+      </div>
+    ) },
   ]
 
   return (
     <>
-      <PageHeader title={t("orderRequests.title")} description={t("orderRequests.description")} />
+      <PageHeader title={t("orderRequests.title")} description={t("orderRequests.description")}
+        actions={manage && <Button onClick={openInPos.add}><Plus />{t("orderRequests.add")}</Button>} />
       <SectionCard>
         <DataTable rows={data?.items} loading={isLoading} columns={columns} rowKey={(o) => o.id} sort={sort} searchPlaceholder={t("orderRequests.search")}
           server={{ total: data?.totalCount ?? 0, page, pageSize: PAGE_SIZE, onPage: setPage, onSearch, fetching: isFetching && !isLoading }}
           filters={
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(0) }} aria-label={t("sales.from")} className="h-10 w-36" />
+              <DatePicker clearable value={from} max={to || undefined} onChange={(v) => { setFrom(v); setPage(0) }} className="w-44" />
               {t("sales.to")}
-              <Input type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(0) }} aria-label={t("sales.to")} className="h-10 w-36" />
+              <DatePicker clearable value={to} min={from || undefined} onChange={(v) => { setTo(v); setPage(0) }} className="w-44" />
             </div>
           }
           empty={<EmptyState icon={<ClipboardList />} title={t("orderRequests.empty")} hint={t("orderRequests.emptyHint")} />} />
       </SectionCard>
 
+      {openInPos.confirmation}
       <DetailsDialog id={viewing} onOpenChange={(o) => !o && setViewing(null)} />
       <ConfirmDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)} pending={del.isPending}
         title={t("orderRequests.deleteTitle")} description={t("orderRequests.deleteBody", { number: toDelete?.orderNumber })}

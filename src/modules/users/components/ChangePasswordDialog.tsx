@@ -37,7 +37,7 @@ export function ChangePasswordDialog({ open, onOpenChange }: { open: boolean; on
           <form id="change-password-form" onSubmit={submit} noValidate className="flex flex-col gap-4">
             <FormInput control={c} name="currentPassword" type="password" required autoComplete="current-password" label={t("topbar.currentPassword")} placeholder={t("topbar.currentPasswordHint")} />
             <FormInput control={c} name="password" type="password" required autoComplete="new-password" label={t("topbar.newPassword")} placeholder={t("topbar.newPasswordHint")} />
-            <FormInput control={c} name="confirmPassword" type="password" required autoComplete="new-password" label={t("oldUsers.confirmPassword")} placeholder={t("topbar.rewriteNewPassword")} />
+            <FormInput control={c} name="confirmPassword" type="password" required autoComplete="new-password" label={t("userManage.confirmPassword")} placeholder={t("topbar.rewriteNewPassword")} />
           </form>
         </DialogBody>
         <DialogFooter>

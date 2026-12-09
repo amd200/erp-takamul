@@ -21,7 +21,6 @@ export function useFormBranch(active = true) {
   const canPick = canManageAllBranches(session)
   const on = active && canPick
   const started = useRef<number | null | undefined>(undefined)
-  // Set while rendering for the first time, so the form's very first requests already go to this branch.
   if (on && started.current === undefined) {
     started.current = headerBranchId() ?? session?.branchId ?? null
     useFormBranchScope.getState().set(started.current)

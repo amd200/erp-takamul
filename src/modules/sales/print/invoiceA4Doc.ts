@@ -1,4 +1,5 @@
 import { esc, type PrintDoc } from "@/shared/print"
+import { secureImageUrl } from "./imageUrl"
 import type { Branch } from "@/modules/branches/types"
 import type { Customer } from "@/modules/customers/types"
 import { lineAmounts } from "../totals"
@@ -116,7 +117,7 @@ export function invoiceA4Doc(inv: PrintInvoice, o: InvoiceA4Options): PrintDoc {
   const showUnits = lines.some(({ l }) => l.unitName)
 
   const rows = lines.map(({ l, a }) => `<tr>
-<td style="text-align:center;font-size:8.5pt;word-spacing:2px">${dash(l.name)}</td>
+<td style="text-align:center;font-size:8.5pt;word-spacing:2px">${dash(l.productName)}</td>
 ${showUnits ? `<td>${dash(l.unitName)}</td>` : ""}<td>${l.quantity}</td><td>${money(l.unitPrice)}</td>
 ${o.isExempt ? "" : `<td>${money(a.net)}</td><td>${money(a.tax)}</td>`}<td>${money(a.total)}</td></tr>`).join("")
 
@@ -142,13 +143,13 @@ ${o.isExempt ? "" : `<td>${money(a.net)}</td><td>${money(a.tax)}</td>`}<td>${mon
         isSupplier: false, name: orDash(inv.customerName), phone: orDash(c?.phone), taxNo: orDash(taxNo), commercial: orDash(c?.commercialRegister),
         city: plain(c?.cityName), district: plain(c?.district), street: plain(c?.street), building: orDash(c?.buildingNumber), subNo: orDash(c?.additionalNumber), postal: orDash(c?.postalCode),
       },
-      rows: lines.map(({ l, a }) => ({ name: l.name, additionsText: "", note: "", price: l.unitPrice, qty: l.quantity, subTotal: a.net, discount: a.discount, vatPct: l.taxRate, taxAmt: a.tax, netTotal: a.total })),
+      rows: lines.map(({ l, a }) => ({ name: l.productName, additionsText: "", note: "", price: l.unitPrice, qty: l.quantity, subTotal: a.net, vatPct: l.taxPercentage, taxAmt: a.tax, netTotal: a.total })),
       isExempt: o.isExempt,
       showHeaderAndFooterInPrint: o.showHeaderAndFooter,
       branchNames: { showBranchName: o.showBranchName },
-      totals: { taxable: t.subTotal, discount: t.discount, vat: t.tax, final: t.grandTotal, paid, remaining },
+      totals: { taxable: t.beforeDiscount, afterDiscount: t.afterDiscount, discount: t.discount, vat: t.tax, final: t.grandTotal, paid, remaining },
       showPaidAndRemaining: o.showPaidAndRemaining,
-      payments: o.showPaymentMethods ? inv.payments.map((p) => ({ name: o.methodLabel(p.method), amount: p.amount })) : [],
+      payments: o.showPaymentMethods ? inv.payments.map((p) => ({ name: o.methodLabel(p.paymentMethod ?? ""), amount: p.amount })) : [],
       qr: o.isExempt ? null : { src: o.qrImage ?? null },
     }
     const html = o.design === "Design4" ? renderDesign4A4({ ...input, partyAddress: customerAddress, invNoLabel: o.documentNumberLabel ? [o.documentNumberLabel.en, o.documentNumberLabel.ar] : ["Invoice number", "رقم الفاتورة"] }) : renderDesign3A4(input)
@@ -162,7 +163,7 @@ ${o.isExempt ? "" : `<td>${money(a.net)}</td><td>${money(a.tax)}</td>`}<td>${mon
     <div class="meta-row${head ? "" : " hidden"}"><div class="meta-label-ar">الرقم&nbsp;الضريبي</div><div class="meta-value">${dash(b?.taxNumber)}</div><div class="meta-label-en">VAT No.</div></div>
     <div class="meta-row"><div class="meta-label-ar">${nb(esc(o.documentNumberLabel?.ar ?? "فاتورة رقم"))}</div><div class="meta-value">${dash(inv.number)}</div><div class="meta-label-en">${esc(o.documentNumberLabel?.en ?? "INV No.")}</div></div>
   </div>
-  ${head ? `<div class="logo-container">${b?.imageUrl ? `<img src="${esc(b.imageUrl)}" alt="" style="max-height:85px;max-width:100%;object-fit:contain" crossorigin="anonymous">` : `<div style="font-size:14px;font-weight:700">Logo / اللوجو</div>`}</div>` : ""}
+  ${head ? `<div class="logo-container">${b?.imageUrl ? `<img src="${esc(secureImageUrl(b.imageUrl))}" alt="" style="max-height:85px;max-width:100%;object-fit:contain" crossorigin="anonymous">` : `<div style="font-size:14px;font-weight:700">Logo / اللوجو</div>`}</div>` : ""}
   <div class="header-col">
     <div class="company-title${head ? "" : " hidden"}">${nb(esc(names.en))}</div>
     <div class="meta-row${head ? "" : " hidden"}"><div class="meta-label-ar">سجل&nbsp;التجاري</div><div class="meta-value">${dash(b?.commercialRegister)}</div><div class="meta-label-en">Commercial No.</div></div>
@@ -200,11 +201,11 @@ ${o.isExempt ? "" : `<td>${money(a.net)}</td><td>${money(a.tax)}</td>`}<td>${mon
     ${o.isExempt ? "" : tr("اجمالي السعر قبل الضريبة", money(baseBeforeVat), "Tot Before VAT") + tr("ضريبة القيمة المضافة", money(t.tax), "Total VAT")}
     ${tr("الإجمالي النهائي", money(t.grandTotal), "NET TOTAL", "net-total-row")}
     ${o.showPaidAndRemaining ? tr("المدفوع", money(paid), "PAID AMOUNT", "net-total-row") : ""}
-    ${o.showPaymentMethods ? inv.payments.map((p) => tr(`نوع الدفع (${esc(o.methodLabel(p.method))})`, money(p.amount), "Payment Type")).join("") : ""}
+    ${o.showPaymentMethods ? inv.payments.map((p) => tr(`نوع الدفع (${esc(o.methodLabel(p.paymentMethod ?? ""))})`, money(p.amount), "Payment Type")).join("") : ""}
     ${o.showPaidAndRemaining ? tr("المتبقي", money(remaining), "REMAINING", "net-total-row") : ""}
   </table>
 </div>
-${o.blue ? `<div class="payment-stamp-row"><div class="stamp-box">${b?.stampImageUrl ? `<img src="${esc(b.stampImageUrl)}" alt="" crossorigin="anonymous">` : ""}</div><div class="iban-box"><span class="iban-label">رقم الحساب الدولي : آيبان</span><span class="iban-value">${b?.iban?.trim() ? esc(b.iban.trim()) : "____________________________"}</span></div></div>` : ""}
+${o.blue ? `<div class="payment-stamp-row"><div class="stamp-box">${b?.stampImageUrl ? `<img src="${esc(secureImageUrl(b.stampImageUrl))}" alt="" crossorigin="anonymous">` : ""}</div><div class="iban-box"><span class="iban-label">رقم الحساب الدولي : آيبان</span><span class="iban-value">${b?.iban?.trim() ? esc(b.iban.trim()) : "____________________________"}</span></div></div>` : ""}
 ${inv.notes ? `<div class="notes-box"><div>${esc(inv.notes)}</div></div>` : ""}
 ${b?.footerNote ? `<div class="notes-box"><div>${esc(b.footerNote)}</div></div>` : ""}
 ${head ? `<div class="full-width-bar"><div>العنوان : ${dash([b?.cityName, b?.stateName, b?.district, b?.street].filter(Boolean).join(" / ") || b?.locationAddress)}</div>

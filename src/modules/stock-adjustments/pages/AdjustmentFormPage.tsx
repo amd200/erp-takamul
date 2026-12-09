@@ -52,7 +52,7 @@ export default function AdjustmentFormPage() {
   useEffect(() => {
     if (!isEdit || !adjustment) return
     const items = adjustment.items ?? []
-    form.reset({ date: toLocal(adjustment.operationDate), notes: adjustment.notes ?? "", lines: items.map((l) => ({ stockInventoryId: l.id ?? 0, unitId: l.unitId ?? null, operation: l.operationType ?? "Add", quantity: l.quantityChanged ?? 0 })) })
+    form.reset({ date: toLocal(adjustment.operationDate), notes: adjustment.notes ?? "", lines: items.map((l) => ({ stockInventoryId: l.id ?? 0, unitId: l.unitId ?? null, operationType: l.operationType ?? "Add", quantity: l.quantityChanged ?? 0 })) })
     setPicked(new Map(items.map((l) => [l.id ?? 0, {
       id: l.id ?? 0, productId: l.productId ?? 0, productName: l.productName ?? "", barcode: l.barcode, warehouseId: 0, quantityAvailable: l.quantityBefore ?? 0,
       productUnits: l.unitId ? [{ unitId: l.unitId, unitName: l.unitName, isBaseUnit: true }] : [],
@@ -71,7 +71,7 @@ export default function AdjustmentFormPage() {
   const available = (r: StockRowDto) => !values.some((l) => l.stockInventoryId === r.id)
   const add = (r: StockRowDto) => {
     setPicked((all) => new Map(all).set(r.id, r))
-    lines.append({ stockInventoryId: r.id, unitId: r.productUnits?.find((u) => u.isBaseUnit)?.unitId ?? null, operation: "Add", quantity: 1 })
+    lines.append({ stockInventoryId: r.id, unitId: r.productUnits?.find((u) => u.isBaseUnit)?.unitId ?? null, operationType: "Add", quantity: 1 })
   }
   const linesError = form.formState.errors.lines?.message ?? form.formState.errors.lines?.root?.message
   const done = { onSuccess: () => nav("/products/quantity-adjustments") }
@@ -82,7 +82,7 @@ export default function AdjustmentFormPage() {
     ? (adjustment?.items ?? []).map((l) => ({ key: l.productId ?? 0, name: l.productName ?? "", barcode: l.barcode ?? "", unit: l.unitName ?? "", before: l.quantityBefore ?? 0, operation: l.operationType ?? "Add", quantity: l.quantityChanged ?? 0 }))
     : lines.fields.map((f, i) => {
         const row = picked.get(values[i]?.stockInventoryId)
-        return { key: f.id, name: row ? `${row.productName}${row.warehouseName ? ` - ${row.warehouseName}` : ""}` : "", barcode: row?.barcode ?? "", unit: row?.productUnits?.find((u) => u.isBaseUnit)?.unitName ?? "", before: row?.quantityAvailable ?? 0, operation: values[i]?.operation ?? "Add", quantity: values[i]?.quantity || 0 }
+        return { key: f.id, name: row ? `${row.productName}${row.warehouseName ? ` - ${row.warehouseName}` : ""}` : "", barcode: row?.barcode ?? "", unit: row?.productUnits?.find((u) => u.isBaseUnit)?.unitName ?? "", before: row?.quantityAvailable ?? 0, operation: values[i]?.operationType ?? "Add", quantity: values[i]?.quantity || 0 }
       })
 
   return (
@@ -126,7 +126,7 @@ export default function AdjustmentFormPage() {
             {rows.map((r, i) => {
               const after = r.before + (r.operation === "Add" ? 1 : -1) * r.quantity
               return (
-                <div key={r.key} className={cn("grid grid-cols-1 items-center gap-4 rounded-xl border border-zinc-100 bg-muted/50 p-4 md:rounded-none md:border-none md:bg-transparent md:p-2 mb-8", cols)}>
+                <div key={r.key} className={cn("grid grid-cols-1 items-center gap-4 rounded-xl border border-zinc-100 dark:border-border bg-muted/50 p-4 md:rounded-none md:border-none md:bg-transparent md:p-2 mb-8", cols)}>
                   <div><div className={cap}>{t("adjForm.productName")}</div><div className="px-2 py-2.5 text-sm font-medium">{r.name}</div></div>
                   <div><div className={cap}>{t("adjForm.productCode")}</div><Input readOnly value={r.barcode} className="cursor-not-allowed text-center" /></div>
                   <div><div className={cap}>{t("adjForm.unit")}</div><Input readOnly value={r.unit} className="cursor-not-allowed text-center" /></div>
@@ -137,7 +137,7 @@ export default function AdjustmentFormPage() {
                       <Select value={r.operation} disabled><SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
                         <SelectContent><SelectItem value="Add">{t("adjForm.opAdd")}</SelectItem><SelectItem value="Remove">{t("adjForm.opRemove")}</SelectItem></SelectContent></Select>
                     ) : (
-                      <Controller control={form.control} name={`lines.${i}.operation`} render={({ field }) => (
+                      <Controller control={form.control} name={`lines.${i}.operationType`} render={({ field }) => (
                         <Select value={field.value} onValueChange={field.onChange}>
                           <SelectTrigger className="w-full"><SelectValue placeholder={t("adjForm.chooseOperation")} /></SelectTrigger>
                           <SelectContent><SelectItem value="Add">{t("adjForm.opAdd")}</SelectItem><SelectItem value="Remove">{t("adjForm.opRemove")}</SelectItem></SelectContent>
@@ -147,7 +147,7 @@ export default function AdjustmentFormPage() {
                   </div>
                   <div>
                     <div className={cap}>{t("adjForm.operationQty")}</div>
-                    {isView ? <Input readOnly value={r.quantity} className="cursor-not-allowed bg-gray-50 text-center" /> : (
+                    {isView ? <Input readOnly value={r.quantity} className="cursor-not-allowed bg-gray-50 dark:bg-muted text-center" /> : (
                       <Controller control={form.control} name={`lines.${i}.quantity`} render={({ field, fieldState }) => (
                         <Field data-invalid={fieldState.invalid}>
                           <Input type="number" min={0.000001} step="any" className="text-center" value={field.value === 0 ? "" : field.value} onChange={(e) => field.onChange(Number(e.target.value))} />
@@ -156,7 +156,7 @@ export default function AdjustmentFormPage() {
                       )} />
                     )}
                   </div>
-                  <div><div className={cap}>{t("adjForm.after")}</div><Input readOnly value={after} className={cn("cursor-not-allowed bg-zinc-100 text-center", after < 0 && "text-destructive")} /></div>
+                  <div><div className={cap}>{t("adjForm.after")}</div><Input readOnly value={after} className={cn("cursor-not-allowed bg-zinc-100 dark:bg-muted text-center", after < 0 && "text-destructive")} /></div>
                   {!isView && (
                     <div className="flex justify-end md:justify-center">
                       <button type="button" aria-label={t("common.remove")} onClick={() => lines.remove(i)} className="rounded-md p-2 text-faint transition-colors hover:bg-red-50 hover:text-red-500"><Trash2 size={18} strokeWidth={1.5} /></button>

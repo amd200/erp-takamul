@@ -21,7 +21,6 @@ export interface Design3Row {
   price: number;
   qty: number;
   subTotal: number;
-  discount: number;
   vatPct: number;
   taxAmt: number;
   netTotal: number;
@@ -55,7 +54,7 @@ export interface Design3Input {
   showHeaderAndFooterInPrint: boolean;
   /** Branch-name print settings; defaults to full name only. */
   branchNames?: BranchNameOptions;
-  totals: { taxable: number; discount: number; vat: number; final: number; paid: number; remaining: number };
+  totals: { taxable: number; afterDiscount: number; discount: number; vat: number; final: number; paid: number; remaining: number };
   showPaidAndRemaining: boolean;
   payments: { name: string; amount: number }[];
   /** null hides the QR box; `src: null` shows the "unavailable" placeholder. */
@@ -95,7 +94,6 @@ export const renderDesign3A4 = (input: Design3Input): string => {
         <td class="c">${s2(r.price)}</td>
         <td class="c">${r.qty}</td>
         ${!isExempt ? `<td class="c">${s2(r.subTotal)}</td>` : ""}
-        <td class="c">${s2(r.discount)}</td>
         ${!isExempt ? `<td class="c">${r.vatPct}</td><td class="c">${s2(r.taxAmt)}</td>` : ""}
         <td class="c b">${s2(r.netTotal)}</td>
       </tr>`).join("");
@@ -254,11 +252,10 @@ ${showHeaderAndFooterInPrint ? `<div class="header-grid">
 <table class="items-tbl">
   <thead><tr>
     ${th("م", "#", "5%")}
-    ${th("الوصف", "Description", isExempt ? "48%" : "26%")}
+    ${th("الوصف", "Description", isExempt ? "66%" : "37%")}
     ${th("سعر الوحدة", "U. Price", "10%")}
     ${th("الكمية", "Qty", "7%")}
     ${!isExempt ? th("الخاضع للضريبة", "Taxable Amount", "12%") : ""}
-    ${th("الخصم", "Discount", "9%")}
     ${!isExempt ? th("الضريبة %", "VAT%", "7%") + th("مبلغ الضريبة", "VAT Amount", "10%") : ""}
     ${th("الإجمالي", "T. Amount", "12%")}
   </tr></thead>
@@ -269,7 +266,7 @@ ${showHeaderAndFooterInPrint ? `<div class="header-grid">
 <table class="totals-tbl">
   ${!isExempt ? totalRow("Taxable Amount", "المبلغ الخاضع للضريبة", s2(totBeforeVAT)) : ""}
   ${totalRow("Discount", "مجموع الخصومات", s2(discount))}
-  ${!isExempt ? totalRow("Total Taxable Amount (Excluding VAT)", "الإجمالي الخاضع للضريبة (غير شامل ضريبة القيمة المضافة)", s2(totBeforeVAT - discount)) : ""}
+  ${!isExempt ? totalRow("Total Taxable Amount (Excluding VAT)", "الإجمالي الخاضع للضريبة (غير شامل ضريبة القيمة المضافة)", s2(input.totals.afterDiscount)) : ""}
   ${!isExempt ? totalRow("Total VAT", "مجموع قيمة الضريبة المضافة", s2(totalVAT)) : ""}
   ${totalRow("Total Amount Due", "إجمالي المبلغ المستحق", s2(finalTotal), true)}
   ${showPaidAndRemaining ? totalRow("Paid Amount", "المدفوع", s2(total)) + totalRow("Remaining", "المتبقي", s2(remaining)) : ""}

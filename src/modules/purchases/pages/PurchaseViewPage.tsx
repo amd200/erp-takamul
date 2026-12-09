@@ -1,5 +1,4 @@
 import { Link, useParams } from "react-router-dom"
-import { purchaseTotals } from "../form"
 import { Pencil, Printer, ShoppingBag } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { StatusBadge } from "@/components/StatusBadge"
@@ -11,7 +10,8 @@ import { SectionCard } from "@/components/SectionCard"
 import { formatMoney, formatDateTime } from "@/lib/format"
 import { Can } from "@/shared/permissions/usePermission"
 import { P } from "@/shared/permissions/permissions"
-import { useTreasuries, useWarehouses } from "@/modules/lookups/service"
+import { useWarehouses } from "@/modules/warehouses/queries"
+import { useTreasuries } from "@/modules/treasuries/queries"
 import { PaymentBadge } from "@/modules/sales/components/StatusBadges"
 import { TotalsPanel } from "@/modules/sales/components/TotalsPanel"
 import { useAppSettings } from "@/modules/settings"
@@ -98,7 +98,7 @@ export default function PurchaseViewPage() {
             </SectionCard>
           )}
         </div>
-        <aside className="lg:sticky lg:top-20 lg:self-start"><SectionCard title={t("sales.summary")}><TotalsPanel totals={purchaseTotals(p)} paid={p.paidAmount ?? 0} /></SectionCard></aside>
+        <aside className="lg:sticky lg:top-20 lg:self-start"><SectionCard title={t("sales.summary")}><TotalsPanel totals={{ subTotal: p.subTotal ?? 0, discount: p.discountAmount ?? 0, tax: p.taxAmount ?? 0, grandTotal: p.grandTotal ?? 0 }} paid={p.paidAmount ?? 0} saved /></SectionCard></aside>
       </div>
     </>
   )

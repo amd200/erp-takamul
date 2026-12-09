@@ -1,6 +1,7 @@
+import { useState } from "react"
 import { PageBox } from "@/components/PageBox"
 import { Link, useParams } from "react-router-dom"
-import { ArrowLeft, FileText, Printer, Undo2 } from "lucide-react"
+import { ArrowLeft, DollarSign, FileText, Printer, Undo2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,7 +10,8 @@ import { Field, FieldLabel } from "@/components/ui/field"
 import { EmptyState } from "@/components/EmptyState"
 import { formatMoney } from "@/lib/format"
 import { useAppSettings } from "@/modules/settings"
-import { useReturns } from "../queries"
+import { useReturn } from "../queries"
+import { ReturnRefundsDialog } from "../components/ReturnRefundsDialog"
 import { usePrintReturn } from "../print/usePrintReturn"
 
 const box = "inner-box"
@@ -18,10 +20,11 @@ const box = "inner-box"
 export default function ReturnViewPage() {
   const { t } = useTranslation()
   const { id } = useParams()
-  const { data, isLoading } = useReturns()
+  const { data: r, isLoading } = useReturn(Number(id))
   const print = usePrintReturn()
-  const exempt = useAppSettings().taxSetting?.taxSetting === "Exempt"
-  const r = data?.find((x) => x.id === Number(id))
+  const [refunds, setRefunds] = useState(false)
+  const settings = useAppSettings()
+  const exempt = settings.taxSetting?.taxSetting === "Exempt"
 
   if (isLoading) return <div className="h-64 animate-pulse rounded-xl bg-muted" />
   if (!r) return <EmptyState icon={<Undo2 />} title={t("sales.notFound")} action={<Button asChild variant="outline"><Link to="/sales/returns">{t("viewDoc.backToReturns")}</Link></Button>} />
@@ -33,6 +36,7 @@ export default function ReturnViewPage() {
   return (
     <PageBox title={t("viewDoc.returnInvoice")}
       action={<div className="flex flex-wrap gap-2">
+        {settings.operationsTab?.allowViewInvoicePayments && <Button variant="outline" onClick={() => setRefunds(true)}><DollarSign size={16} />{t("sales.menu.payments")}</Button>}
         <Button variant="outline" disabled={print.isPending} onClick={() => print.mutate({ ret: r, paper: "a4" })}><FileText size={16} />{t("sales.actions.printA4")}</Button>
         <Button variant="outline" disabled={print.isPending} onClick={() => print.mutate({ ret: r, paper: "roll" })}><Printer size={16} />{t("sales.actions.printRoll")}</Button>
         <Button asChild variant="outline"><Link to="/sales/returns">{t("viewDoc.backToReturns")}<ArrowLeft size={16} /></Link></Button>
@@ -65,7 +69,7 @@ export default function ReturnViewPage() {
                   <div key={i} className={`grid grid-cols-1 items-center gap-3 rounded-xl border border-border bg-muted/40 p-4 md:rounded-none md:border-none md:bg-transparent md:p-2 ${cols}`}>
                     <div className="font-semibold">{l.productName}</div>
                     <span className="block rounded-md bg-muted px-3 py-2.5 text-center">{l.unitName || "-"}</span>
-                    <Input disabled className="text-center" value={(l.unitPrice ?? 0).toFixed(2)} />
+                    <Input disabled className="text-center" value={((l.unitPrice ?? 0) * (l.taxCalculation === 3 ? 1 + (l.taxPercentage ?? 0) / 100 : 1)).toFixed(2)} />
                     <Input disabled className="text-center" value={l.quantity} />
                     {!exempt && <div className="text-center font-medium">{money(total - tax)}</div>}
                     {!exempt && <div className="text-center font-medium text-orange-500">{money(tax)}</div>}
@@ -79,9 +83,20 @@ export default function ReturnViewPage() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className={`${box} lg:col-span-2`}>
-            <h2 className="mb-6 text-xl font-bold">{t("sales.refund")}</h2>
-            <div className="flex flex-col items-center gap-3 rounded-lg border border-border bg-muted/30 p-3 sm:flex-row">
-              <div className="w-full flex-1"><label className="mb-1 block text-xs text-muted-foreground">{t("viewDoc.amount")}</label><Input disabled value={r.refundedAmount ?? 0} /></div>
+            <h2 className="mb-6 text-xl font-bold">{t("sales.payments")}</h2>
+            <div className="space-y-4">
+              {/* One locked row per refund the server returns (same row as the A4 invoice); the total alone when it sends none. */}
+              {((r.payments?.length ?? 0) > 0 ? r.payments! : [{ id: 0, amount: r.refundedAmount ?? 0, treasuryName: null }]).map((p) => (
+                <div key={p.id} className="flex flex-col items-center gap-3 rounded-lg border border-border bg-muted/30 p-3 sm:flex-row">
+                  <div className="w-full flex-1">
+                    <div className="mb-1 hidden grid-cols-2 gap-3 text-xs text-muted-foreground sm:grid"><span>{t("sales.amount")}</span><span>{t("sales.treasury")}</span></div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <Input disabled value={p.amount} />
+                      <Input disabled value={p.treasuryName ?? ""} />
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
           <div className={box}>
@@ -103,6 +118,7 @@ export default function ReturnViewPage() {
           </div>
         </div>
       </div>
+      <ReturnRefundsDialog returnId={refunds ? r.id : null} onOpenChange={setRefunds} />
     </PageBox>
   )
 }
