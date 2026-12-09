@@ -3103,6 +3103,7 @@
     "branch": "Branch",
     "addNote": "Type a note",
     "addSupplier": "Add supplier",
+    "addItem": "Add item",
     "delete": "Delete",
     "notesCol": "Notes",
     "title": "Purchases screen",

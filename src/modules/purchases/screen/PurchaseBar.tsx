@@ -1,11 +1,12 @@
-import { useState } from "react"
-import { Check, Globe, Home, Maximize, Minimize, Moon, Sun } from "lucide-react"
+import { Check, Globe, Home, Moon, PackagePlus, Sun } from "lucide-react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { useAppSettings } from "@/modules/settings"
 import { LANGUAGES } from "@/shared/i18n"
+import { P } from "@/shared/permissions/permissions"
+import { Can } from "@/shared/permissions/usePermission"
 import { useTheme } from "@/shared/theme/ThemeProvider"
 
 const tool = "size-7 border-pos-purchase text-pos-purchase transition-colors hover:bg-pos-purchase hover:text-pos-purchase-foreground dark:border-border dark:text-foreground dark:hover:bg-muted dark:hover:text-foreground"
@@ -25,22 +26,16 @@ export function PurchaseBar({ invoiceNumber, shiftId }: { invoiceNumber: string;
   const { t, i18n } = useTranslation()
   const { resolved, setChoice } = useTheme()
   const beauty = useAppSettings().salonsTab?.beautyTheme === true
-  const [full, setFull] = useState(!!document.fullscreenElement)
-
-  const toggleFull = async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen()
-      else await document.documentElement.requestFullscreen()
-      setFull(!!document.fullscreenElement)
-    } catch { /* the browser may refuse; the screen works the same either way */ }
-  }
   const now = new Intl.DateTimeFormat(i18n.language, { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true, numberingSystem: "latn" }).format(new Date())
 
   return (
     <div className="relative flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1">
-          <Button type="button" variant="outline" size="icon" className={tool} aria-label={t("pos.fullscreen")} title={t("pos.fullscreen")} onClick={toggleFull}>{full ? <Minimize size={13} /> : <Maximize size={13} />}</Button>
+          {/* Opens the item form in a new tab so the purchase being typed here is not lost; the item search finds the new item right away. */}
+          <Can perm={P.products.add}>
+            <Button type="button" variant="outline" size="icon" className={tool} aria-label={t("pos3.addItem")} title={t("pos3.addItem")} onClick={() => window.open("/products/create", "_blank")}><PackagePlus size={13} /></Button>
+          </Can>
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button type="button" variant="outline" size="icon" className={tool} aria-label={t("topbar.language")}><Globe size={13} /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="start">
