@@ -5,6 +5,7 @@
   "description": "Takamul ERP desktop app",
   "main": "main.cjs",
   "dependencies": {
-    "electron-updater": "^6.6.2"
+    "electron-updater": "^6.6.2",
+    "hadoa-erp": "file:.."
   }
 }
