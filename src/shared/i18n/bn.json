@@ -480,7 +480,8 @@
     "customersList": "Grahokder talika",
     "suppliersList": "Sarborahokarider talika",
     "branchesList": "Sakha talika",
-    "warehousesList": "Gudam talika"
+    "warehousesList": "Gudam talika",
+    "dataSync": "Data sync"
   },
   "topbar": {
     "quickA4": "A4 chalan",
@@ -3732,5 +3733,41 @@
   },
   "reverseDiscount": {
     "overTotal": "ছাড় ইনভয়েসের মোটের বেশি হতে পারবে না"
+  },
+  "sync": {
+    "title": "Data sync",
+    "description": "Local device-er synchronization central server-er sathe dekhun ebong proyojone chalan",
+    "run": "Ekhoni sync korun",
+    "done": "Synchronization shompurno hoyeche",
+    "runFailed": "Synchronization chalano jayni",
+    "running": "Sync choleche",
+    "idle": "Bondho",
+    "pending": "Pathanor opekkhay change",
+    "oldestPending": "Shobcheye purono: {{date}}",
+    "lastSuccess": "Shesh shofol sync",
+    "never": "Ekhono hoyni",
+    "positions": "Pathano / noth",
+    "positionsHint": "Central theke paoa: {{received}}",
+    "history": "Sync-er itihash",
+    "started": "Shuru",
+    "completed": "Shesh",
+    "stage": "Dhap",
+    "error": "Truti",
+    "empty": "Kono synchronization run nei",
+    "emptyHint": "Run hole ekhane dekha jabe.",
+    "unavailableHint": "Ei pager jonno central server-er sathe shongjukto ekti local device proyojon.",
+    "statuses": {
+      "Succeeded": "Shofol",
+      "SucceededWithSkippedRows": "Kichu row bad diye shofol",
+      "Running": "Choleche",
+      "Failed": "Byartho",
+      "Conflict": "Shongharsho",
+      "Interrupted": "Bighno",
+      "Cancelled": "Batil"
+    },
+    "errorDetails": "Truti-r bibaron",
+    "copyError": "Truti copy korun",
+    "errorCopied": "Truti copy hoyeche",
+    "viewError": "Shompurno truti dekhun"
   }
 }

@@ -478,7 +478,8 @@
     "customersList": "قائمة العملاء",
     "suppliersList": "قائمة الموردين",
     "branchesList": "قائمة الفروع",
-    "warehousesList": "قائمة المخازن"
+    "warehousesList": "قائمة المخازن",
+    "dataSync": "مزامنة البيانات"
   },
   "soon": {
     "title": "قريبًا",
@@ -3734,5 +3735,41 @@
   },
   "reverseDiscount": {
     "overTotal": "لا يمكن أن يتجاوز الخصم إجمالي الفاتورة"
+  },
+  "sync": {
+    "title": "مزامنة البيانات",
+    "description": "متابعة مزامنة بيانات الجهاز المحلي مع السيرفر المركزي وتشغيلها عند الحاجة",
+    "run": "مزامنة الآن",
+    "done": "اكتملت المزامنة",
+    "runFailed": "تعذّر تنفيذ المزامنة",
+    "running": "قيد المزامنة",
+    "idle": "متوقفة",
+    "pending": "عمليات بانتظار الإرسال",
+    "oldestPending": "أقدمها منذ {{date}}",
+    "lastSuccess": "آخر مزامنة ناجحة",
+    "never": "لم تتم بعد",
+    "positions": "المرسل / المسجّل",
+    "positionsHint": "المستلم من المركزي: {{received}}",
+    "history": "سجل المزامنة",
+    "started": "البداية",
+    "completed": "النهاية",
+    "stage": "المرحلة",
+    "error": "الخطأ",
+    "empty": "لا توجد عمليات مزامنة",
+    "emptyHint": "ستظهر هنا عمليات المزامنة فور تنفيذها.",
+    "unavailableHint": "تتطلب هذه الصفحة جهازًا محليًا مرتبطًا ومتصلًا بالسيرفر المركزي.",
+    "statuses": {
+      "Succeeded": "ناجحة",
+      "SucceededWithSkippedRows": "ناجحة مع صفوف متجاوزة",
+      "Running": "قيد التنفيذ",
+      "Failed": "فاشلة",
+      "Conflict": "تعارض",
+      "Interrupted": "متقطعة",
+      "Cancelled": "ملغاة"
+    },
+    "errorDetails": "تفاصيل الخطأ",
+    "copyError": "نسخ الخطأ",
+    "errorCopied": "تم نسخ الخطأ",
+    "viewError": "عرض الخطأ كاملًا"
   }
 }

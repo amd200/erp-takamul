@@ -478,7 +478,8 @@
     "customersList": "Customers List",
     "suppliersList": "Suppliers List",
     "branchesList": "Branches List",
-    "warehousesList": "Warehouses List"
+    "warehousesList": "Warehouses List",
+    "dataSync": "Data sync"
   },
   "topbar": {
     "quickA4": "A4 invoice",
@@ -3734,5 +3735,41 @@
   },
   "reverseDiscount": {
     "overTotal": "The discount cannot exceed the invoice total"
+  },
+  "sync": {
+    "title": "Data sync",
+    "description": "Follow the local device's synchronization with the central server and run it when needed",
+    "run": "Sync now",
+    "done": "Synchronization completed",
+    "runFailed": "Could not run the synchronization",
+    "running": "Syncing",
+    "idle": "Idle",
+    "pending": "Changes waiting to be sent",
+    "oldestPending": "Oldest from {{date}}",
+    "lastSuccess": "Last successful sync",
+    "never": "Not yet",
+    "positions": "Sent / recorded",
+    "positionsHint": "Received from central: {{received}}",
+    "history": "Sync history",
+    "started": "Started",
+    "completed": "Finished",
+    "stage": "Stage",
+    "error": "Error",
+    "empty": "No synchronization runs",
+    "emptyHint": "Runs appear here as soon as they happen.",
+    "unavailableHint": "This page needs a linked local device that is connected to the central server.",
+    "statuses": {
+      "Succeeded": "Succeeded",
+      "SucceededWithSkippedRows": "Succeeded with skipped rows",
+      "Running": "Running",
+      "Failed": "Failed",
+      "Conflict": "Conflict",
+      "Interrupted": "Interrupted",
+      "Cancelled": "Cancelled"
+    },
+    "errorDetails": "Error details",
+    "copyError": "Copy error",
+    "errorCopied": "Error copied",
+    "viewError": "View the full error"
   }
 }
