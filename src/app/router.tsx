@@ -6,6 +6,7 @@ import { settingsRoutes } from "@/modules/settings/routes"
 import { reportRoutes } from "@/modules/reports/routes"
 import { partnerRoutes } from "@/modules/partners/routes"
 import { shiftRoutes } from "@/modules/shifts/routes"
+import { syncRoutes } from "@/modules/sync/routes"
 import { quoteRoutes } from "@/modules/quotes/routes"
 import { purchaseRoutes, purchaseScreenRoutes } from "@/modules/purchases/routes"
 import { branchRoutes } from "@/modules/branches/routes"
@@ -38,6 +39,7 @@ export const router = createBrowserRouter([{ errorElement: <RouteError />, child
       ...userRoutes,
       ...partnerRoutes,
       ...shiftRoutes,
+      ...syncRoutes,
       ...quoteRoutes,
       ...purchaseRoutes,
       ...branchRoutes,

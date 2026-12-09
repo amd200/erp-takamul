@@ -113,6 +113,7 @@ export const NAV: NavItem[] = [
     children: [
       { key: "siteSettings", to: "/settings/system" },
       { key: "salesSettings", to: "/settings/sales" },
+      { key: "dataSync", to: "/sync" },
     ],
   },
 ];

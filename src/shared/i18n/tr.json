@@ -478,7 +478,8 @@
     "customersList": "Müşteri Listesi",
     "suppliersList": "Tedarikçi Listesi",
     "branchesList": "Şube Listesi",
-    "warehousesList": "Depo Listesi"
+    "warehousesList": "Depo Listesi",
+    "dataSync": "Veri senkronizasyonu"
   },
   "topbar": {
     "quickA4": "A4 fatura",
@@ -3732,5 +3733,41 @@
   },
   "reverseDiscount": {
     "overTotal": "İndirim fatura toplamını aşamaz"
+  },
+  "sync": {
+    "title": "Veri senkronizasyonu",
+    "description": "Yerel cihazın merkezi sunucuyla senkronizasyonunu izleyin ve gerektiğinde çalıştırın",
+    "run": "Şimdi senkronize et",
+    "done": "Senkronizasyon tamamlandı",
+    "runFailed": "Senkronizasyon çalıştırılamadı",
+    "running": "Senkronize ediliyor",
+    "idle": "Beklemede",
+    "pending": "Gönderilmeyi bekleyen işlemler",
+    "oldestPending": "En eskisi: {{date}}",
+    "lastSuccess": "Son başarılı senkronizasyon",
+    "never": "Henüz yapılmadı",
+    "positions": "Gönderilen / kaydedilen",
+    "positionsHint": "Merkezden alınan: {{received}}",
+    "history": "Senkronizasyon geçmişi",
+    "started": "Başlangıç",
+    "completed": "Bitiş",
+    "stage": "Aşama",
+    "error": "Hata",
+    "empty": "Senkronizasyon çalışması yok",
+    "emptyHint": "Çalışmalar gerçekleştiği anda burada görünür.",
+    "unavailableHint": "Bu sayfa, merkezi sunucuya bağlı ve eşleştirilmiş bir yerel cihaz gerektirir.",
+    "statuses": {
+      "Succeeded": "Başarılı",
+      "SucceededWithSkippedRows": "Atlanan satırlarla başarılı",
+      "Running": "Çalışıyor",
+      "Failed": "Başarısız",
+      "Conflict": "Çakışma",
+      "Interrupted": "Kesildi",
+      "Cancelled": "İptal edildi"
+    },
+    "errorDetails": "Hata ayrıntıları",
+    "copyError": "Hatayı kopyala",
+    "errorCopied": "Hata kopyalandı",
+    "viewError": "Hatanın tamamını göster"
   }
 }

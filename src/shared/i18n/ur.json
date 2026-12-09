@@ -478,7 +478,8 @@
     "customersList": "گاہکوں کی فہرست",
     "suppliersList": "سپلائرز کی فہرست",
     "branchesList": "برانچز کی فہرست",
-    "warehousesList": "گوداموں کی فہرست"
+    "warehousesList": "گوداموں کی فہرست",
+    "dataSync": "ڈیٹا ہم آہنگی"
   },
   "topbar": {
     "quickA4": "A4 انوائس",
@@ -3732,5 +3733,41 @@
   },
   "reverseDiscount": {
     "overTotal": "رعایت انوائس کے کل سے زیادہ نہیں ہو سکتی"
+  },
+  "sync": {
+    "title": "ڈیٹا ہم آہنگی",
+    "description": "مقامی آلے کی مرکزی سرور کے ساتھ ہم آہنگی دیکھیں اور ضرورت پر چلائیں",
+    "run": "ابھی ہم آہنگ کریں",
+    "done": "ہم آہنگی مکمل ہو گئی",
+    "runFailed": "ہم آہنگی نہیں چل سکی",
+    "running": "ہم آہنگی جاری ہے",
+    "idle": "رکی ہوئی",
+    "pending": "بھیجے جانے کے منتظر اندراجات",
+    "oldestPending": "سب سے پرانا: {{date}}",
+    "lastSuccess": "آخری کامیاب ہم آہنگی",
+    "never": "ابھی تک نہیں ہوئی",
+    "positions": "بھیجا گیا / درج شدہ",
+    "positionsHint": "مرکز سے موصول: {{received}}",
+    "history": "ہم آہنگی کی تاریخ",
+    "started": "آغاز",
+    "completed": "اختتام",
+    "stage": "مرحلہ",
+    "error": "خرابی",
+    "empty": "ہم آہنگی کا کوئی عمل نہیں",
+    "emptyHint": "عمل ہوتے ہی یہاں نظر آئیں گے۔",
+    "unavailableHint": "اس صفحے کے لیے مرکزی سرور سے جڑا ہوا مقامی آلہ درکار ہے۔",
+    "statuses": {
+      "Succeeded": "کامیاب",
+      "SucceededWithSkippedRows": "چھوڑی گئی قطاروں کے ساتھ کامیاب",
+      "Running": "جاری",
+      "Failed": "ناکام",
+      "Conflict": "تصادم",
+      "Interrupted": "منقطع",
+      "Cancelled": "منسوخ"
+    },
+    "errorDetails": "خرابی کی تفصیل",
+    "copyError": "خرابی کاپی کریں",
+    "errorCopied": "خرابی کاپی ہو گئی",
+    "viewError": "پوری خرابی دیکھیں"
   }
 }
