@@ -17,7 +17,7 @@ import { useCustomers } from "@/modules/customers/queries"
 import { useEmployees } from "@/modules/employees/queries"
 import { useSuppliers } from "@/modules/suppliers/queries"
 import { useTreasuries } from "@/modules/treasuries/queries"
-import { Flag, Check, Section, Grid, Choice, useLabel, type FieldsProps } from "./fields"
+import { Flag, Check, Section, Grid, Choice, useLabel, type FieldsProps } from "../components/fields"
 import { A4Preview, AppearancePreview, BarcodePreview, RollPreview } from "./Previews"
 
 /** The fields of each sales-settings tab, in the order the current system shows them. Names are the server's. */
@@ -70,6 +70,7 @@ export function SaleScreenFields({ form: { control } }: FieldsProps) {
       <FormSelect control={control} name="salesScreenTab.sales2InvoiceType" numeric required label={label("sales2InvoiceType")}
         options={[{ value: "2", label: t("settings.o.sales2InvoiceType.2") }, { value: "1", label: t("settings.o.sales2InvoiceType.1") }]} />
       <Flag control={control} name="salesScreenTab.selectOrderTypeDuringSave" />
+      <Flag control={control} name="salesScreenTab.selectTableNumberDuringSalesOrder" />
       <Flag control={control} name="sales.enableReverseInvoiceDiscount" hint={t("settings.hint.enableReverseInvoiceDiscount")} />
       <Section title={t("settings.sec.customerOrders")}>
         <Flag control={control} name="salesScreenTab.selectTableNumberDuringSave" />

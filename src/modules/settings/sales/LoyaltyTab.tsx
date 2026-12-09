@@ -14,7 +14,7 @@ import { MultiPicker } from "@/components/form/MultiPicker"
 import { NumberText } from "@/components/form/FormFields"
 import { useCategories } from "@/modules/categories/queries"
 import { useAppSettings, useLoyaltyPoints, useSaveLoyalty } from "../queries"
-import { loyaltySchema, type LoyaltyValues } from "../schema"
+import { loyaltySchema, type LoyaltyValues } from "./schema"
 import { loyaltyFormOf } from "../service"
 import type { LoyaltyWorkingDay } from "../types"
 

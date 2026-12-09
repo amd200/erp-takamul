@@ -9,7 +9,7 @@ import { FormInput, FormSelect } from "@/components/form/FormFields"
 import { LANGUAGES } from "@/shared/i18n"
 import { usePrinterOptions } from "@/shared/printers/usePrinters"
 import { useAppSettings } from "../queries"
-import { Choice, Flag, useLabel, type FieldsProps } from "./fields"
+import { Choice, Flag, useLabel, type FieldsProps } from "../components/fields"
 
 /** The fields of each site-settings tab. Names are the server's. */
 const Grid = ({ children }: { children: React.ReactNode }) => <div className="grid grid-cols-1 gap-8 md:grid-cols-2">{children}</div>
@@ -98,11 +98,11 @@ export function EmailFields({ form: { control } }: FieldsProps) {
   const label = useLabel()
   return (
     <Grid>
-      <FormInput control={control} name="local.smtpHost" dir="ltr" label={label("smtpHost")} />
-      <FormInput control={control} name="local.smtpPort" type="number" required label={label("smtpPort")} />
-      <FormSelect control={control} name="local.smtpEncryption" label={label("smtpEncryption")} options={["None", "SSL", "TLS"].map((o) => ({ value: o, label: t(`settings.o.smtpEncryption.${o}`) }))} />
-      <FormInput control={control} name="local.smtpUser" dir="ltr" label={label("smtpUser")} />
-      <FormInput control={control} name="local.smtpPassword" type="password" dir="ltr" label={label("smtpPassword")} />
+      <FormInput control={control} name="email.smtpHost" dir="ltr" label={label("smtpHost")} />
+      <FormInput control={control} name="email.smtpPort" type="number" required label={label("smtpPort")} />
+      <FormSelect control={control} name="email.smtpEncryption" label={label("smtpEncryption")} options={["None", "SSL", "TLS"].map((o) => ({ value: o, label: t(`settings.o.smtpEncryption.${o}`) }))} />
+      <FormInput control={control} name="email.smtpUser" dir="ltr" label={label("smtpUser")} />
+      <FormInput control={control} name="email.smtpPassword" type="password" dir="ltr" label={label("smtpPassword")} />
     </Grid>
   )
 }

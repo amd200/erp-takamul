@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useAppSettings } from "@/modules/settings"
 import { usePosStore } from "../../store"
+import { NumberPromptDialog } from "../../shared/components/NumberPromptDialog"
 
 /** The names the server stores and prints; they are the same whatever language the screen is in. */
 const TYPES: { name: string; key: string; Icon: LucideIcon }[] = [
@@ -22,9 +23,14 @@ export function usePayStep(onContinue: () => void) {
   const sales = useAppSettings().salesScreenTab ?? {}
   const askType = sales.selectOrderTypeDuringSave === true
   const orderType = usePosStore((s) => s.orderType)
-  const [step, setStep] = useState<"type" | null>(null)
+  // Dine-in orders already carry a real table, so the number is asked only for the other order types.
+  const askTable = sales.selectTableNumberDuringSalesOrder === true && orderType !== "InDine"
+  const tableNumber = usePosStore((s) => s.tableNumber)
+  const [step, setStep] = useState<"type" | "table" | null>(null)
+  const { t } = useTranslation()
 
   const afterType = () => {
+    if (askTable) return setStep("table")
     setStep(null)
     onContinue()
   }
@@ -41,6 +47,12 @@ export function usePayStep(onContinue: () => void) {
         usePosStore.getState().setOrderTypeName(name)
         afterType()
       }} />
+      <NumberPromptDialog open={step === "table"} onOpenChange={(o) => !o && setStep(null)} title={t("pos.selectTableNumber")} initial={tableNumber}
+        onConfirm={(n) => {
+          usePosStore.getState().setTableNumber(n)
+          setStep(null)
+          onContinue()
+        }} />
     </>
   )
   return { start, dialog }

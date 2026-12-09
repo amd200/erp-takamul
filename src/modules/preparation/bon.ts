@@ -71,7 +71,7 @@ export function bonDoc(o: PrepOrder, opt: BonOptions): PrintDoc {
   const row = (ar: string, e: string, value: string) => (value ? `<tr><td class="lbl">${label(ar, e)}</td><td class="val sep">${esc(value)}</td></tr>` : "")
   const info = [
     row("رقم الخدمة", "Service Number", text(o.orderDeviceNumber)),
-    row("اسم الطاولة", "Table Name", text(o.tableNumber)),
+    row("رقم الطاولة", "Table Number", text(o.tableNumber)),
     opt.showCustomer ? row("اسم العميل", "Customer Name", text(o.customerName)) : "",
     opt.showInvoiceNumber ? row("رقم الفاتورة", "Invoice Number", o.orderNumber ?? String(o.id)) : "",
   ].join("")

@@ -1,13 +1,11 @@
 import { z } from "zod"
+import { count, group } from "../rules"
 
 /**
  * Validation only. A tab's form holds the server's own groups as GET /Settings sends them (see tabs.tsx), so only the
  * fields that have a rule are listed here; every group is loose, so the others pass through untouched.
  */
 const flag = z.boolean()
-const count = (min: number, max: number) =>
-  z.number({ error: "validation.number" }).int("validation.wholeNumber").min(min, { message: "validation.minValue" }).max(max, { message: "validation.maxValue" })
-const group = <T extends z.core.$ZodLooseShape>(shape: T) => z.looseObject(shape)
 
 export const generalSchema = z.object({ generalTab: group({ rowsPerPage: count(5, 100) }) })
 export const appearanceSchema = z.object({
@@ -22,14 +20,6 @@ export const barcodeSchema = z.object({
     barcodeCodeCharactersCount: count(1, 10), barcodeWeightStartPosition: count(1, 20), barcodeWeightCharactersCount: count(1, 10), barcodeDivideWeightBy: count(1, 100000),
   }),
 })
-export const languagesSchema = z.object({
-  languagesTab: group({}).refine((v) => Object.values(v).some(Boolean), { message: "validation.oneLanguage" }),
-})
-export const tobaccoSchema = z.object({ tobaccoFees: group({ tobaccoFees: z.number({ error: "validation.number" }).min(0, "validation.min0").max(100, "validation.percentMax") }) })
-export const emailSchema = z.object({ email: group({ smtpPort: count(1, 65535) }) })
-
-/** The mail server has no field on the server: this form only shows these defaults and is never saved. */
-export const emptyEmail = { email: { smtpHost: "smtp.office365.com", smtpPort: 587, smtpEncryption: "TLS", smtpUser: "invoices@takamul.sa", smtpPassword: "" } }
 
 /**
  * The loyalty program: GET|PUT /LoyaltyPoints (one record; 404 = none yet, so the defaults below are shown) plus the

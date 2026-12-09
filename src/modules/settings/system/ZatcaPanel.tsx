@@ -19,7 +19,7 @@ export function ZatcaPanel({ readOnly }: { readOnly: boolean }) {
       </div>
       {resend.data && (
         <p className="mt-3 rounded-lg bg-success-soft px-3 py-2 text-success" role="status">
-          {t("settings.resendResult", { total: resend.data.total, sent: resend.data.sent, failed: resend.data.failed })}
+          {t("settings.resendResult", { total: resend.data.totalCount ?? 0, sent: resend.data.successCount ?? 0, failed: resend.data.failedCount ?? 0 })}
         </p>
       )}
     </SectionCard>
