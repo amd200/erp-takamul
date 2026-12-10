@@ -65,12 +65,7 @@ export default function LoginPage() {
           </button>
         )}
 
-        <div className="flex items-center justify-between py-2 text-sm">
-          {/* The old screen's checkbox is not wired to anything either. */}
-          <label className="flex cursor-pointer items-center gap-2">
-            <input type="checkbox" className="size-4 rounded border-border accent-primary" />
-            <span className="text-muted-foreground">{t("login.remember")}</span>
-          </label>
+        <div className="flex items-center justify-end py-2 text-sm">
           <button type="button" onClick={() => nav("/forgot-password")} className="font-medium text-muted-foreground transition-colors hover:text-primary">
             {t("login.forgot")}
           </button>
