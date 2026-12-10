@@ -19,12 +19,14 @@ contextBridge.exposeInMainWorld("desktop", {
     /** The user chose to stay: the window stays open, and the next close asks again. */
     cancelClose: () => ipcRenderer.send("close-cancel"),
   },
-  /** Auto-update: a new version is downloaded and waiting for a restart (packaged app only). */
+  /** Auto-update (packaged app only): the state is null, or { status: "downloading" | "downloaded" | "error", version, percent }. */
   update: {
-    /** Runs `fn(version)` when an update has been downloaded; returns the unsubscribe function. */
-    onReady: (fn) => { const h = (_e, version) => fn(version); ipcRenderer.on("update-ready", h); return () => ipcRenderer.removeListener("update-ready", h) },
-    /** The version already downloaded before the web app started listening, or null. */
-    pending: () => ipcRenderer.invoke("update-pending"),
+    /** Runs `fn(state)` on every change; returns the unsubscribe function. */
+    onStatus: (fn) => { const h = (_e, state) => fn(state); ipcRenderer.on("update-status", h); return () => ipcRenderer.removeListener("update-status", h) },
+    /** The state reached before the web app started listening. */
+    status: () => ipcRenderer.invoke("update-state"),
+    /** After a failed download: tries again. */
+    retry: () => ipcRenderer.send("update-retry"),
     /** Closes the window (the backup on close still runs), then installs the update and starts the app again. */
     restart: () => ipcRenderer.send("update-restart"),
   },

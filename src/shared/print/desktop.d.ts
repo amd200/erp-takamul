@@ -1,4 +1,11 @@
 /** Provided by the desktop app's preload script (desktop/preload.cjs); absent in the browser. */
+interface DesktopUpdateState {
+  status: "downloading" | "downloaded" | "error"
+  version: string
+  /** Downloaded so far, 0-100. */
+  percent: number
+}
+
 interface Window {
   desktop?: {
     serverUrl: string
@@ -17,10 +24,12 @@ interface Window {
     }
     /** Auto-update of the packaged app (desktop/preload.cjs). */
     update: {
-      /** Runs `fn(version)` when an update has been downloaded; returns the unsubscribe function. */
-      onReady: (fn: (version: string) => void) => () => void
-      /** The version downloaded before the listener was added, or null. */
-      pending: () => Promise<string | null>
+      /** Runs `fn` on every change of the update state; returns the unsubscribe function. */
+      onStatus: (fn: (state: DesktopUpdateState | null) => void) => () => void
+      /** The state reached before the listener was added. */
+      status: () => Promise<DesktopUpdateState | null>
+      /** After a failed download: tries again. */
+      retry: () => void
       /** Closes the window (backup on close still runs), installs the update and starts the app again. */
       restart: () => void
     }

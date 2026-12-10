@@ -3743,7 +3743,11 @@
   },
   "desktopUpdate": {
     "title": "A new version is ready",
+    "downloading": "Downloading version {{version}} ({{percent}}%)",
     "ready": "Version {{version}} has been downloaded. Restart the app to install it.",
+    "failed": "The update could not be downloaded",
+    "failedHint": "Check the internet connection, then try again.",
+    "retry": "Try again",
     "restart": "Restart and update",
     "later": "Later"
   },

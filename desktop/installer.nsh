@@ -211,7 +211,7 @@ FunctionEnd
 !macroend
 
 ; Nothing was removed yet: when a file of the installed copy is held open, say which and stop here, instead of letting the
-; old uninstaller fail halfway with "error 2". A silent update gives up without a message and is tried again later.
+; old uninstaller fail halfway with "error 2". A silent update (on quit) gives up without a message and is tried again later.
 !macro takamulCheckLocks
   Push $0
   Push $1
@@ -367,6 +367,60 @@ FunctionEnd
   takamul_restore_done:
   Pop $1
   Pop $0
+!macroend
+
+; ---- "Restart and update" runs this installer with its window (--updated, not silent): only the progress bar is shown. ----
+; The install-mode page is answered from the installed copy (the folder page is skipped by electron-builder itself), and the
+; finish page is skipped too: the window closes by itself and the app starts again. A normal setup is not changed.
+!macro customInstallMode
+  ${if} ${isUpdated}
+    ${if} $hasPerMachineInstallation == "1"
+    ${andIf} $hasPerUserInstallation != "1"
+      StrCpy $isForceMachineInstall "1"
+    ${else}
+      StrCpy $isForceCurrentInstall "1"
+    ${endIf}
+  ${endIf}
+!macroend
+
+; An update installs into the folder it is already in. electron-builder's instFilesPre (not run by a silent setup) would add a
+; sub-folder with the app's name to a folder such as <Takamul>\app, so it is kept for a normal setup only.
+!macro customPageAfterChangeDir
+  !ifdef MUI_PAGE_CUSTOMFUNCTION_PRE
+    !undef MUI_PAGE_CUSTOMFUNCTION_PRE
+    Function TakamulInstFilesPre
+      ${ifNot} ${isUpdated}
+        Call instFilesPre
+      ${endIf}
+    FunctionEnd
+    !define MUI_PAGE_CUSTOMFUNCTION_PRE TakamulInstFilesPre
+  !endif
+!macroend
+
+; Replaces electron-builder's finish page with the same one, plus the skip for updates.
+!macro customFinishPage
+  Function TakamulRunApp
+    StrCpy $1 ""
+    ${if} ${isUpdated}
+      StrCpy $1 "--updated"
+    ${endIf}
+    ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" "$1"
+  FunctionEnd
+
+  Function TakamulFinishPre
+    ${if} ${isUpdated}
+      HideWindow
+      ${if} ${isForceRun}
+        Call TakamulRunApp
+      ${endIf}
+      Abort
+    ${endIf}
+  FunctionEnd
+
+  !define MUI_PAGE_CUSTOMFUNCTION_PRE TakamulFinishPre
+  !define MUI_FINISHPAGE_RUN
+  !define MUI_FINISHPAGE_RUN_FUNCTION TakamulRunApp
+  !insertmacro MUI_PAGE_FINISH
 !macroend
 
 !macro customInstall

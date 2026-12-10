@@ -3742,7 +3742,11 @@
   },
   "desktopUpdate": {
     "title": "Yeni sürüm hazır",
+    "downloading": "{{version}} sürümü indiriliyor ({{percent}}%)",
     "ready": "{{version}} sürümü indirildi. Yüklemek için uygulamayı yeniden başlatın.",
+    "failed": "Güncelleme indirilemedi",
+    "failedHint": "İnternet bağlantısını kontrol edip tekrar deneyin.",
+    "retry": "Tekrar dene",
     "restart": "Yeniden başlat ve güncelle",
     "later": "Daha sonra"
   },

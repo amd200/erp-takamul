@@ -75,18 +75,31 @@ function keepOnOrigin(origin) {
 }
 
 // Auto-update (electron-updater, GitHub Releases of the public takamul-erp-releases repo; see electron-builder.yml `publish`).
-// Packaged app only. Downloads in the background, tells the web app when it is ready (UpdateNotice), and otherwise installs when the app quits.
-// Every failure (offline, no release yet, GitHub down) is silent: the app never waits for it.
+// Packaged app only. Downloads in the background, shows the progress on the taskbar icon and in the web app (UpdateNotice),
+// and otherwise installs when the app quits. The app never waits for it. Failures are written to update.log in the user's data
+// folder; only a failed download is shown to the user (with a retry), a failed check (offline, no release yet) is not.
 // The channel is fixed when the installer is built (`npm run desktop:dist:beta` writes updateChannel into the packaged package.json).
 const { updateChannel } = require("./package.json")
-const UPDATE_CHECK_MS = 4 * 60 * 60 * 1000
+const UPDATE_FIRST_CHECK_MS = 5 * 1000
+const UPDATE_CHECK_MS = 30 * 60 * 1000
+const UPDATE_LOG_MAX = 256 * 1024
 let updater = null
-let updateReady = null // the downloaded version, waiting for a restart
+let updateState = null // null (nothing new) or { status: "downloading" | "downloaded" | "error", version, percent }
 let restartForUpdate = false // the user chose "restart and update": install once the window has closed (after the backup)
+let checkForUpdate = () => {}
+
+/** Appends one line to update.log; the previous log is kept as update.log.old once it grows too big. */
+function logUpdate(text) {
+  try {
+    const file = path.join(app.getPath("userData"), "update.log")
+    if (fs.existsSync(file) && fs.statSync(file).size > UPDATE_LOG_MAX) fs.renameSync(file, `${file}.old`)
+    fs.appendFileSync(file, `${new Date().toISOString()} ${app.getVersion()} ${text}\n`)
+  } catch { /* logging never breaks the app */ }
+}
 
 function startUpdates(getWindow) {
   if (!app.isPackaged || process.env.TAKAMUL_NO_UPDATE) return // never in development (`npm run desktop`)
-  try { updater = require("electron-updater").autoUpdater } catch { return } // not installed: run without updates
+  try { updater = require("electron-updater").autoUpdater } catch (e) { logUpdate(`electron-updater not loaded: ${e.message}`); return }
   updater.autoDownload = true
   updater.autoInstallOnAppQuit = true
   if (updateChannel === "beta") {
@@ -94,15 +107,41 @@ function startUpdates(getWindow) {
     updater.allowPrerelease = true // also sees a newer normal release (latest.yml)
     updater.allowDowngrade = false // after `channel`, whose setter turns it on
   }
-  updater.on("error", () => { /* offline or no release: try again at the next check */ })
-  updater.on("update-downloaded", (info) => {
-    updateReady = info.version
+
+  /** Remembers the state, tells the web app, and draws the green bar on the taskbar icon while downloading. */
+  const set = (state) => {
+    updateState = state
     const win = getWindow()
-    if (win && !win.isDestroyed()) win.webContents.send("update-ready", info.version)
+    if (!win || win.isDestroyed()) return
+    win.setProgressBar(state?.status === "downloading" ? Math.max(state.percent, 1) / 100 : -1)
+    win.webContents.send("update-status", state)
+  }
+  updater.on("update-available", (info) => set({ status: "downloading", version: info.version, percent: 0 }))
+  updater.on("update-not-available", () => set(null))
+  updater.on("download-progress", (p) => {
+    const percent = Math.floor(p.percent)
+    if (updateState?.status === "downloading" && percent !== updateState.percent) set({ ...updateState, percent })
   })
-  const check = () => { if (updateReady) return; try { updater.checkForUpdates().catch(() => {}) } catch { /* ignore */ } }
-  setTimeout(check, 30 * 1000) // not while the app is starting
-  setInterval(check, UPDATE_CHECK_MS)
+  updater.on("update-downloaded", (info) => set({ status: "downloaded", version: info.version, percent: 100 }))
+  updater.on("error", (e) => {
+    logUpdate(e?.stack || String(e))
+    if (updateState?.status === "downloading") set({ ...updateState, status: "error" })
+  })
+
+  const busy = () => updateState?.status === "downloading" || updateState?.status === "downloaded"
+  const run = () => {
+    // Both promises are caught: the failure itself arrives in the "error" event above.
+    try { updater.checkForUpdates().then((r) => r?.downloadPromise?.catch(() => {})).catch(() => {}) } catch (e) { logUpdate(String(e)) }
+  }
+  checkForUpdate = (retry) => {
+    if (retry) {
+      if (updateState?.status !== "error") return
+      set({ ...updateState, status: "downloading", percent: 0 })
+      run()
+    } else if (!busy()) run()
+  }
+  setTimeout(checkForUpdate, UPDATE_FIRST_CHECK_MS) // not while the app is starting
+  setInterval(checkForUpdate, UPDATE_CHECK_MS)
 }
 
 // The build time is written by `npm run desktop:build` (desktop/build.json) and shown in the window title, to tell which build is running.
@@ -155,8 +194,9 @@ app.whenReady().then(() => {
     ipcMain.on("close-cancel", () => { ackTimer = null; restartForUpdate = false })
 
     // Auto-update: see startUpdates. "Restart and update" closes the window the normal way, so the backup on close still runs first.
-    ipcMain.handle("update-pending", () => updateReady)
-    ipcMain.on("update-restart", () => { if (!updateReady) return; restartForUpdate = true; win.close() })
+    ipcMain.handle("update-state", () => updateState)
+    ipcMain.on("update-retry", () => checkForUpdate(true))
+    ipcMain.on("update-restart", () => { if (updateState?.status !== "downloaded") return; restartForUpdate = true; win.close() })
     startUpdates(() => win)
     win.webContents.on("render-process-gone", () => { allowClose = true })
     win.maximize()
@@ -171,6 +211,7 @@ app.whenReady().then(() => {
 })
 
 app.on("window-all-closed", () => {
-  if (restartForUpdate && updater) updater.quitAndInstall(true, true) // silent install, then start the app again
+  // Not silent: the installer shows its progress bar, closes by itself and starts the app again (installer.nsh).
+  if (restartForUpdate && updater) updater.quitAndInstall(false, true)
   else app.quit() // an update already downloaded installs now (autoInstallOnAppQuit), without starting the app again
 })

@@ -3741,7 +3741,11 @@
   },
   "desktopUpdate": {
     "title": "Notun version ready",
+    "downloading": "Version {{version}} download hocche ({{percent}}%)",
     "ready": "Version {{version}} download hoyeche. Install korte app restart korun.",
+    "failed": "Update download kora jayni",
+    "failedHint": "Internet connection check kore abar chesta korun.",
+    "retry": "Abar chesta korun",
     "restart": "Restart kore update korun",
     "later": "Pore"
   },
