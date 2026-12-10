@@ -47,8 +47,9 @@ export function BasicInfoSection({ branchField }: { branchField?: ReactNode }) {
             </div>
           </div>
         ) : (
-          <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
-            {category}
+          // A raw material has no category: the server's raw material DTO has no field for it.
+          <div className={rules.sells ? "grid gap-4 sm:col-span-2 sm:grid-cols-2" : "sm:col-span-2"}>
+            {rules.sells && category}
             <FormInput control={control} name="description" label={t("common.description")} placeholder={t("common.optional")} />
           </div>
         )}

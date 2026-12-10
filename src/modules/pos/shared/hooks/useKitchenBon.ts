@@ -89,6 +89,7 @@ export function useKitchenBon() {
       orderNumber: sale.result.data?.orderNumber ?? sale.orderNumber ?? null,
       orderTypeName: sale.orderTypeName,
       tableNumber: sale.result.data?.tableNumber ?? sale.tableNumber,
+      tableId: sale.tableId,
       salesOrderStartNumber: sale.result.data?.salesOrderStartNumber ?? null,
       customerName: sale.customerName,
       orderDeviceNumber: sale.orderDeviceNumber,

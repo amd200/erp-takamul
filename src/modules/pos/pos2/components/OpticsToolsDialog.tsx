@@ -89,7 +89,6 @@ function ExpensesTab() {
   const today = new Date().toLocaleDateString("sv")
   const rows = (data ?? []).filter((x) => (x.date ?? "").slice(0, 10) === today)
   const columns: Column<Expense>[] = [
-    { id: "name", header: t("expenses.colName"), cell: (x) => <span className="font-semibold">{x.name}</span> },
     { id: "treasury", header: t("expenses.treasury"), cell: (x) => x.treasuryName || "—" },
     { id: "item", header: t("expenses.item"), cell: (x) => x.itemName || "—" },
     { id: "amount", header: t("expenses.amount"), cell: (x) => <span className="tabular-nums">{formatMoney(x.amount ?? 0)}</span> },
@@ -106,7 +105,7 @@ function ExpensesTab() {
       </div>
       <ExpenseDialog open={dialogOpen} onOpenChange={setDialogOpen} expense={editing} />
       <ConfirmDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)} pending={del.isPending}
-        title={t("expenses.deleteTitle")} description={t("expenses.deleteBody", { name: toDelete?.name })}
+        title={t("expenses.deleteTitle")} description={t("expenses.deleteBody", { amount: formatMoney(toDelete?.amount ?? 0) })}
         onConfirm={() => toDelete && del.mutate(toDelete.id, { onSuccess: () => setToDelete(null) })} />
     </>
   )

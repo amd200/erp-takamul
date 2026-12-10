@@ -51,7 +51,7 @@ export const printInvoiceOf = (o: SalesOrderDto): PrintInvoice => ({
   },
   payments: o.payments ?? [],
   paid: o.totalPaid ?? 0,
-  startNumber: o.salesOrderStartNumber, deviceNumber: o.orderDeviceNumber, tableNumber: o.tableNumber,
+  startNumber: o.salesOrderStartNumber, deviceNumber: o.orderDeviceNumber, tableNumber: o.tableNumber, dineIn: o.orderType === "InDine",
   // Only a takeaway order prints its type, as the old system does.
   orderTypeName: o.orderType === "TakeAway" ? o.orderTypeName : null,
 })

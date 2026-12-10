@@ -9,6 +9,7 @@ import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTi
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { DatePicker } from "@/components/ui/date-picker"
 import { Input } from "@/components/ui/input"
+import { BalanceField } from "@/components/BalanceField"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { DataTable, type Column } from "@/components/DataTable"
 import { useTableSort } from "@/components/useTableSort"
@@ -40,7 +41,7 @@ export function ExpenseDialog({ open, onOpenChange, expense }: { open: boolean; 
     if (!open) return
     key.current = newIdempotencyKey()
     form.reset(expense
-      ? { name: expense.name ?? "", amount: expense.amount ?? 0, date: (expense.date ?? "").slice(0, 10), time: (expense.date ?? "").slice(11, 16) || nowTime(), treasuryId: expense.treasuryId ?? 0, itemId: expense.itemId ?? null, notes: expense.notes ?? "" }
+      ? { amount: expense.amount ?? 0, date: (expense.date ?? "").slice(0, 10), time: (expense.date ?? "").slice(11, 16) || nowTime(), treasuryId: expense.treasuryId ?? 0, itemId: expense.itemId ?? null, notes: expense.notes ?? "" }
       : emptyExpense())
   }, [open, expense, form])
 
@@ -54,11 +55,21 @@ export function ExpenseDialog({ open, onOpenChange, expense }: { open: boolean; 
   // Only a new expense is checked against the balance: an edited one is already counted in it.
   const treasury = treasuries.find((x) => x.id === treasuryId)
   const over = !expense && treasury?.currentBalance != null && (amount || 0) > treasury.currentBalance
+  const balance = treasury?.currentBalance ?? null
+  // An edited expense is already taken out of its own treasury, so its old amount goes back before the new one is taken.
+  const returned = expense && expense.treasuryId === treasuryId ? (expense.amount ?? 0) : 0
+  // Rounded to cents so float leftovers never show as "-0.00".
+  const balanceAfter = balance == null ? null : Math.round((balance + returned - Math.max(amount || 0, 0)) * 100) / 100 || 0
   const treasuryOptions = treasuries.map((x) => ({ value: String(x.id), label: `${x.name} — ${x.currentBalance == null ? "—" : formatMoney(x.currentBalance)}` }))
   // Stopped items stay selectable on the expense that already uses one.
   const itemOptions = items.filter((x) => x.isActive !== false || x.id === expense?.itemId).map((x) => ({ value: String(x.id), label: x.name ?? "" }))
   // The picked day and time are sent together in `date`, as local time (no zone), like the current system.
-  const submit = form.handleSubmit(({ time, ...data }) => !over && save.mutate({ id: expense?.id, data: { ...data, date: `${data.date}T${time}:00` }, key: key.current }, { onSuccess: () => onOpenChange(false), onError: renewIfReused(key) }))
+  // The server still wants a `name`; as in the current system it is the picked item's name (an old one is kept when no item is picked).
+  const submit = form.handleSubmit(({ time, ...data }) => {
+    if (over) return
+    const name = items.find((x) => x.id === data.itemId)?.name ?? expense?.name ?? ""
+    save.mutate({ id: expense?.id, data: { ...data, name, date: `${data.date}T${time}:00` }, key: key.current }, { onSuccess: () => onOpenChange(false), onError: renewIfReused(key) })
+  })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -68,7 +79,7 @@ export function ExpenseDialog({ open, onOpenChange, expense }: { open: boolean; 
           <form id="expense-form" onSubmit={submit} noValidate>
             <FieldGroup className="gap-4">
               {formBranch.show && <BranchSection value={formBranch.branchId} onChange={changeBranch} />}
-              <div className="grid gap-3 sm:grid-cols-4">
+              <div className="grid gap-3 sm:grid-cols-3">
                 <Controller control={form.control} name="date" render={({ field, fieldState }) => (
                   <Field data-invalid={!!fieldState.error}>
                     <FieldLabel htmlFor="expense-date">{t("common.date")}</FieldLabel>
@@ -83,13 +94,14 @@ export function ExpenseDialog({ open, onOpenChange, expense }: { open: boolean; 
                   </Field>
                 )} />
                 <FormSelect control={form.control} name="itemId" numeric label={t("expenses.item")} options={itemOptions} allowEmpty={t("expenses.noItem")} />
-                <FormInput control={form.control} name="notes" label={t("common.notes")} />
               </div>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-4">
                 <FormSelect control={form.control} name="treasuryId" numeric required label={t("expenses.treasury")} options={treasuryOptions} placeholder={t("expenses.pickTreasury")} />
+                <BalanceField label={t("expenses.treasuryBalance")} value={balance} />
                 <FormInput control={form.control} name="amount" type="number" required label={t("expenses.amount")} />
-                <FormTextarea control={form.control} name="name" label={t("expenses.name")} placeholder={t("expenses.namePlaceholder")} required />
+                <BalanceField label={t("expenses.balanceAfter")} value={balanceAfter} />
               </div>
+              <FormTextarea control={form.control} name="notes" label={t("common.notes")} />
               {over && <p className="text-sm text-destructive">{t("treasuries.errors.insufficient")}</p>}
             </FieldGroup>
           </form>
@@ -115,10 +127,9 @@ export default function ExpensesPage() {
   const [toDelete, setToDelete] = useState<Expense | null>(null)
   const open = (x: Expense | null) => { setEditing(x); setDialogOpen(true) }
 
-  // The same seven columns, in the same order, as the current system.
+  // The current system's columns, in its order, without the name.
   const columns: Column<Expense>[] = [
     { id: "date", sortable: true, header: t("expenses.colDate"), cell: (x) => (x.date ? formatDateTime(x.date, i18n.language) : "—") },
-    { id: "name", sortable: true, header: t("expenses.colName"), cell: (x) => <span className="font-semibold">{x.name}</span> },
     { id: "treasuryName", sortable: true, header: t("expenses.treasury"), cell: (x) => x.treasuryName || "—" },
     { id: "itemName", sortable: true, header: t("expenses.item"), cell: (x) => x.itemName || "—" },
     { id: "amount", sortable: true, header: t("expenses.amount"), cell: (x) => <span className="tabular-nums">{formatMoney(x.amount ?? 0)}</span> },
@@ -135,7 +146,7 @@ export default function ExpensesPage() {
       <DataTable rows={data} loading={isLoading} columns={columns} sort={sort} rowKey={(x) => x.id} empty={<EmptyState icon={<Wallet />} title={t("expenses.empty")} hint={t("expenses.emptyHint")} />} />
       <ExpenseDialog open={dialogOpen} onOpenChange={setDialogOpen} expense={editing} />
       <ConfirmDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)} pending={del.isPending}
-        title={t("expenses.deleteTitle")} description={t("expenses.deleteBody", { name: toDelete?.name })}
+        title={t("expenses.deleteTitle")} description={t("expenses.deleteBody", { amount: formatMoney(toDelete?.amount ?? 0) })}
         onConfirm={() => toDelete && del.mutate(toDelete.id, { onSuccess: () => setToDelete(null) })} />
     </>
   )

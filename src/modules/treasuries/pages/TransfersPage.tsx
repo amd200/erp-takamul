@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { DatePicker } from "@/components/ui/date-picker"
+import { BalanceField } from "@/components/BalanceField"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { DataTable, type Column } from "@/components/DataTable"
 import { useTableSort } from "@/components/useTableSort"
@@ -30,27 +31,31 @@ function TransferDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
   // One key per transfer being typed: a double click or a retry moves the money once.
   const key = useRef(newIdempotencyKey())
   const form = useForm<TransferForm>({ resolver: zodResolver(transferSchema), defaultValues: emptyTransfer() })
-  const [fromTreasuryId, amount] = useWatch({ control: form.control, name: ["fromTreasuryId", "amount"] })
-  const from = treasuries.find((x) => x.id === fromTreasuryId)
-  const over = from?.currentBalance != null && (amount || 0) > from.currentBalance
+  const [fromTreasuryId, toTreasuryId, amount] = useWatch({ control: form.control, name: ["fromTreasuryId", "toTreasuryId", "amount"] })
+  const balanceOf = (id: number) => treasuries.find((x) => x.id === id)?.currentBalance ?? null
+  const fromBalance = balanceOf(fromTreasuryId)
+  const over = fromBalance != null && (amount || 0) > fromBalance
   useEffect(() => { if (open) { form.reset(emptyTransfer()); key.current = newIdempotencyKey() } }, [open, form])
   const options = treasuries.map((x) => ({ value: String(x.id), label: `${x.name} — ${x.currentBalance == null ? "—" : formatMoney(x.currentBalance)}` }))
   const submit = form.handleSubmit((v) => !over && run.mutate({ ...v, key: key.current }, { onSuccess: () => onOpenChange(false), onError: renewIfReused(key) }))
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[900px]">
+      <DialogContent className="sm:max-w-[900px] lg:max-w-[min(1200px,calc(100%-2rem))]">
         <DialogHeader><DialogTitle>{t("treasuries.newTransfer")}</DialogTitle></DialogHeader>
         <DialogBody>
           <form id="transfer-form" onSubmit={submit} noValidate>
             <FieldGroup className="gap-4">
-              <FormSelect control={form.control} name="fromTreasuryId" numeric required label={t("treasuries.from")} options={options} />
-              <FormSelect control={form.control} name="toTreasuryId" numeric required label={t("treasuries.to")} options={options} />
-              <div className="grid grid-cols-2 gap-3">
+              <Controller control={form.control} name="date" render={({ field }) => (
+                <Field><FieldLabel htmlFor="tr-date">{t("common.date")}</FieldLabel><DatePicker id="tr-date" value={field.value} onChange={field.onChange} onBlur={field.onBlur} /></Field>
+              )} />
+              {/* One row on a desktop; it wraps by itself on narrower screens. */}
+              <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                <FormSelect control={form.control} name="fromTreasuryId" numeric required label={t("treasuries.from")} options={options} />
+                <BalanceField label={t("treasuries.treasuryBalance")} value={fromBalance} />
+                <FormSelect control={form.control} name="toTreasuryId" numeric required label={t("treasuries.to")} options={options} />
+                <BalanceField label={t("treasuries.treasuryBalance")} value={balanceOf(toTreasuryId)} />
                 <FormInput control={form.control} name="amount" type="number" required label={t("sales.amount")} />
-                <Controller control={form.control} name="date" render={({ field }) => (
-                  <Field><FieldLabel htmlFor="tr-date">{t("common.date")}</FieldLabel><DatePicker id="tr-date" value={field.value} onChange={field.onChange} onBlur={field.onBlur} /></Field>
-                )} />
               </div>
               {over && <p className="text-sm text-destructive">{t("treasuries.errors.insufficient")}</p>}
               <FormTextarea control={form.control} name="notes" label={t("common.notes")} />

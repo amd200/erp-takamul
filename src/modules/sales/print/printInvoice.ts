@@ -25,5 +25,7 @@ export type PrintInvoice = {
   startNumber?: number | null
   orderTypeName?: string | null
   tableNumber?: string | null
+  /** A dine-in order: its `tableNumber` is a real table, never a session number. */
+  dineIn?: boolean
   deviceNumber?: number | null
 }

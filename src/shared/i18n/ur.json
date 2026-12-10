@@ -1646,7 +1646,7 @@
       "selectOrderTypeDuringSave": "محفوظ کرتے وقت آرڈر کی قسم چنیں",
       "enableReverseInvoiceDiscount": "انوائس پر الٹی رعایت فعال کریں",
       "selectTableNumberDuringSave": "محفوظ کرتے وقت میز چنیں",
-      "selectTableNumberDuringSalesOrder": "آرڈر بھیجتے وقت میز نمبر چنیں",
+      "selectTableNumberDuringSalesOrder": "آرڈر بھیجتے وقت سیشن نمبر چنیں",
       "isQuantity": "آئٹم ترمیم میں مقدار کا ٹیب",
       "isPrice": "آئٹم ترمیم میں قیمت کا ٹیب",
       "isAddons": "آئٹم ترمیم میں اضافوں کا ٹیب",
@@ -2440,7 +2440,8 @@
       "insufficient": "اس خزانے میں کافی رقم نہیں۔",
       "same_treasury": "دو مختلف خزانے منتخب کریں۔",
       "has_movements": "نقل و حرکت والا خزانہ حذف نہیں ہو سکتا۔"
-    }
+    },
+    "treasuryBalance": "خزانے کا بیلنس"
   },
   "shifts": {
     "title": "شفٹیں",
@@ -2505,7 +2506,7 @@
     },
     "deviceNumber": "پیجر نمبر",
     "deviceNumberShort": "پیجر",
-    "selectTableNumber": "میز نمبر منتخب کریں",
+    "selectSessionNumber": "سیشن نمبر منتخب کریں",
     "tableNumber": "میز نمبر",
     "numberDone": "ہو گیا",
     "walkIn": "عام گاہک",
@@ -2617,6 +2618,7 @@
     "drawerOpened": "نقد دراز کھل گئی",
     "drawerFailed": "نقد دراز نہیں کھل سکی۔ یقینی بنائیں کہ QZ Tray اور پرنٹر چل رہے ہیں۔",
     "testPrint": "ٹیسٹ پرنٹ",
+    "downloadQzCert": "QZ Tray سرٹیفکیٹ ڈاؤن لوڈ کریں",
     "testPrintTitle": "پرنٹ ٹیسٹ صفحہ",
     "testPrintDone": "ٹیسٹ صفحہ پرنٹر کو بھیج دیا گیا۔",
     "testPrintFailed": "ٹیسٹ صفحہ پرنٹ نہیں ہو سکا۔ یقینی بنائیں کہ QZ Tray اور پرنٹر چل رہے ہیں۔",
@@ -2919,7 +2921,6 @@
   "expenses": {
     "subtitle": "اخراجات کی لین دین درج کریں اور دیکھیں",
     "colDate": "لین دین کی تاریخ",
-    "colName": "لین دین کا نام",
     "colNotes": "نوٹس",
     "colActions": "کارروائیاں",
     "noData": "کوئی ڈیٹا نہیں",
@@ -2927,8 +2928,6 @@
     "description": "خزانوں سے ادا کی گئی ہر چیز، جیسے کرایہ، تنخواہیں اور مرمت۔",
     "add": "خرچ شامل کریں",
     "edit": "خرچ میں ترمیم کریں",
-    "name": "تفصیل",
-    "namePlaceholder": "مثلاً اکتوبر کا بجلی کا بل",
     "amount": "رقم",
     "treasury": "خزانہ",
     "pickTreasury": "ایک خزانہ منتخب کریں",
@@ -2938,12 +2937,14 @@
     "thisMonth": "اس مہینے",
     "total": "کل اخراجات",
     "count": "اخراجات",
-    "search": "تفصیل، مد یا خزانے سے تلاش کریں",
+    "search": "مد یا خزانے سے تلاش کریں",
     "empty": "کوئی خرچ نہیں",
     "emptyHint": "خزانے سے نکالنے کے لیے اپنا پہلا خرچ درج کریں۔",
     "deleteTitle": "خرچ حذف کریں",
-    "deleteBody": "خرچ \"{{name}}\" حذف ہو جائے گا اور اس کی رقم خزانے میں واپس چلی جائے گی۔",
-    "time": "وقت"
+    "deleteBody": "{{amount}} کا خرچ حذف ہو جائے گا اور اس کی رقم خزانے میں واپس چلی جائے گی۔",
+    "time": "وقت",
+    "treasuryBalance": "خزانے کا بیلنس",
+    "balanceAfter": "خرچ کے بعد بیلنس"
   },
   "expenseItems": {
     "title": "اخراجات کی مدیں",

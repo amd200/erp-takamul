@@ -16,6 +16,8 @@ export type PrepOrder = {
   orderType?: string | null
   orderTypeName?: string | null
   tableNumber?: string | null
+  /** The dining table of a dine-in order. */
+  tableId?: number | null
   /** The running number of the order on the day, shown big on the ticket. */
   salesOrderStartNumber?: string | number | null
   customerName?: string | null

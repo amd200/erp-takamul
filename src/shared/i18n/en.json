@@ -1646,7 +1646,7 @@
       "selectOrderTypeDuringSave": "Pick order type when saving",
       "enableReverseInvoiceDiscount": "Enable reverse invoice discount",
       "selectTableNumberDuringSave": "Pick table when saving",
-      "selectTableNumberDuringSalesOrder": "Pick table number when sending an order",
+      "selectTableNumberDuringSalesOrder": "Pick session number when sending an order",
       "isQuantity": "Quantity tab in item edit",
       "isPrice": "Price tab in item edit",
       "isAddons": "Add-ons tab in item edit",
@@ -2440,7 +2440,8 @@
       "insufficient": "Not enough in this treasury.",
       "same_treasury": "Choose two different treasuries.",
       "has_movements": "A treasury with movements can't be deleted."
-    }
+    },
+    "treasuryBalance": "Treasury balance"
   },
   "shifts": {
     "title": "Shifts",
@@ -2505,7 +2506,7 @@
     },
     "deviceNumber": "Pager number",
     "deviceNumberShort": "Pager",
-    "selectTableNumber": "Select Table Number",
+    "selectSessionNumber": "Select Session Number",
     "tableNumber": "Table number",
     "numberDone": "Done",
     "walkIn": "Walk-in customer",
@@ -2617,6 +2618,7 @@
     "drawerOpened": "Cash drawer opened",
     "drawerFailed": "Unable to open the cash drawer. Make sure QZ Tray and the printer are running.",
     "testPrint": "Test print",
+    "downloadQzCert": "Download QZ Tray certificate",
     "testPrintTitle": "Print test page",
     "testPrintDone": "Test page sent to the printer.",
     "testPrintFailed": "Unable to print the test page. Make sure QZ Tray and the printer are running.",
@@ -2919,7 +2921,6 @@
   "expenses": {
     "subtitle": "Record and view expense transactions",
     "colDate": "Transaction date",
-    "colName": "Transaction name",
     "colNotes": "Notes",
     "colActions": "Actions",
     "noData": "No data",
@@ -2927,8 +2928,6 @@
     "description": "Everything paid out of the treasuries, such as rent, salaries and maintenance.",
     "add": "Add expense",
     "edit": "Edit expense",
-    "name": "Description",
-    "namePlaceholder": "e.g. October electricity bill",
     "amount": "Amount",
     "treasury": "Treasury",
     "pickTreasury": "Pick a treasury",
@@ -2938,12 +2937,14 @@
     "thisMonth": "This month",
     "total": "Total expenses",
     "count": "Expenses",
-    "search": "Search by description, item or treasury",
+    "search": "Search by item or treasury",
     "empty": "No expenses",
     "emptyHint": "Record your first expense to take it out of a treasury.",
     "deleteTitle": "Delete expense",
-    "deleteBody": "The expense \"{{name}}\" will be deleted and its amount returned to the treasury.",
-    "time": "Time"
+    "deleteBody": "The expense of {{amount}} will be deleted and its amount returned to the treasury.",
+    "time": "Time",
+    "treasuryBalance": "Treasury balance",
+    "balanceAfter": "Balance after expense"
   },
   "expenseItems": {
     "title": "Expense items",

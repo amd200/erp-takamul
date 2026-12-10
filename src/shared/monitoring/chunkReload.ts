@@ -3,7 +3,7 @@ const WINDOW_MS = 30_000
 
 /** A lazy page chunk that no longer exists on the server (a new build was deployed). */
 export const isChunkError = (e: unknown) =>
-  /dynamically imported module|Importing a module script failed|error loading dynamically|ChunkLoadError/i.test(
+  /dynamically imported module|Importing a module script failed|error loading dynamically|ChunkLoadError|Unable to preload CSS|not a valid JavaScript MIME type/i.test(
     String((e as Error)?.message ?? e),
   )
 

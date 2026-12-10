@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useAppSettings } from "@/modules/settings"
 import { usePosStore } from "../../store"
-import { NumberPromptDialog } from "../../shared/components/NumberPromptDialog"
+import { SessionNumberDialog } from "./SessionNumberDialog"
 
 /** The names the server stores and prints; they are the same whatever language the screen is in. */
 const TYPES: { name: string; key: string; Icon: LucideIcon }[] = [
@@ -16,21 +16,20 @@ const TYPES: { name: string; key: string; Icon: LucideIcon }[] = [
 
 /**
  * What the cashier is asked right before paying, when the branch turns it on: the order type label (takeaway sales
- * only; it shows on the printed invoice and does not change the sale). The current POS does not ask for a table here.
+ * only; it shows on the printed invoice and does not change the sale). The session number is asked here too.
  * `start` is called by the pay button; it asks what is needed, then calls `onContinue` (or goes straight on).
  */
 export function usePayStep(onContinue: () => void) {
   const sales = useAppSettings().salesScreenTab ?? {}
   const askType = sales.selectOrderTypeDuringSave === true
   const orderType = usePosStore((s) => s.orderType)
-  // Dine-in orders already carry a real table, so the number is asked only for the other order types.
-  const askTable = sales.selectTableNumberDuringSalesOrder === true && orderType !== "InDine"
+  // Dine-in orders already carry a real table, so the session number (sent as `tableNumber`) is asked only for the others.
+  const askSession = sales.selectTableNumberDuringSalesOrder === true && orderType !== "InDine"
   const tableNumber = usePosStore((s) => s.tableNumber)
-  const [step, setStep] = useState<"type" | "table" | null>(null)
-  const { t } = useTranslation()
+  const [step, setStep] = useState<"type" | "session" | null>(null)
 
   const afterType = () => {
-    if (askTable) return setStep("table")
+    if (askSession) return setStep("session")
     setStep(null)
     onContinue()
   }
@@ -47,7 +46,7 @@ export function usePayStep(onContinue: () => void) {
         usePosStore.getState().setOrderTypeName(name)
         afterType()
       }} />
-      <NumberPromptDialog open={step === "table"} onOpenChange={(o) => !o && setStep(null)} title={t("pos.selectTableNumber")} initial={tableNumber}
+      <SessionNumberDialog open={step === "session"} onOpenChange={(o) => !o && setStep(null)} initial={tableNumber}
         onConfirm={(n) => {
           usePosStore.getState().setTableNumber(n)
           setStep(null)

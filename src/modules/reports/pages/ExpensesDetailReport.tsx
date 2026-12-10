@@ -50,14 +50,14 @@ export default function ExpensesDetailReport() {
         { id: "treasury", header: t("reports.treasury"), cell: (r) => r.treasuryName },
         { id: "amount", header: t("reports.amount"), cell: (r) => <span className="text-sm font-bold text-red-500">{money(r.amount)}</span> },
         { id: "item", header: t("reports.item"), cell: (r) => <span className="font-medium text-primary">{r.itemName || "-"}</span> },
-        { id: "notes", header: t("reports.statement"), cell: (r) => r.notes },
+        { id: "notes", header: t("expenses.colNotes"), cell: (r) => r.notes },
       ]}
       outColumns={[
         { header: t("reports.operation_date"), value: (r) => formatDateTime(r.date, i18n.language) },
         { header: t("reports.treasury"), value: (r) => r.treasuryName },
         { header: t("reports.amount"), value: (r) => money(r.amount) },
         { header: t("reports.item"), value: (r) => r.itemName || "-" },
-        { header: t("reports.statement"), value: (r) => r.notes },
+        { header: t("expenses.colNotes"), value: (r) => r.notes },
       ]} />
   )
 }
