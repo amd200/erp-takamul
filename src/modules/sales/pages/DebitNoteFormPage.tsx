@@ -35,6 +35,7 @@ export default function DebitNoteFormPage() {
   const { data: inv } = useInvoice(invoiceId || undefined);
   const { data: treasuries = [] } = useTreasuries();
   const vault = useAppSettings().sales?.defaultSalesVault;
+  const taxInclusive = useAppSettings().sales?.enableReverseInvoiceDiscount === true;
   const create = useCreateDebitNote();
   // One key for this note, so a double click or a retry saves it once.
   const key = useRef(newIdempotencyKey());
@@ -44,7 +45,10 @@ export default function DebitNoteFormPage() {
   });
   const payments = useFieldArray({ control: form.control, name: "payments" });
   const [lines, pays] = useWatch({ control: form.control, name: ["lines", "payments"] });
-  const totals = invoiceTotals(lines, "value", 0);
+  // The invoice's own discount is not in its items: it is what is missing between the items' total and the saved total.
+  const itemsTotal = invoiceTotals((inv?.items ?? []).map((d) => editorLineOf(d, taxInclusive)), "value", 0, taxInclusive).grandTotal;
+  const invoiceDiscountPercent = inv && itemsTotal > 0 && (inv.grandTotal ?? itemsTotal) < itemsTotal ? (1 - (inv.grandTotal ?? 0) / itemsTotal) * 100 : 0;
+  const totals = invoiceTotals(lines, "percent", invoiceDiscountPercent, taxInclusive);
   const paid = paidOf(pays.map((p) => ({ amount: p.amount || 0 })));
   const remaining = Math.max(0, Math.round((totals.grandTotal - paid) * 100) / 100);
   const overpaid = paid > totals.grandTotal + 0.005;
@@ -52,7 +56,7 @@ export default function DebitNoteFormPage() {
 
   // The items start as the invoice's.
   useEffect(() => {
-    if (inv && form.getValues("lines").length === 0) form.setValue("lines", (inv.items ?? []).map((d) => editorLineOf(d)));
+    if (inv && form.getValues("lines").length === 0) form.setValue("lines", (inv.items ?? []).map((d) => editorLineOf(d, taxInclusive)));
   }, [inv, form]);
   useEffect(() => {
     form.setValue("invoiceId", invoiceId);
