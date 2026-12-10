@@ -131,7 +131,7 @@ export default function InvoiceFormPage() {
 
         <SectionCard title={t("sales.invoiceDetails")}>
           <h3 className="mb-4 text-sm font-semibold text-muted-foreground">{t("sales.itemsList")}</h3>
-          <LinesEditor />
+          <LinesEditor quickAdd />
         </SectionCard>
 
         <section className="rounded-xl border border-border bg-background p-6">

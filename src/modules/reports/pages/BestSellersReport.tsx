@@ -1,8 +1,7 @@
-import { TrendingUp } from "lucide-react";
 import { useTranslation } from "react-i18next"
 import { formatDay } from "@/lib/format";
 import { currentBranchId } from "@/shared/auth/currentBranchId";
-import { topSelling } from "../service";
+import { topSelling, topSellingAll } from "../service";
 import type { TopSellingRow } from "../types";
 import { money } from "../output";
 import { PagedReport } from "../components/PagedReport";
@@ -14,9 +13,9 @@ export default function BestSellersReport() {
     <PagedReport<TopSellingRow, Awaited<ReturnType<typeof topSelling>>>
       id="best-sellers"
       title={t("reports.top_selling_product_report")}
-      icon={TrendingUp}
       filterText={(a) => `${t("reports.from")}: ${formatDay(a.from, i18n.language)} | ${t("reports.to")}: ${formatDay(a.to, i18n.language)}`}
       read={(a, page, size, s) => topSelling({ branchid: currentBranchId(), from: a.from, to: a.to, Page: page, PageSize: size, SortBy: s.key, SortDescending: s.desc })}
+      readAll={(a, s) => topSellingAll({ branchid: currentBranchId(), from: a.from, to: a.to, SortBy: s.key, SortDescending: s.desc })}
       rowsOf={(r) => (Array.isArray(r) ? [] : r.items)}
       totalOf={(r) => (Array.isArray(r) ? 0 : r.totalCount)}
       rowKey={(r) => r.productId}

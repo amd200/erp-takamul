@@ -2193,7 +2193,11 @@
     "total_purchases_operations": "Toplam Alış İşlemleri",
     "total_quantity": "Toplam Miktar",
     "unit": "Birim",
-    "order_number": "Sipariş numarası"
+    "order_number": "Sipariş numarası",
+    "quarter_1": "Birinci çeyrek",
+    "quarter_2": "İkinci çeyrek",
+    "quarter_3": "Üçüncü çeyrek",
+    "quarter_4": "Dördüncü çeyrek"
   },
   "auth": {
     "loginTitle": "Giriş yap",
@@ -2938,7 +2942,8 @@
     "empty": "Gider yok",
     "emptyHint": "Bir kasadan çıkarmak için ilk giderinizi kaydedin.",
     "deleteTitle": "Gideri sil",
-    "deleteBody": "\"{{name}}\" gideri silinecek ve tutarı kasaya iade edilecek."
+    "deleteBody": "\"{{name}}\" gideri silinecek ve tutarı kasaya iade edilecek.",
+    "time": "Saat"
   },
   "expenseItems": {
     "title": "Gider kalemleri",
@@ -3065,7 +3070,8 @@
       "noTax": "Her ürün için vergiyi seçin."
     },
     "clearTitle": "Faturayı temizle",
-    "clearBody": "Mevcut alış faturasındaki tüm ürünler ve indirim kaldırılacak."
+    "clearBody": "Mevcut alış faturasındaki tüm ürünler ve indirim kaldırılacak.",
+    "addItem": "Yeni ürün"
   },
   "pos4": {
     "branchName": "Şube Adı",

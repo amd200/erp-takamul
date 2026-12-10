@@ -33,6 +33,12 @@ export function bonLines(cart: CartLine[], original: CartLine[]): { lines: CartL
   return added.length ? { lines: added, amended: false } : null
 }
 
+/**
+ * "محلي": a table order, or a sale the cashier marked محلي before paying. The cashier's preparation ticket button shows
+ * for these only. The label picked before paying wins over the order type, as on the ticket itself.
+ */
+export const isLocalOrder = (o: SalesOrderDto) => ["محلي", "InDine"].includes(o.orderTypeName || o.orderType || "")
+
 export type BonSale = {
   cart: CartLine[]
   /** The lines the open order already had (adding to a dine-in order); empty for a new sale. */

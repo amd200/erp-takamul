@@ -1,11 +1,11 @@
 import { useState } from "react"
-import { DollarSign, Receipt, Users } from "lucide-react"
+import { DollarSign, Receipt } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { formatDateTime, formatDay } from "@/lib/format"
 import { useEmployees } from "@/modules/employees/queries"
 import { fullName } from "@/modules/employees/types"
 import { currentBranchId } from "@/shared/auth/currentBranchId"
-import { employeeSales } from "../service"
+import { employeeSales, employeeSalesAll } from "../service"
 import type { EmployeeSaleRow } from "../types"
 import { money } from "../output"
 import { PagedReport } from "../components/PagedReport"
@@ -27,14 +27,15 @@ export default function EmployeeSalesReport() {
   )
   return (
     <PagedReport<EmployeeSaleRow, Awaited<ReturnType<typeof employeeSales>>>
-      id="employee-sales" title={t("reports.employee_sales_report")} icon={Users} extra={filter} dep={applied} defaultSort={{ key: "orderDate", desc: true }}
+      id="employee-sales" title={t("reports.employee_sales_report")} extra={filter} dep={applied} defaultSort={{ key: "orderDate", desc: true }}
       onSearch={() => setApplied(employee)} onClear={() => { setEmployee(ALL); setApplied(ALL) }}
       filterText={(a) => `${t("reports.employee")}: ${name} | ${t("reports.from")}: ${day(a.from)} | ${t("reports.to")}: ${day(a.to)}`}
       read={(a, page, size, s) => employeeSales({ branchid: currentBranchId(), From: a.from, To: a.to, EmployeeId: applied === ALL ? undefined : applied, Page: page, PageSize: size, SortBy: s.key, SortDescending: s.desc })}
+      readAll={(a, s) => employeeSalesAll({ branchid: currentBranchId(), From: a.from, To: a.to, EmployeeId: applied === ALL ? undefined : applied, SortBy: s.key, SortDescending: s.desc })}
       rowsOf={(r) => r.items} totalOf={(r) => r.totalCount} rowKey={(r, i) => `${r.orderNumber}-${i}`}
       cards={(r) => [
         { title: t("reports.total_invoices"), value: (r?.totalInvoices ?? 0).toLocaleString("en-US"), color: "blue", icon: Receipt },
-        { title: t("reports.total_sales"), value: money(r?.totalSales), suffix: sar, color: "teal", icon: DollarSign },
+        { title: t("reports.total_sales"), value: money(r?.totalSales), suffix: sar, color: "teal", icon: DollarSign, main: true },
       ]}
       columns={[
         { id: "employeeName", header: t("reports.employee_name"), cell: (r) => <span className="whitespace-nowrap">{r.employeeName}</span> },

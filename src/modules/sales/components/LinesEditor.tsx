@@ -38,7 +38,7 @@ const Caption = ({ children }: { children: string }) => <span className="mb-1 bl
  * the invoice (same item and unit) raises its quantity instead of adding a second row.
  * `simple` leaves the category discount out of the product picker (a quotation has none).
  */
-export function LinesEditor({ purchase, simple }: { purchase?: boolean; simple?: boolean }) {
+export function LinesEditor({ purchase, simple, quickAdd }: { purchase?: boolean; simple?: boolean; quickAdd?: boolean }) {
   const { t } = useTranslation();
   const { control, getValues, setValue } = useFormContext<LinesForm>();
   const { errors } = useFormState({ control, name: "lines" });
@@ -86,7 +86,7 @@ export function LinesEditor({ purchase, simple }: { purchase?: boolean; simple?:
     <div className="flex flex-col gap-4">
       <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <ProductPicker onAdd={add} purchase={purchase} noCategoryDiscount={simple} />
+          <ProductPicker onAdd={add} purchase={purchase} noCategoryDiscount={simple} quickAdd={quickAdd} />
         </div>
       </div>
 

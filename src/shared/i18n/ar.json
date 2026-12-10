@@ -2193,7 +2193,11 @@
     "total_purchases_operations": "عدد عمليات المشتريات",
     "total_quantity": "إجمالي الكمية",
     "unit": "الوحدة",
-    "order_number": "رقم الطلب"
+    "order_number": "رقم الطلب",
+    "quarter_1": "الربع الأول",
+    "quarter_2": "الربع الثاني",
+    "quarter_3": "الربع الثالث",
+    "quarter_4": "الربع الرابع"
   },
   "auth": {
     "loginTitle": "تسجيل الدخول",
@@ -2938,7 +2942,8 @@
     "empty": "لا يوجد مصروفات",
     "emptyHint": "سجّل أول مصروف ليُخصم من الخزينة.",
     "deleteTitle": "حذف المصروف",
-    "deleteBody": "سيُحذف المصروف «{{name}}» ويرجع مبلغه للخزينة."
+    "deleteBody": "سيُحذف المصروف «{{name}}» ويرجع مبلغه للخزينة.",
+    "time": "الوقت"
   },
   "expenseItems": {
     "title": "البنود",

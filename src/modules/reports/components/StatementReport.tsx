@@ -1,10 +1,10 @@
 import { useState } from "react"
-import { Banknote, Users, Wallet } from "lucide-react"
+import { Banknote, Wallet } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { formatDateTime, formatDay } from "@/lib/format"
 import { useCustomers } from "@/modules/customers/queries"
 import { useSuppliers } from "@/modules/suppliers/queries"
-import { customerStatement, supplierStatement } from "../service"
+import { customerStatement, customerStatementAll, supplierStatement, supplierStatementAll } from "../service"
 import type { StatementRow } from "../types"
 import { money } from "../output"
 import { PagedReport } from "./PagedReport"
@@ -32,21 +32,26 @@ export function StatementReport({ party }: { party: "customer" | "supplier" }) {
       <SelectFilter label={t("reports.operation_type")} value={type} onChange={setType} options={types} placeholder={t("reports.select_type")} all />
     </>
   )
+  const typeParam = applied.type === ALL ? undefined : applied.type
   return (
     <PagedReport<StatementRow, Awaited<ReturnType<typeof customerStatement>>>
-      id={customer ? "customer-statement" : "supplier-statement"} title={t(customer ? "reports.customer_account_statement" : "reports.supplier_account_statement")} icon={Users}
+      id={customer ? "customer-statement" : "supplier-statement"} title={t(customer ? "reports.customer_account_statement" : "reports.supplier_account_statement")}
       extra={extra} dep={applied} enabled={!!applied.id}
       onSearch={() => setApplied({ id, type })} onClear={() => { setId(""); setType(ALL); setApplied({ id: "", type: ALL }) }}
       filterText={(a) => `${t(customer ? "reports.customer_name" : "reports.supplier_name")}: ${name} | ${t("reports.from")}: ${formatDay(a.from, i18n.language)} | ${t("reports.to")}: ${formatDay(a.to, i18n.language)}`}
       read={(a, page, size) => {
-        const p = { from: a.from, to: a.to, Page: page, PageSize: size, type: applied.type === ALL ? undefined : applied.type }
+        const p = { from: a.from, to: a.to, Page: page, PageSize: size, type: typeParam }
         return customer ? customerStatement({ ...p, customerId: applied.id }) : supplierStatement({ ...p, supplierId: applied.id })
       }}
-      rowsOf={(r) => r.items} totalOf={(r) => r.totalCount} rowKey={(r, i) => `${r.reference}-${i}`} exportAll
+      rowsOf={(r) => r.items} totalOf={(r) => r.totalCount} rowKey={(r, i) => `${r.reference}-${i}`}
+      readAll={(a) => {
+        const p = { from: a.from, to: a.to, type: typeParam }
+        return customer ? customerStatementAll({ ...p, customerId: applied.id }) : supplierStatementAll({ ...p, supplierId: applied.id })
+      }}
       cards={(r) => [
         { title: t("reports.total_debtor"), value: money(r?.totalDebit), suffix: sar, icon: Wallet, color: "orange" },
         { title: t(customer ? "reports.total_collections" : "reports.total_payments"), value: money(r?.totalCredit), suffix: sar, icon: Banknote, color: "teal" },
-        { title: t("reports.total_debit"), value: money(r?.closingBalance), suffix: sar, icon: Wallet, color: "blue" },
+        { title: t("reports.total_debit"), value: money(r?.closingBalance), suffix: sar, icon: Wallet, color: "blue", main: true },
       ]}
       columns={[
         { id: "date", header: t("reports.date"), cell: (r) => <span className="text-sm whitespace-nowrap">{formatDateTime(r.date, i18n.language)}</span> },

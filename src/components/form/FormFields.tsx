@@ -114,7 +114,7 @@ export function FormInput<T extends FieldValues>({
   )
 }
 
-export function FormTextarea<T extends FieldValues>({ control, name, label, description, className, placeholder, readOnly }: Base<T> & { placeholder?: string; readOnly?: boolean }) {
+export function FormTextarea<T extends FieldValues>({ control, name, label, description, required, className, placeholder, readOnly }: Base<T> & { placeholder?: string; readOnly?: boolean }) {
   const err = useErrorText()
   return (
     <Controller
@@ -122,7 +122,7 @@ export function FormTextarea<T extends FieldValues>({ control, name, label, desc
       name={name}
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid} className={className}>
-          <Label label={label} />
+          <Label label={label} required={required} />
           <Textarea {...field} id={name} value={field.value ?? ""} placeholder={placeholder} readOnly={readOnly} aria-invalid={fieldState.invalid} />
           {description && <FieldDescription>{description}</FieldDescription>}
           <FieldError errors={err(fieldState.error?.message)} />

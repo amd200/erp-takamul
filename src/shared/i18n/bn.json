@@ -2191,7 +2191,11 @@
     "total_purchases_operations": "Mot kroy operation",
     "total_quantity": "মোট পরিমাণ",
     "unit": "Unit",
-    "order_number": "Order nombor"
+    "order_number": "Order nombor",
+    "quarter_1": "Prothom koyarter",
+    "quarter_2": "Ditiyo koyarter",
+    "quarter_3": "Tritiyo koyarter",
+    "quarter_4": "Choturtho koyarter"
   },
   "auth": {
     "loginTitle": "Login korun",
@@ -2936,7 +2940,8 @@
     "empty": "Kono kharch nei",
     "emptyHint": "Koshagar theke nite prothom kharch rekard korun.",
     "deleteTitle": "Kharch muchun",
-    "deleteBody": "\"{{name}}\" kharch muche fela hobe ebong poriman koshagare phire jabe."
+    "deleteBody": "\"{{name}}\" kharch muche fela hobe ebong poriman koshagare phire jabe.",
+    "time": "Somoy"
   },
   "expenseItems": {
     "title": "Item",

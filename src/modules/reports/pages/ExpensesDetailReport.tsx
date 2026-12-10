@@ -6,7 +6,7 @@ import { formatDateTime, formatDay } from "@/lib/format"
 import { expenseItemsApi } from "@/modules/expenses/service"
 import { useTreasuries } from "@/modules/treasuries/queries"
 import { currentBranchId } from "@/shared/auth/currentBranchId"
-import { expensesReport } from "../service"
+import { expensesReport, expensesReportAll } from "../service"
 import type { ExpenseRow } from "../types"
 import { money } from "../output"
 import { PagedReport } from "../components/PagedReport"
@@ -29,15 +29,17 @@ export default function ExpensesDetailReport() {
       <SelectFilter label={t("reports.treasury")} value={treasury} onChange={setTreasury} options={treasuries.map((x) => ({ value: String(x.id), label: x.name }))} placeholder={t("reports.select_treasury")} all />
     </>
   )
+  const query = (a: { from: string; to: string }) => ({
+    branchid: currentBranchId(), FromDate: a.from, ToDate: a.to,
+    ItemId: applied.item === ALL ? undefined : applied.item, TreasuryId: applied.treasury === ALL ? undefined : applied.treasury,
+  })
   return (
     <PagedReport<ExpenseRow, Awaited<ReturnType<typeof expensesReport>>>
-      id="expenses-detail" title={t("reports.expenses_report")} icon={Wallet} extra={extra} dep={applied}
+      id="expenses-detail" title={t("reports.expenses_report")} extra={extra} dep={applied}
       onSearch={() => setApplied({ item, treasury })} onClear={() => { setItem(ALL); setTreasury(ALL); setApplied({ item: ALL, treasury: ALL }) }}
       filterText={(a) => `${t("reports.item")}: ${nameOf(items, applied.item)} | ${t("reports.treasury")}: ${nameOf(treasuries, applied.treasury)} | ${t("reports.from")}: ${formatDay(a.from, i18n.language)} | ${t("reports.to")}: ${formatDay(a.to, i18n.language)}`}
-      read={(a, page, size) => expensesReport({
-        branchid: currentBranchId(), FromDate: a.from, ToDate: a.to, Page: page, PageSize: size,
-        ItemId: applied.item === ALL ? undefined : applied.item, TreasuryId: applied.treasury === ALL ? undefined : applied.treasury,
-      })}
+      read={(a, page, size) => expensesReport({ ...query(a), Page: page, PageSize: size })}
+      readAll={(a) => expensesReportAll(query(a))}
       rowsOf={(r) => r.data} totalOf={(r) => r.totalCount} rowKey={(r, i) => `${r.date}-${i}`}
       cards={(r) => [
         { title: t("reports.total_expenses"), value: money(r?.totalAmount), icon: Wallet, color: "orange" },

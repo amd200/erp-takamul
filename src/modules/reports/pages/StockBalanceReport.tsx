@@ -1,8 +1,8 @@
-import { BarChart3, DollarSign, Wallet } from "lucide-react"
+import { DollarSign, Wallet } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { formatDay } from "@/lib/format"
 import { currentBranchId } from "@/shared/auth/currentBranchId"
-import { inventoryStock } from "../service"
+import { inventoryStock, inventoryStockAll } from "../service"
 import type { StockRow } from "../types"
 import { money } from "../output"
 import { PagedReport } from "../components/PagedReport"
@@ -13,9 +13,10 @@ export default function StockBalanceReport() {
   const sar = t("reports.sar")
   return (
     <PagedReport<StockRow, Awaited<ReturnType<typeof inventoryStock>>>
-      id="stock-balance" title={t("reports.inventory_report")} icon={BarChart3}
+      id="stock-balance" title={t("reports.inventory_report")}
       filterText={(a) => `${t("reports.from")}: ${formatDay(a.from, i18n.language)} | ${t("reports.to")}: ${formatDay(a.to, i18n.language)}`}
       read={(a, page, size, s) => inventoryStock({ branchid: currentBranchId(), from: a.from, to: a.to, Page: page, PageSize: size, SortBy: s.key, SortDescending: s.desc })}
+      readAll={(a, s) => inventoryStockAll({ branchid: currentBranchId(), from: a.from, to: a.to, SortBy: s.key, SortDescending: s.desc })}
       rowsOf={(r) => r.items} totalOf={(r) => r.totalCount} rowKey={(r) => r.productId}
       cards={(r) => [
         { title: t("reports.total_cost"), value: money(r?.totalCost), suffix: sar, icon: Wallet, color: "orange" },

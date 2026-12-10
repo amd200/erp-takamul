@@ -1,4 +1,3 @@
-import { TrendingUp } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { formatDay } from "@/lib/format"
 import { currentBranchId } from "@/shared/auth/currentBranchId"
@@ -20,7 +19,7 @@ export default function ProfitReport() {
   ]
   return (
     <PagedReport<Line, Awaited<ReturnType<typeof profitReport>>>
-      id="profit" title={t("reports.profit_report")} icon={TrendingUp} withFiscal exportAll={false}
+      id="profit" title={t("reports.profit_report")} withFiscal
       filterText={(a) => `${t("reports.fiscal_year")}: ${a.fiscalYear} | ${t("reports.from")}: ${formatDay(a.from, i18n.language)} | ${t("reports.to")}: ${formatDay(a.to, i18n.language)}`}
       read={(a) => profitReport({ branchid: currentBranchId(), from: a.from, to: a.to })}
       rowsOf={lines} totalOf={(r) => lines(r).length} rowKey={(r) => r.id} cards={() => []}

@@ -2,7 +2,7 @@ import { PageBox } from "@/components/PageBox"
 import { useCallback, useRef, useState } from "react"
 import { newIdempotencyKey, renewIfReused } from "@/shared/http/idempotency"
 import { useNavigate } from "react-router-dom"
-import { Copy, Loader2, MoreHorizontal, Pencil, Printer, RotateCw, ShoppingCart, Trash2 } from "lucide-react"
+import { Copy, Eye, Loader2, MoreHorizontal, Pencil, Printer, RotateCw, ShoppingCart, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -18,6 +18,7 @@ import { useLoadQuotation } from "@/modules/pos/shared/hooks/useLoadQuotation"
 import { useDeleteQuote, useDuplicateQuote, useQuotePage } from "../queries"
 import type { Quote } from "../types"
 import { usePrintQuote } from "../print/usePrintQuote"
+import { InvoicePreviewDialog } from "@/modules/sales/components/InvoicePreviewDialog"
 
 const PAGE_SIZE = 20
 
@@ -38,6 +39,7 @@ export default function QuotesPage() {
   const copyKey = useRef(newIdempotencyKey())
   const print = usePrintQuote()
   const [toDelete, setToDelete] = useState<Quote | null>(null)
+  const [preview, setPreview] = useState<Quote | null>(null)
   const day = (v: string) => (v ? formatDateTime(v, i18n.language) : "—")
   const onSearch = useCallback((q: string) => { setSearch((prev) => { if (prev !== q) setPage(0); return q }) }, [])
 
@@ -52,13 +54,14 @@ export default function QuotesPage() {
     { id: "actions", header: t("quotes.colActions"), cell: (q) => {
       const item = "flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm text-foreground"
       return (
-        <div className="flex justify-center">
+        <div className="flex items-center justify-center gap-1">
+          <Button type="button" variant="ghost" size="icon" aria-label={t("sales.menu.preview")} title={t("sales.menu.preview")} onClick={() => setPreview(q)}><Eye /></Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="ghost" size="icon" aria-label={t("common.actions")}><MoreHorizontal /></Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52 p-1">
-              <DropdownMenuItem className={item} disabled={print.isPending} onSelect={() => print.mutate(q.id)}>{print.isPending && print.variables === q.id ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />}{t("quotes.print")}</DropdownMenuItem>
+              <DropdownMenuItem className={item} disabled={print.isPending} onSelect={() => print.mutate({ id: q.id })}>{print.isPending && print.variables?.id === q.id ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />}{t("quotes.print")}</DropdownMenuItem>
               {can(P.sales.pos) && <DropdownMenuItem className={item} disabled={quotation.isLoading} onSelect={() => quotation.load(q.id)}>{quotation.loadingId === q.id ? <Loader2 size={14} className="animate-spin" /> : <ShoppingCart size={14} />}{t("quotes.openInPos")}</DropdownMenuItem>}
               {(can(P.quotes.edit) || can(P.quotes.add)) && <DropdownMenuSeparator />}
               {can(P.quotes.edit) && <DropdownMenuItem className={item} onSelect={() => nav(`/quotes/${q.id}/edit`)}><Pencil size={14} />{t("common.edit")}</DropdownMenuItem>}
@@ -80,6 +83,7 @@ export default function QuotesPage() {
           empty={<EmptyState icon={<RotateCw />} title={t("common.loadFailed")} hint={t("common.loadFailedHint")} action={<Button variant="outline" onClick={() => refetch()}>{t("common.retry")}</Button>} />} />
       </PageBox>
       {quotation.confirmation}
+      <InvoicePreviewDialog kind="quote" invoice={preview && { id: preview.id, orderNumber: preview.quotationNumber, customerName: preview.customerName }} onOpenChange={(o) => !o && setPreview(null)} />
       <ConfirmDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)} pending={del.isPending}
         title={t("quotes.deleteTitle")} description={t("quotes.deleteBody", { number: toDelete?.quotationNumber })}
         onConfirm={() => toDelete && del.mutate(toDelete.id, { onSettled: () => setToDelete(null) })} />

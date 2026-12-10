@@ -6,7 +6,9 @@ const COLORS = {
   red: ["bg-red-50 dark:bg-red-500/15", "text-red-600 dark:text-red-300"], teal: ["bg-teal-50 dark:bg-teal-500/15", "text-teal-600 dark:text-teal-300"], slate: ["bg-slate-50 dark:bg-slate-500/15", "text-slate-600 dark:text-slate-300"], orange: ["bg-orange-50 dark:bg-orange-500/15", "text-orange-600 dark:text-orange-300"],
 } as const
 
-export type SummaryCard = { title: string; value: string | number; suffix?: string; icon?: LucideIcon; color?: keyof typeof COLORS }
+export type SummaryCard = { title: string; value: string | number; suffix?: string; icon?: LucideIcon; color?: keyof typeof COLORS
+  /** The tinted card of the new report look. */
+  main?: boolean }
 
 /** The summary tiles above a report: a coloured icon, the title and the figure. */
 export function SummaryCards({ cards }: { cards: SummaryCard[] }) {

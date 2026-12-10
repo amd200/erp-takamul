@@ -16,6 +16,7 @@ import { useCustomerMovement } from "@/modules/reports/queries"
 import { customerMovementAll } from "@/modules/reports/service"
 import type { CustomerMovementItem } from "@/modules/reports/types"
 import { thisMonth } from "@/modules/reports/useFiscalFilters"
+import { useReportExport } from "@/modules/reports/useReportExport"
 import { PartyPicker } from "./PartyPicker"
 
 const PAGE_SIZE = 25
@@ -34,7 +35,7 @@ export function CustomerMovementDialog({ open, onOpenChange, customerId, embedde
   const [filters, setFilters] = useState<Filters>(() => initial(customerId))
   const [applied, setApplied] = useState<Filters | null>(null)
   const [page, setPage] = useState(0)
-  const [busy, setBusy] = useState(false)
+  const { busy, withAll } = useReportExport("common.loadFailed")
 
   // Searches by itself when it opens on a customer.
   useEffect(() => {
@@ -56,10 +57,9 @@ export function CustomerMovementDialog({ open, onOpenChange, customerId, embedde
   const search = () => { setApplied(filters.customerId ? filters : null); setPage(0) }
   const reset = () => { const f = initial(customerId); setFilters(f); setApplied(f.customerId ? f : null); setPage(0) }
   /** Printing and Excel cover every page, not just the one on screen. */
-  const withAll = async (go: (all: CustomerMovementItem[]) => void) => {
+  const exportAll = (go: (all: CustomerMovementItem[]) => unknown) => {
     if (!applied?.customerId || !items.length) return
-    setBusy(true)
-    try { go(await customerMovementAll({ customerId: applied.customerId, from: applied.from, to: applied.to })) } finally { setBusy(false) }
+    return withAll(() => customerMovementAll({ customerId: applied.customerId!, from: applied.from, to: applied.to }), go)
   }
   /** Print shows formatted amounts; Excel gets the raw numbers so they can be summed. */
   const outColumns = (amount: (n: number) => string | number): OutputColumn<CustomerMovementItem>[] => [
@@ -79,9 +79,9 @@ export function CustomerMovementDialog({ open, onOpenChange, customerId, embedde
             <DialogTitle className="flex items-center gap-2"><History className="size-5" />{title}</DialogTitle>
             <div className="flex gap-2">
               <Button type="button" variant="outline" size="sm" disabled={busy || !items.length}
-                onClick={() => withAll((all) => printReport({ title, filters: range, cards: stats.map((s) => ({ title: s.label, value: `${formatMoney(s.value)} ${currency}` })), columns: outColumns(formatMoney), rows: all }))}><Printer />{t("reports.print")}</Button>
+                onClick={() => exportAll((all) => printReport({ title, filters: range, cards: stats.map((s) => ({ title: s.label, value: `${formatMoney(s.value)} ${currency}` })), columns: outColumns(formatMoney), rows: all }))}><Printer />{t("reports.print")}</Button>
               <Button type="button" variant="outline" size="sm" disabled={busy || !items.length}
-                onClick={() => withAll((all) => excelReport({ title: title.replace("/", "-"), filters: range, cards: [], columns: outColumns((n) => n), rows: all }))}><FileSpreadsheet />{t("reports.excel")}</Button>
+                onClick={() => exportAll((all) => excelReport({ title: title.replace("/", "-"), filters: range, cards: [], columns: outColumns((n) => n), rows: all }))}><FileSpreadsheet />{t("reports.excel")}</Button>
             </div>
           </div>
         </DialogHeader>
