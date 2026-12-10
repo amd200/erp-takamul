@@ -26,8 +26,8 @@ export function StockUnitsSection() {
         {<FormSelect control={control} name="baseUnitId" numeric required label={t("products.baseUnit")} options={unitOptions} />}
         {rules.purchaseUnit && (
           <>
-            <FormSelect control={control} name="purchaseUnitId" numeric required label={t("products.purchaseUnit")} options={unitOptions} />
             <FormInput control={control} name="conversionFactor" type="number" required label={t("products.conversionFactor")} description={t("products.conversionHint")} />
+            <FormSelect control={control} name="purchaseUnitId" numeric required label={t("products.purchaseUnit")} options={unitOptions} />
           </>
         )}
         {rules.holdsStock && (

@@ -243,7 +243,7 @@ export function RollPreview({ v }: { v: V }) {
       .catch(() => setQr(null));
   }, []);
 
-  const withTable = settings.salesScreenTab?.selectTableNumberDuringSave === true;
+  const withTable = settings.salesScreenTab?.selectTableNumberDuringSave === true || settings.salesScreenTab?.selectTableNumberDuringSalesOrder === true;
   const invoice = useMemo<PrintInvoice>(() => ({ ...ROLL_INVOICE, tableNumber: withTable ? "5" : undefined }), [withTable]);
 
   const html = useMemo(

@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query"
-import { Loader2, Printer } from "lucide-react"
+import { Download, Loader2, Printer } from "lucide-react"
 import { useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -74,6 +74,12 @@ export function PrintRoutingFields({ form: { control } }: FieldsProps) {
       <PrinterRow printer={values?.defultPreparedPrinter}>
         <FormSelect control={control} name="print.defultPreparedPrinter" label={label("defultPreparedPrinter")} allowEmpty={t("common.none")} options={ticketPrinters} />
       </PrinterRow>
+      {/* The public certificate QZ Tray is told to trust; the private key stays on the server (POST /qz/sign). */}
+      <Button asChild variant="outline" className="h-10 max-sm:w-full">
+        <a href={`${import.meta.env.BASE_URL}qz-production/certificate.pem`} download="qz-certificate.pem">
+          <Download />{t("pos.downloadQzCert")}
+        </a>
+      </Button>
     </div>
   )
 }

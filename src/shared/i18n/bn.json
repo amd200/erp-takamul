@@ -1644,7 +1644,7 @@
       "selectOrderTypeDuringSave": "Sanrakhon-er somoy order dhoron beche nin",
       "enableReverseInvoiceDiscount": "ইনভয়েসে বিপরীত ছাড় সক্রিয় করুন",
       "selectTableNumberDuringSave": "Sanrakhon korar shomoy table number nirbachon korun",
-      "selectTableNumberDuringSalesOrder": "Order pathanor shomoy table number nirbachon korun",
+      "selectTableNumberDuringSalesOrder": "Order pathanor shomoy session number nirbachon korun",
       "isQuantity": "Item sampadanay poriman tab dekhan",
       "isPrice": "Item sampadanay mulyo tab dekhan",
       "isAddons": "Item sampadanay sanjojan tab dekhan",
@@ -2438,7 +2438,8 @@
       "insufficient": "Ei koshagare jotheshto nei.",
       "same_treasury": "Dui alada koshagar beche nin.",
       "has_movements": "Gotibidhi thaka koshagar muchha jay na."
-    }
+    },
+    "treasuryBalance": "Koshagarer balance"
   },
   "shifts": {
     "title": "Sthanantor",
@@ -2503,7 +2504,7 @@
     },
     "deviceNumber": "Pager nombor",
     "deviceNumberShort": "Order device nombor",
-    "selectTableNumber": "Table number nirbachon karun",
+    "selectSessionNumber": "Session number nirbachon karun",
     "tableNumber": "Table number",
     "numberDone": "Sampann",
     "walkIn": "Oyaq-in grahok",
@@ -2615,6 +2616,7 @@
     "drawerOpened": "Nogod drawer khola",
     "drawerFailed": "Nogod drawer khulte akham. nischito karun je QZ tre ebong printer cholche.",
     "testPrint": "Test print",
+    "downloadQzCert": "QZ Tray certificate download korun",
     "testPrintTitle": "Test print page",
     "testPrintDone": "Test page printer e pathano hoyeche.",
     "testPrintFailed": "Test page print korte akham. nischito karun je QZ tre ebong printer cholche.",
@@ -2917,7 +2919,6 @@
   "expenses": {
     "subtitle": "Rekard karun ebong byay lenden dekhun",
     "colDate": "Operation tarikh",
-    "colName": "Andoloner nam",
     "colNotes": "Not",
     "colActions": "Korm",
     "noData": "Kon tathya upolobdho nei",
@@ -2925,8 +2926,6 @@
     "description": "Koshagar theke deya sob kichu, jemon bhara, beton ebong rokkhanabekkhon.",
     "add": "Kharch jog korun",
     "edit": "Byay sampadana korun",
-    "name": "Bornona",
-    "namePlaceholder": "jemon October-er biddyut bil",
     "amount": "Poriman",
     "treasury": "Koshagar",
     "pickTreasury": "Trejari nirbachon korun",
@@ -2936,12 +2935,14 @@
     "thisMonth": "Ei mash",
     "total": "Mot kharch",
     "count": "Kharch",
-    "search": "Bibaran, item ba koshagar diye anusandhan korun",
+    "search": "Item ba koshagar diye anusandhan korun",
     "empty": "Kono kharch nei",
     "emptyHint": "Koshagar theke nite prothom kharch rekard korun.",
     "deleteTitle": "Kharch muchun",
-    "deleteBody": "\"{{name}}\" kharch muche fela hobe ebong poriman koshagare phire jabe.",
-    "time": "Somoy"
+    "deleteBody": "{{amount}} er kharch muche fela hobe ebong poriman koshagare phire jabe.",
+    "time": "Somoy",
+    "treasuryBalance": "Koshagarer balance",
+    "balanceAfter": "Kharcher porer balance"
   },
   "expenseItems": {
     "title": "Item",

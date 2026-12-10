@@ -1646,7 +1646,7 @@
       "selectOrderTypeDuringSave": "Kaydederken sipariş türünü seç",
       "enableReverseInvoiceDiscount": "Faturada ters indirimi etkinleştir",
       "selectTableNumberDuringSave": "Kaydederken masa seç",
-      "selectTableNumberDuringSalesOrder": "Sipariş gönderirken masa numarası seç",
+      "selectTableNumberDuringSalesOrder": "Sipariş gönderirken oturum numarası seç",
       "isQuantity": "Ürün düzenlemede miktar sekmesi",
       "isPrice": "Ürün düzenlemede fiyat sekmesi",
       "isAddons": "Ürün düzenlemede ekstralar sekmesi",
@@ -2440,7 +2440,8 @@
       "insufficient": "Bu kasada yeterli tutar yok.",
       "same_treasury": "İki farklı kasa seçin.",
       "has_movements": "Hareketi olan bir kasa silinemez."
-    }
+    },
+    "treasuryBalance": "Kasa bakiyesi"
   },
   "shifts": {
     "title": "Vardiyalar",
@@ -2505,7 +2506,7 @@
     },
     "deviceNumber": "Çağrı cihazı numarası",
     "deviceNumberShort": "Çağrı cihazı",
-    "selectTableNumber": "Masa numarasını seç",
+    "selectSessionNumber": "Oturum numarasını seç",
     "tableNumber": "Masa numarası",
     "numberDone": "Tamam",
     "walkIn": "Perakende müşteri",
@@ -2617,6 +2618,7 @@
     "drawerOpened": "Para çekmecesi açıldı",
     "drawerFailed": "Para çekmecesi açılamadı. QZ Tray ve yazıcının çalıştığından emin olun.",
     "testPrint": "Test yazdır",
+    "downloadQzCert": "QZ Tray sertifikasını indir",
     "testPrintTitle": "Yazıcı test sayfası",
     "testPrintDone": "Test sayfası yazıcıya gönderildi.",
     "testPrintFailed": "Test sayfası yazdırılamadı. QZ Tray ve yazıcının çalıştığından emin olun.",
@@ -2919,7 +2921,6 @@
   "expenses": {
     "subtitle": "Gider işlemlerini kaydedin ve görüntüleyin",
     "colDate": "İşlem tarihi",
-    "colName": "İşlem adı",
     "colNotes": "Notlar",
     "colActions": "İşlemler",
     "noData": "Veri yok",
@@ -2927,8 +2928,6 @@
     "description": "Kira, maaşlar ve bakım gibi kasalardan ödenen her şey.",
     "add": "Gider ekle",
     "edit": "Gideri düzenle",
-    "name": "Açıklama",
-    "namePlaceholder": "ör. Ekim elektrik faturası",
     "amount": "Tutar",
     "treasury": "Kasa",
     "pickTreasury": "Bir kasa seçin",
@@ -2938,12 +2937,14 @@
     "thisMonth": "Bu ay",
     "total": "Toplam giderler",
     "count": "Giderler",
-    "search": "Açıklama, kalem veya kasaya göre ara",
+    "search": "Kaleme veya kasaya göre ara",
     "empty": "Gider yok",
     "emptyHint": "Bir kasadan çıkarmak için ilk giderinizi kaydedin.",
     "deleteTitle": "Gideri sil",
-    "deleteBody": "\"{{name}}\" gideri silinecek ve tutarı kasaya iade edilecek.",
-    "time": "Saat"
+    "deleteBody": "{{amount}} tutarındaki gider silinecek ve tutarı kasaya iade edilecek.",
+    "time": "Saat",
+    "treasuryBalance": "Kasa bakiyesi",
+    "balanceAfter": "Gider sonrası bakiye"
   },
   "expenseItems": {
     "title": "Gider kalemleri",

@@ -69,7 +69,7 @@ export const returnsApi = {
       data: {
         salesOrderId: input.order.id, warehouseId, returnDate: input.date, reason: input.reason || null,
         // Money goes back out of the treasury only when a refund was entered; otherwise it stays as a credit note.
-        refundMethod: refunds.length ? "CashFromTreasury" : "CreditNote", discountAmount: input.order.discountAmount ?? 0, items,
+        refundMethod: refunds.length ? "CashFromTreasury" : "CreditNote", items,
         payments: refunds.map((r) => ({ paymentMethod: "Cash", treasuryId: r.treasuryId, amount: r.amount })),
       },
     }))

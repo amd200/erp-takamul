@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/react"
 import { useAuthStore } from "@/shared/auth/authStore"
+import { isChunkError } from "@/shared/monitoring/chunkReload"
 
 
 const dsn: string | undefined = import.meta.env.VITE_SENTRY_DSN
@@ -17,7 +18,9 @@ export function initMonitoring() {
       Sentry.breadcrumbsIntegration({ dom: false, fetch: false, xhr: false, history: true }),
       Sentry.replayIntegration({ maskAllText: false, blockAllMedia: false, maskAllInputs: true }),
     ],
-    beforeSend(event) {
+    beforeSend(event, hint) {
+      // Expected after a deploy (see chunkReload.ts), not a bug.
+      if (isChunkError(hint.originalException)) return null
       if (event.request) {
         delete event.request.data
         delete event.request.cookies

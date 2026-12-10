@@ -1646,7 +1646,7 @@
       "selectOrderTypeDuringSave": "اختيار نوع الطلب أثناء حفظ الفاتورة",
       "enableReverseInvoiceDiscount": "تمكين الخصم العكسي على الفاتورة",
       "selectTableNumberDuringSave": "اختيار رقم الطاولة أثناء الحفظ",
-      "selectTableNumberDuringSalesOrder": "اختيار رقم الطاولة أثناء إرسال الطلب",
+      "selectTableNumberDuringSalesOrder": "اختيار رقم الجلسة أثناء إرسال الطلب",
       "isQuantity": "إظهار تبويب الكمية في تعديل الصنف",
       "isPrice": "إظهار تبويب السعر في تعديل الصنف",
       "isAddons": "إظهار تبويب الإضافات في تعديل الصنف",
@@ -2440,7 +2440,8 @@
       "insufficient": "رصيد الخزينة لا يكفي.",
       "same_treasury": "اختر خزينتين مختلفتين.",
       "has_movements": "لا يمكن حذف خزينة لها حركات."
-    }
+    },
+    "treasuryBalance": "رصيد الخزينة"
   },
   "shifts": {
     "title": "الورديات",
@@ -2505,7 +2506,7 @@
     },
     "deviceNumber": "رقم جهاز النداء",
     "deviceNumberShort": "جهاز النداء",
-    "selectTableNumber": "اختيار رقم الطاولة",
+    "selectSessionNumber": "اختيار رقم الجلسة",
     "tableNumber": "رقم الطاولة",
     "numberDone": "تم",
     "walkIn": "عميل نقدي",
@@ -2617,6 +2618,7 @@
     "drawerOpened": "تم فتح درج الكاشير",
     "drawerFailed": "تعذر فتح درج الكاشير. تأكد من تشغيل QZ Tray والطابعة.",
     "testPrint": "اختبار الطباعة",
+    "downloadQzCert": "تنزيل شهادة QZ Tray",
     "testPrintTitle": "صفحة اختبار الطباعة",
     "testPrintDone": "تمت الطباعة التجريبية.",
     "testPrintFailed": "تعذرت الطباعة التجريبية. تأكد من تشغيل QZ Tray والطابعة.",
@@ -2919,16 +2921,13 @@
   "expenses": {
     "subtitle": "تسجيل وعرض حركات المصروفات",
     "colDate": "تاريخ العملية",
-    "colName": "اسم الحركة",
-    "colNotes": "البيان",
+    "colNotes": "الملاحظات",
     "colActions": "العمليات",
     "noData": "لا توجد بيانات",
     "title": "المصروفات",
     "description": "كل ما يُصرف من الخزائن، مثل الإيجار والرواتب والصيانة.",
     "add": "إضافة مصروف",
     "edit": "تعديل مصروف",
-    "name": "البيان",
-    "namePlaceholder": "مثال: فاتورة كهرباء أكتوبر",
     "amount": "المبلغ",
     "treasury": "الخزينة",
     "pickTreasury": "اختر الخزينة",
@@ -2938,12 +2937,14 @@
     "thisMonth": "مصروفات هذا الشهر",
     "total": "إجمالي المصروفات",
     "count": "عدد المصروفات",
-    "search": "ابحث بالبيان أو البند أو الخزينة",
+    "search": "ابحث بالبند أو الخزينة",
     "empty": "لا يوجد مصروفات",
     "emptyHint": "سجّل أول مصروف ليُخصم من الخزينة.",
     "deleteTitle": "حذف المصروف",
-    "deleteBody": "سيُحذف المصروف «{{name}}» ويرجع مبلغه للخزينة.",
-    "time": "الوقت"
+    "deleteBody": "سيُحذف المصروف بمبلغ {{amount}} ويرجع المبلغ للخزينة.",
+    "time": "الوقت",
+    "treasuryBalance": "رصيد الخزينة",
+    "balanceAfter": "الرصيد بعد المصروف"
   },
   "expenseItems": {
     "title": "البنود",

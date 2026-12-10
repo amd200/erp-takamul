@@ -7,6 +7,8 @@ import type { Settings } from "@/modules/settings/types"
 import type { PrintInvoice } from "./printInvoice"
 
 export type InvoiceRollOptions = {
+  /** The cashier asks for a session number, so a sale that is not dine-in prints its `tableNumber` under that name. */
+  sessionNumber?: boolean
   documentTitle?: { ar: string; en: string }
   documentNumberLabel?: { ar: string; en: string }
   branch: Branch | undefined
@@ -59,6 +61,7 @@ export const rollOptionsOf = (settings: Settings, o: { branch: Branch | undefine
   showPaymentMethods: settings.paymentTab?.showPaymentMethods !== false,
   showPaidAndRemaining: settings.paymentTab?.showPaidAndRemainingAmount !== false,
   showBranchName: settings.printRollTab?.showBranchNameInPrint === true,
+  sessionNumber: settings.salesScreenTab?.selectTableNumberDuringSalesOrder === true,
 })
 
 const clean = (v: unknown) => {
@@ -185,7 +188,7 @@ ${info("رقم المبنى", clean(c?.buildingNumber))}
 ${info("الرقم الإضافي", clean(c?.additionalNumber))}
 ${info("الرمز البريدي", clean(c?.postalCode))}
 ${info("رقم جهاز النداء", clean(inv.deviceNumber))}
-${info("رقم الطاولة", clean(inv.tableNumber))}
+${info(o.sessionNumber && !inv.dineIn ? "رقم الجلسة" : "رقم الطاولة", clean(inv.tableNumber))}
 
 <div class="items-section">${itemRows}</div>
 

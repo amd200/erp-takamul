@@ -12,6 +12,8 @@ export type BonOptions = {
   showStartNumber: boolean
   showOrderType: boolean
   showCustomer: boolean
+  /** The cashier asks for a session number, so an order that is not dine-in shows its `tableNumber` under that name. */
+  sessionNumber?: boolean
   /** A changed order is reprinted whole under the title "Amendment Ticket" (بون تعديل). */
   amended?: boolean
   /** The ticket on the kitchen screen scrolls and is coloured by status; the printed one is plain black on white. */
@@ -69,11 +71,12 @@ export function bonDoc(o: PrepOrder, opt: BonOptions): PrintDoc {
   const typeText = type ? label(type.ar, type.en) : esc(orderType)
 
   const row = (ar: string, e: string, value: string) => (value ? `<tr><td class="lbl">${label(ar, e)}</td><td class="val sep">${esc(value)}</td></tr>` : "")
+  const session = opt.sessionNumber && !o.tableId && o.orderType !== "InDine"
   const info = [
     row("رقم الخدمة", "Service Number", text(o.orderDeviceNumber)),
-    row("رقم الطاولة", "Table Number", text(o.tableNumber)),
     opt.showCustomer ? row("اسم العميل", "Customer Name", text(o.customerName)) : "",
     opt.showInvoiceNumber ? row("رقم الفاتورة", "Invoice Number", o.orderNumber ?? String(o.id)) : "",
+    row(session ? "رقم الجلسة" : "رقم الطاولة", session ? "Session Number" : "Table Number", text(o.tableNumber)),
   ].join("")
 
   // The order number and type sit inside the same table as the info rows, so the whole block hangs directly under the title box.
@@ -102,4 +105,5 @@ export const ticketOptions = (s: ReturnType<typeof useAppSettings>, status: BonS
   showStartNumber: s.generalTab?.salesOrderStartNumber !== false,
   showOrderType: s.salesScreenTab?.selectOrderTypeDuringSave === true,
   showCustomer: s.preparationTicketTab?.showCustomerNameInPreparationTicket === true,
+  sessionNumber: s.salesScreenTab?.selectTableNumberDuringSalesOrder === true,
 })
