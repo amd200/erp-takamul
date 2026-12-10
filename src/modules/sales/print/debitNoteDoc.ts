@@ -11,8 +11,8 @@ const printLineOf = (d: DebitNoteItemDto): InvoiceLine => {
   const net = d.subTotal ?? 0
   return {
     productId: d.productId, unitId: d.unitId ?? 0, productName: d.productName ?? "", unitName: d.unitName ?? "", quantity: d.quantity,
-    unitPrice: d.unitPrice ?? 0, taxPercentage: net > 0 ? Math.round(((d.taxAmount ?? 0) / net) * 1000) / 10 : 0, taxCalculation: 3, discountKind: "value", discount: 0,
-    amounts: { discount: 0, tax: d.taxAmount ?? 0, total: d.lineTotal ?? 0 },
+    unitPrice: d.unitPrice ?? 0, taxPercentage: net > 0 ? Math.round(((d.taxAmount ?? 0) / net) * 1000) / 10 : 0, taxCalculation: 3,
+    amounts: { tax: d.taxAmount ?? 0, total: d.lineTotal ?? 0 },
   }
 }
 

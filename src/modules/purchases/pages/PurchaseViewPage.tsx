@@ -56,12 +56,11 @@ export default function PurchaseViewPage() {
             <Table className="min-w-[560px]">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  {[t("products.item"), t("products.quantity"), t("purchases.cost"), t("sales.discount"), ...(exempt ? [] : [t("sales.tax")]), t("sales.lineTotal")].map((h) => <TableHead key={h} className="text-muted-foreground">{h}</TableHead>)}
+                  {[t("products.item"), t("products.quantity"), t("purchases.cost"), ...(exempt ? [] : [t("sales.tax")]), t("sales.lineTotal")].map((h) => <TableHead key={h} className="text-muted-foreground">{h}</TableHead>)}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {(p.items ?? []).map((l, i) => {
-                  const discount = (l.discountValue ?? 0) * l.quantity
                   const returned = l.returnedQuantity ?? 0
                   return (
                     <TableRow key={i}>
@@ -71,7 +70,6 @@ export default function PurchaseViewPage() {
                       </TableCell>
                       <TableCell className="tabular-nums">{l.quantity}</TableCell>
                       <TableCell className="tabular-nums">{formatMoney(l.priceBeforeTax ?? l.unitPrice ?? 0)}</TableCell>
-                      <TableCell className="tabular-nums text-muted-foreground">{discount ? formatMoney(discount) : "—"}</TableCell>
                       {!exempt && <TableCell className="tabular-nums text-muted-foreground">{formatMoney(l.taxAmount ?? 0)}</TableCell>}
                       <TableCell className="font-semibold tabular-nums">{formatMoney(l.lineTotal ?? 0)}</TableCell>
                     </TableRow>

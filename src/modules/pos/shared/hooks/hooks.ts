@@ -31,7 +31,7 @@ export function useSellLine() {
     const unitId = opts.unitId ?? p.baseUnitId ?? 0
     return {
       productId: p.id, unitId, productName: opts.name ?? p.productNameAr, unitName: unitName(unitId), quantity: 1, unitPrice: opts.price ?? enteredPrice(p),
-      taxPercentage: p.taxPercentage ?? 0, taxCalculation: invoiceTaxCalcOf(p), discountKind: "value", discount: 0, imageUrl: p.imageUrl ?? null,
+      taxPercentage: p.taxPercentage ?? 0, taxCalculation: invoiceTaxCalcOf(p), imageUrl: p.imageUrl ?? null,
       ...categoryDiscountOf(p),
     }
   }, [unitName])

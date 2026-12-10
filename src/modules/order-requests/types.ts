@@ -15,7 +15,7 @@ export type OrderRequest = {
 
 export type OrderRequestItem = {
   productId?: number; unitId?: number | null; productName?: string | null; quantity: number; unitPrice?: number | null; taxPercentage?: number | null
-  discountPercentage?: number | null; discountValue?: number | null; lineTotal?: number | null; notes?: string | null; additionIds?: number[] | null
+  lineTotal?: number | null; notes?: string | null; additionIds?: number[] | null
 }
 
 export type OrderRequestDetails = OrderRequest & { notes?: string | null; items?: OrderRequestItem[] | null; subTotal?: number | null; taxAmount?: number | null; discountAmount?: number | null }
@@ -23,5 +23,5 @@ export type OrderRequestDetails = OrderRequest & { notes?: string | null; items?
 /** The body of POST / PUT /sales-orders/requests. */
 export type OrderRequestInput = {
   customerId: number; notes: string | null
-  items: { productId: number; quantity: number; discountPercentage: number; discountValue: number; notes: string | null; additionIds: number[] }[]
+  items: { productId: number; quantity: number; notes: string | null; additionIds: number[] }[]
 }

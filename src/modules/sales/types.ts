@@ -16,12 +16,11 @@ export type InvoiceLine = {
   taxPercentage: number;
   /** Same codes as the API: 1 = not applicable, 2 = price includes tax, 3 = tax added on top. */
   taxCalculation: 1 | 2 | 3;
-  discountKind: DiscountKind;
-  discount: number;
+  /** The category's own discount, which the server applies by itself; there is no discount typed on a line. */
   categoryDiscount?: { kind: DiscountKind; value: number };
   itemId?: number;
   returnedQuantity?: number;
-  amounts?: { discount: number; tax: number; total: number };
+  amounts?: { tax: number; total: number };
 };
 
 export type Payment = {

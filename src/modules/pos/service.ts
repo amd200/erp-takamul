@@ -7,14 +7,11 @@ import type { SalesOrderDto } from "@/modules/sales/types"
 // The server takes the unit price before tax; a line priced with tax (calculation 1) is divided by it first, as the old POS does.
 const priceBeforeTax = (l: CartLine) => (l.taxCalculation === 2 ? Math.round((l.unitPrice / (1 + l.taxPercentage / 100)) * 10000) / 10000 : l.unitPrice)
 
-// A flat discount on a line is sent per unit, a percentage as is: the way the point-of-sale endpoints take it.
 const itemBody = (l: CartLine) => ({
   productId: l.productId,
   unitId: l.unitId || null,
   quantity: l.quantity,
   unitPrice: priceBeforeTax(l),
-  discountValue: l.discountKind === "value" && l.quantity > 0 ? l.discount / l.quantity : 0,
-  discountPercentage: l.discountKind === "percent" ? l.discount : 0,
   notes: l.notes || null,
   additionIds: l.extras.map((e) => e.id),
 })
