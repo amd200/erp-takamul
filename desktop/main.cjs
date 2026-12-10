@@ -54,9 +54,31 @@ function pruneBackups(keep) {
 
 if (!app.requestSingleInstanceLock()) app.quit()
 
+const originOf = (url) => { try { return new URL(url).origin } catch { return null } }
+
+/** A link that leaves the app opens in the system browser, and only a secure web link: any other scheme could start a program. */
+const openOutside = (url) => { if (/^https:/i.test(url)) shell.openExternal(url).catch(() => {}) }
+
+/** Every window, child windows included, stays on the app's own address. */
+function keepOnOrigin(origin) {
+  app.on("web-contents-created", (_e, contents) => {
+    const block = (event, url) => { if (originOf(url) !== origin) { event.preventDefault(); openOutside(url) } }
+    contents.on("will-navigate", block)
+    contents.on("will-redirect", (event, url, _inPlace, isMainFrame) => { if (isMainFrame) block(event, url) })
+    contents.setWindowOpenHandler(({ url }) => {
+      // The customer and preparation screens: a new window gets no preload by itself, and without it the app has no server address.
+      if (originOf(url) === origin) return { action: "allow", overrideBrowserWindowOptions: { autoHideMenuBar: true, icon: path.join(__dirname, "icon.ico"), webPreferences: { preload: path.join(__dirname, "preload.cjs") } } }
+      openOutside(url)
+      return { action: "deny" }
+    })
+  })
+}
+
 // Auto-update (electron-updater, GitHub Releases of the public takamul-erp-releases repo; see electron-builder.yml `publish`).
 // Packaged app only. Downloads in the background, tells the web app when it is ready (UpdateNotice), and otherwise installs when the app quits.
 // Every failure (offline, no release yet, GitHub down) is silent: the app never waits for it.
+// The channel is fixed when the installer is built (`npm run desktop:dist:beta` writes updateChannel into the packaged package.json).
+const { updateChannel } = require("./package.json")
 const UPDATE_CHECK_MS = 4 * 60 * 60 * 1000
 let updater = null
 let updateReady = null // the downloaded version, waiting for a restart
@@ -67,6 +89,11 @@ function startUpdates(getWindow) {
   try { updater = require("electron-updater").autoUpdater } catch { return } // not installed: run without updates
   updater.autoDownload = true
   updater.autoInstallOnAppQuit = true
+  if (updateChannel === "beta") {
+    updater.channel = "beta" // reads beta.yml from a pre-release
+    updater.allowPrerelease = true // also sees a newer normal release (latest.yml)
+    updater.allowDowngrade = false // after `channel`, whose setter turns it on
+  }
   updater.on("error", () => { /* offline or no release: try again at the next check */ })
   updater.on("update-downloaded", (info) => {
     updateReady = info.version
@@ -83,8 +110,9 @@ const builtAt = () => { try { return JSON.parse(fs.readFileSync(path.join(__dirn
 
 app.whenReady().then(() => {
   const config = loadConfig()
-  const server = createServer({ webRoot: WEB_ROOT })
+  const server = createServer({ webRoot: WEB_ROOT, serverUrl: config.serverUrl })
   const origin = `http://127.0.0.1:${config.appPort}`
+  keepOnOrigin(origin)
 
   // The web app asks for the backend address when it starts (preload.cjs), and calls it directly.
   ipcMain.on("server-url", (e) => { e.returnValue = config.serverUrl })
@@ -103,7 +131,7 @@ app.whenReady().then(() => {
   })
 
   server.listen(config.appPort, "127.0.0.1", () => {
-    const win = new BrowserWindow({ width: 1366, height: 820, show: false, autoHideMenuBar: true, backgroundColor: "#ffffff", webPreferences: { preload: path.join(__dirname, "preload.cjs") } })
+    const win = new BrowserWindow({ width: 1366, height: 820, show: false, autoHideMenuBar: true, backgroundColor: "#ffffff", icon: path.join(__dirname, "icon.ico"), webPreferences: { preload: path.join(__dirname, "preload.cjs") } })
     win.on("page-title-updated", (e) => { e.preventDefault(); win.setTitle(`Takamul ERP — ${builtAt()}`) })
 
     // Backups (see the functions above). The web app makes the request to the local API; Electron only owns the folder.
@@ -131,11 +159,6 @@ app.whenReady().then(() => {
     win.webContents.on("render-process-gone", () => { allowClose = true })
     win.maximize()
     win.once("ready-to-show", () => win.show())
-    win.webContents.setWindowOpenHandler(({ url }) => {
-      if (url.startsWith(origin)) return { action: "allow" } // e.g. print windows
-      shell.openExternal(url)
-      return { action: "deny" }
-    })
     win.loadURL(origin)
   })
 

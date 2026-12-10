@@ -7,14 +7,31 @@ files:
   - "**/*"
   - "!electron-builder.yml"
   - "!README.md"
+  # No source maps in the installed app (dependencies ship their own).
+  - "!**/*.map"
   - "!installer.nsh"
   - "!installer-assets/**"
+  # Shipped next to the app as a plain folder (extraResources below), never inside app.asar.
+  - "!local-api/**"
 # SQL Server 2022 Express LocalDB setup, installed by installer.nsh when missing (place the MSI first: see installer-assets/README.md).
 extraResources:
   - from: desktop/installer-assets
     to: localdb
     filter:
       - SqlLocalDB.msi
+  # The published local backend, copied as it is to <install dir>\resources\local-api. The app does not start, stop or manage it.
+  # An empty or missing folder is fine. The release repo is public: no secrets or licenses in it (see README.md).
+  - from: desktop/local-api
+    to: local-api
+    filter:
+      - "**/*"
+      - "!.gitkeep"
+      # One installation's secrets and data: never shipped, even when the folder is a copy of a configured install.
+      - "!appsettings.Local.json*"
+      - "!license.jwt"
+      - "!logs/**"
+      - "!uploads/**"
+      - "!**/api-directory.txt"
 # Auto-update (electron-updater): the installed app reads latest.yml from the latest GitHub Release of this public repo (no token in the app).
 publish:
   provider: github
@@ -23,6 +40,8 @@ publish:
   releaseType: release
 win:
   target: nsis
+  # The app, installer, uninstaller and shortcuts; the same file is the window icon (main.cjs).
+  icon: desktop/icon.ico
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true

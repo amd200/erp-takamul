@@ -12,7 +12,30 @@ const MIME = {
   ".pem": "application/x-pem-file", ".txt": "text/plain; charset=utf-8", ".map": "application/json",
 }
 
-function createServer({ webRoot }) {
+// Same policy as the web build (vercel.json), plus the configured backend, which may be plain http.
+// Scripts: only the bundle's own files. Loose on purpose: inline styles, and any https server for requests and images.
+function securityHeaders(serverUrl) {
+  const server = new URL(serverUrl).origin
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https: http:",
+    "media-src 'self' data: blob: https: http:",
+    // The backend and its SignalR socket; QZ Tray (printing) listens on localhost.
+    `connect-src 'self' data: blob: https: wss: ${server} ${server.replace(/^http/, "ws")} http://localhost:* ws://localhost:* ws://localhost.qz.io:*`,
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+  ].join("; ")
+  return { "Content-Security-Policy": csp, "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin" }
+}
+
+function createServer({ webRoot, serverUrl }) {
+  const security = securityHeaders(serverUrl)
   return http.createServer((req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, "http://x").pathname)
     // The app calls the backend directly; an /api or /hubs path here means a stale web build, so fail loudly instead of answering with index.html.
@@ -24,7 +47,7 @@ function createServer({ webRoot }) {
       if (path.extname(pathname)) { res.writeHead(404); return res.end() }
       file = path.join(webRoot, "index.html")
     }
-    res.writeHead(200, { "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream" })
+    res.writeHead(200, { ...security, "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream" })
     fs.createReadStream(file).pipe(res)
   })
 }

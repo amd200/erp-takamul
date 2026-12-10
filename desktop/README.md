@@ -10,8 +10,51 @@ Keep `appPort` fixed: it is the origin the backend sees.
 ```
 npm install
 npm run desktop        # build web (mode "desktop") + open in Electron
-npm run desktop:dist   # Windows installer (NSIS) -> release/
+npm run desktop:dist   # Windows installer (NSIS) -> release/ (max compression: the one to publish)
+npm run desktop:dist:fast   # same installer, lighter compression (larger file) -> release/fast/, for local tries
+npm run desktop:dist:beta   # installer for the beta channel -> release/beta/ (see Updates and releases)
+npm run desktop:dir    # no installer, only release/win-unpacked (run "Takamul ERP.exe" from it)
 ```
+
+## Updates and releases
+The installed app updates itself from the GitHub Releases of the public repo `amd200/takamul-erp-releases`. The channel is fixed
+when the installer is built, not a user setting:
+
+| Channel | Build | Version | GitHub release | Update file |
+| --- | --- | --- | --- | --- |
+| `latest` (everyone) | `npm run desktop:dist` | `1.0.5` | normal | `latest.yml` |
+| `beta` (chosen customers) | `npm run desktop:dist:beta` | `1.1.0-beta.1` | **Set as a pre-release** | `beta.yml` |
+
+### Release to `latest`
+1. Set `version` in `desktop/package.json` (higher than the last normal release).
+2. `npm run desktop:dist`.
+3. Create a release tagged `v<version>` and upload from `release/`: `Takamul-ERP-Setup-<version>.exe`, its `.exe.blockmap`, and
+   `latest.yml`. Publish it as a normal release.
+
+### Release to `beta`
+1. Set `version` to `X.Y.Z-beta.N` (with the dot; the build refuses anything else). Keep it ahead of the normal line (see below).
+2. `npm run desktop:dist:beta`.
+3. Create a release tagged `v<version>` and upload from `release/beta/`: the `.exe`, its `.exe.blockmap`, and `beta.yml`.
+   Tick **Set as a pre-release** before publishing. Without the tick, normal users still do not get the beta (the release has
+   no `latest.yml`), but their update check fails until it is fixed.
+
+A customer joins the beta by running the beta installer once, over the installed app.
+
+### How the two lines meet
+- Normal users never get a pre-release.
+- A beta user gets **the first beta or normal release in GitHub's list** (the newest published), and only if its version is
+  higher than the installed one. It never downgrades.
+- When that is a normal release, the beta user installs the normal build and **leaves the beta channel**: later betas do not reach
+  them until the beta installer is run again.
+- So keep betas on the next version (`1.1.0-beta.N` while hotfixes are `1.0.x`): a hotfix is lower than the beta and is ignored,
+  and beta users move to normal only when `1.1.0` itself is released.
+- If a hotfix was published after a beta, beta users who had not taken that beta yet will not see it: publish a new beta.
+
+### Rolling back a bad release
+- Publish a **higher** version with the fix (or with the old code). Nobody is downgraded automatically.
+- Set the bad release back to draft, so that computers which have not downloaded it yet do not. A computer that already
+  downloaded it still installs it when the app closes; only the higher version fixes it.
+- To put one computer back, run the older installer by hand (back up first: an older app may not match a newer local database).
 
 ## Server address
 Default: `https://localhost:5002` (`desktop/config.json`). After the first launch an editable copy is at
@@ -41,3 +84,54 @@ folder chosen before. On closing, the app backs up the local database to `Backup
 (`<Takamul>\Backups`), keeping the last `backupKeep` (10) files. Turn it off with `"backupOnClose": false` in
 `%APPDATA%\Takamul ERP\config.json`. `TAKAMUL_ROOT` (env var) sets the Takamul folder by hand; a development run
 (`npm run desktop`) without it uses `%APPDATA%\Takamul ERP\Backups`.
+
+## Local backend folder (`local-api`)
+Put the published local backend files in `desktop/local-api/` before building the installer. They are installed as they are to
+**`<install dir>\resources\local-api`** (by default `<drive>:\Takamul\app\resources\local-api`). Git ignores everything in the
+folder except `.gitkeep`; when it is empty or missing the installer is built without it. **The app does not start, stop or
+manage the backend**: whoever runs it does that. Only the installer stops and starts it (below).
+
+**The release repo is public.** Anyone can download the installer and read these files, so the folder must contain **no secrets,
+keys, connection strings with passwords, licenses or customer data** (use a clean publish output, not a copy of a configured
+installation). Every release then carries these files, and the build you publish is the one built with the folder as it is.
+
+As a safety net the build always leaves out `appsettings.Local.json*`, `license.jwt`, `logs/`, `uploads/` and
+`api-directory.txt` (`electron-builder.yml`). Anything else in the folder is shipped, so check it before publishing.
+
+### Stop and start around an update
+The installer runs two scripts from the backend folder, `local-api\امر التشغيل\`:
+
+| When | Script |
+| --- | --- |
+| Installing over an existing copy (update or reinstall), before any file is replaced | the **installed** `Stop-LocalApi.bat` |
+| After such an install, when the installed copy had a `Start-LocalApi.bat` | the **new** `Start-LocalApi.bat` |
+| Uninstalling by hand | `Stop-LocalApi.bat` |
+
+- A first install does **not** start the backend (it may still need to be set up). The same goes for the first update that
+  brings the backend to a computer that did not have it.
+- A missing script is skipped. A script that fails does not fail the installer.
+- Both run hidden, from their own folder, with no input (`pause` returns at once). Stop is waited for, up to 60 seconds; its
+  output is discarded. Start is not waited for.
+- The installer is not elevated: a script that needs admin rights (stopping a Windows service, for example) will not work as it is.
+- Anything still running from the install folder after Stop is force-closed by the installer (electron-builder's own behaviour).
+- If the install is cancelled or fails after Stop ran, the backend stays stopped: run `Start-LocalApi.bat` by hand.
+
+### The backend's files are kept across an update
+An update removes the whole install folder, so the installer copies the installed `resources\local-api` aside after Stop and
+before anything is removed, and copies it back after the new files are in place, before Start.
+
+**Only `ERP.PL.exe` and the `امر التشغيل` scripts come from the new build.** Every other file that the computer already has is put
+back as it was (settings, license, attachments, and also any DLL, `wwwroot` file or `appsettings.json`). Files that exist only in
+the new build are added.
+
+- So **the backend must be published as a single-file `ERP.PL.exe`**. In a normal publish the code is in `ERP.PL.dll` and the
+  other DLLs, and an update would keep the old ones: the backend would not be updated at all.
+- A new setting in `appsettings.json` does not reach existing computers: the backend needs a default for it.
+- The copy is in `%LOCALAPPDATA%\Takamul ERP update backup` (usually on `C:`, which needs room for it) and is deleted after it
+  was copied back. If an update fails midway it stays there, and the next install uses it. Do not delete it before that.
+- If the files cannot all be copied (one is locked, or the disk is full), **the update is cancelled and nothing changes**. A
+  silent update shows no message; it is tried again later.
+- **Not kept:** on uninstall, and with "install for all users" (the installer skips the copy there: keep the default per-user
+  install).
+- **Never publish a release with an empty `desktop/local-api`:** the computer's data files come back, but `ERP.PL.exe` and the
+  scripts are not in the new build, so after the update the backend is gone.

@@ -63,7 +63,7 @@ function Ticket({ order, minutes, onReady, onPrint, busy }: { order: PrepOrder; 
         {minutes > 0 && !isReady(order) && <Countdown since={order.orderDate ?? ""} minutes={minutes} onWarning={() => setWarning(true)} onExpired={() => setOverdue(true)} />}
         <Button type="button" size="icon-sm" variant="ghost" onClick={onPrint} aria-label={t("preparation.printTicket")}><Printer /></Button>
       </div>
-      <iframe title={order.orderNumber ?? ""} srcDoc={html} loading="lazy" className="block min-h-0 w-full flex-1 border-0 bg-white" />
+      <iframe title={order.orderNumber ?? ""} srcDoc={html} sandbox="allow-same-origin" loading="lazy" className="block min-h-0 w-full flex-1 border-0 bg-white" />
       <div className="shrink-0 border-t p-3">
         <div className={cn("flex h-8 items-center justify-center rounded-lg text-xs font-semibold text-white", FOOTER[status])}>
           {t(isReady(order) ? "preparation.statusReady" : late ? "preparation.statusLate" : "preparation.statusPreparing")}

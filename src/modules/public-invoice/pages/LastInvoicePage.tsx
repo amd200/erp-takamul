@@ -233,7 +233,7 @@ function Receipt({ html, title }: { html: string; title: string }) {
   }
   return (
     <div className="mx-auto w-fit overflow-hidden rounded-xl border border-border bg-white shadow-sm">
-      <iframe ref={ref} title={title} srcDoc={html} onLoad={fit} style={{ width: 302, height, border: 0, display: "block" }} />
+      <iframe ref={ref} title={title} srcDoc={html} sandbox="allow-same-origin" onLoad={fit} style={{ width: 302, height, border: 0, display: "block" }} />
     </div>
   )
 }

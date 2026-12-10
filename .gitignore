@@ -39,3 +39,6 @@ dist-ssr
 /desktop/build.json
 /release
 /desktop/installer-assets/*.msi
+# The published local backend (copied in by hand before a build): never committed.
+/desktop/local-api/*
+!/desktop/local-api/.gitkeep

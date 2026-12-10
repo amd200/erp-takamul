@@ -1,4 +1,5 @@
 import { tafqeet } from "@/lib/tafqeet";
+import { esc } from "@/shared/print/document";
 import { cityToEnglish, districtToEnglish, streetToEnglish } from "@/lib/arabicToEnglish";
 interface BranchNames {
   name?: string | null;
@@ -65,7 +66,7 @@ export interface BranchNameOptions {
   showBranchName: boolean;
 }
 
-/** Shared "tax invoice" A4 layout (setting: Design3) used by the invoice and the generic documents. */
+/** Shared "tax invoice" A4 layout (setting: Design3) used by the invoice and the generic documents. Escape every value that comes from data with `esc`. */
 export const renderDesign3A4 = (input: Design3Input): string => {
   const { t, branch, docTitleAr, docTitleEn, invNoLabel, invoiceNo, dateVal, formattedTime, remarks, party, rows, isExempt, showHeaderAndFooterInPrint, showPaidAndRemaining, payments, qr } = input;
   const branchNames: BranchNameOptions = input.branchNames ?? { showBranchName: true };
@@ -90,11 +91,11 @@ export const renderDesign3A4 = (input: Design3Input): string => {
 
   const d3Rows = rows.map((r, idx) => `<tr>
         <td class="c">${idx + 1}</td>
-        <td class="desc">${r.name}${r.additionsText ? `<div class="sub">الإضافات : ${r.additionsText}</div>` : ""}${r.note ? `<div class="sub">(${r.note})</div>` : ""}</td>
+        <td class="desc">${esc(r.name)}${r.additionsText ? `<div class="sub">الإضافات : ${esc(r.additionsText)}</div>` : ""}${r.note ? `<div class="sub">(${esc(r.note)})</div>` : ""}</td>
         <td class="c">${s2(r.price)}</td>
-        <td class="c">${r.qty}</td>
+        <td class="c">${esc(r.qty)}</td>
         ${!isExempt ? `<td class="c">${s2(r.subTotal)}</td>` : ""}
-        ${!isExempt ? `<td class="c">${r.vatPct}</td><td class="c">${s2(r.taxAmt)}</td>` : ""}
+        ${!isExempt ? `<td class="c">${esc(r.vatPct)}</td><td class="c">${s2(r.taxAmt)}</td>` : ""}
         <td class="c b">${s2(r.netTotal)}</td>
       </tr>`).join("");
 
@@ -104,11 +105,12 @@ export const renderDesign3A4 = (input: Design3Input): string => {
   const bankAccNameEn = String(branch.bankAccountNameEn || "").trim() || bankAccName;
   const bankAccNo = String(branch.bankAccountNumber || "").trim();
   const bankRow = (en: string, ar: string, arV: string, enV: string = arV) =>
-    `<tr><td class="en l">${en}</td><td class="en v">${enV}</td><td class="ar">${arV}</td><td class="ar" style="white-space:nowrap">${ar}</td></tr>`;
+    `<tr><td class="en l">${en}</td><td class="en v">${esc(enV)}</td><td class="ar">${esc(arV)}</td><td class="ar" style="white-space:nowrap">${ar}</td></tr>`;
   const th = (ar: string, en: string, w?: string) => `<th${w ? ` style="width:${w}"` : ""}>${en}<span>${ar}</span></th>`;
   const totalRow = (en: string, ar: string, val: string, strong = false) => `<tr${strong ? ' class="strong"' : ""}><td class="tlabel">${en} - ${ar}</td><td class="tv">${val}</td></tr>`;
   const biRow = (en1: string, ar1: string, v1: string | [string, string], en2?: string, ar2?: string, v2?: string | [string, string]) => {
-    const pair = (v: string | [string, string]) => (Array.isArray(v) ? v : [v, v]);
+    // Rows are escaped here, after any transliteration to English.
+    const pair = (v: string | [string, string]) => (Array.isArray(v) ? v : [v, v]).map(esc);
     const [a1, e1] = pair(v1);
     const [a2, e2] = v2 === undefined ? ["", ""] : pair(v2);
     return en2
@@ -188,39 +190,39 @@ export const renderDesign3A4 = (input: Design3Input): string => {
 <!-- ══ HEADER (same as the standard A4 header) ══ -->
 ${showHeaderAndFooterInPrint ? `<div class="header-grid">
   <div class="header-col">
-    <div class="company-title">${displayNames.ar.replace(/ /g, "&nbsp;")}</div>
+    <div class="company-title">${esc(displayNames.ar).replace(/ /g, "&nbsp;")}</div>
     <div class="meta-row">
       <div class="meta-label-ar">${t("vat_number", "الرقم&nbsp;الضريبي")}</div>
-      <div class="meta-value">${branch.taxNumber || "-"}</div>
+      <div class="meta-value">${esc(branch.taxNumber || "-")}</div>
       <div class="meta-label-en">VAT No.</div>
     </div>
   </div>
   <div class="logo-container">
-    ${branch?.imageUrl ? `<img src="${branch.imageUrl}" alt="Logo" style="max-height:85px;max-width:100%;object-fit:contain;" onerror="this.style.display='none'"/>` : `<div style="font-size:14px;font-weight:700;">Logo / اللوجو</div>`}
+    ${branch?.imageUrl ? `<img src="${esc(branch.imageUrl)}" alt="" style="max-height:85px;max-width:100%;object-fit:contain;"/>` : `<div style="font-size:14px;font-weight:700;">Logo / اللوجو</div>`}
   </div>
   <div class="header-col">
-    <div class="company-title">${displayNames.en.replace(/ /g, "&nbsp;")}</div>
+    <div class="company-title">${esc(displayNames.en).replace(/ /g, "&nbsp;")}</div>
     <div class="meta-row">
       <div class="meta-label-ar">${t("commercial_register", "سجل التجاري")}</div>
-      <div class="meta-value">${branch.commercialRegister || "-"}</div>
+      <div class="meta-value">${esc(branch.commercialRegister || "-")}</div>
       <div class="meta-label-en">Commercial No.</div>
     </div>
   </div>
 </div>` : ""}
 
-<div class="doc-title"><span>${docTitleEn}</span><span style="direction:rtl">${docTitleAr}</span></div>
+<div class="doc-title"><span>${esc(docTitleEn)}</span><span style="direction:rtl">${esc(docTitleAr)}</span></div>
 
 <!-- ══ INVOICE META ══ -->
 <table class="meta-tbl">
   <thead><tr>
-    <th>${invNoLabel[0]}<span>${invNoLabel[1]}</span></th>
+    <th>${esc(invNoLabel[0])}<span>${esc(invNoLabel[1])}</span></th>
     <th>Invoice Date<span>تاريخ الإصدار</span></th>
     <th>Time<span>الوقت</span></th>
     <th style="width:50%">Invoice Remarks<span>ملحوظات الفاتورة</span></th>
   </tr></thead>
   <tbody><tr>
-    <td>${shortInvoiceNo}</td><td>${mdy}</td><td>${formattedTime}</td>
-    <td>${remarks}</td>
+    <td>${esc(shortInvoiceNo)}</td><td>${mdy}</td><td>${esc(formattedTime)}</td>
+    <td>${esc(remarks)}</td>
   </tr></tbody>
 </table>
 
@@ -270,7 +272,7 @@ ${showHeaderAndFooterInPrint ? `<div class="header-grid">
   ${!isExempt ? totalRow("Total VAT", "مجموع قيمة الضريبة المضافة", s2(totalVAT)) : ""}
   ${totalRow("Total Amount Due", "إجمالي المبلغ المستحق", s2(finalTotal), true)}
   ${showPaidAndRemaining ? totalRow("Paid Amount", "المدفوع", s2(total)) + totalRow("Remaining", "المتبقي", s2(remaining)) : ""}
-  ${payments.map((p) => totalRow("Payment Type", `نوع الدفع (${p.name})`, s2(p.amount))).join("")}
+  ${payments.map((p) => totalRow("Payment Type", `نوع الدفع (${esc(p.name)})`, s2(p.amount))).join("")}
 </table>
 <div class="words">${tafqeet(finalTotal, "en")}</div>
 
@@ -292,13 +294,13 @@ ${showHeaderAndFooterInPrint ? `<div class="header-grid">
         <thead><tr><th>Prepared By ( أعدت بواسطة )</th><th>Checked By ( فحص بواسطة )</th><th>Received By ( استلمت من قبل )</th></tr></thead>
         <tbody><tr><td></td><td></td><td></td></tr></tbody>
       </table>
-      ${stampImage ? `<div class="stamp"><img src="${stampImage}" alt="الختم"/></div>` : ""}
+      ${stampImage ? `<div class="stamp"><img src="${esc(stampImage)}" alt="الختم"/></div>` : ""}
     </div>
   </div>
-  ${qr ? `<div class="qr-box">${qr.src ? `<img src="${qr.src}" alt="QR"/>` : `<div style="font-weight:500;color:#555">QR Code Unavailable</div>`}<div>${invoiceNo}</div></div>` : ""}
+  ${qr ? `<div class="qr-box">${qr.src ? `<img src="${esc(qr.src)}" alt="QR"/>` : `<div style="font-weight:500;color:#555">QR Code Unavailable</div>`}<div>${esc(invoiceNo)}</div></div>` : ""}
 </div>
 
-${branch.footerNote ? `<div class="notes-box">${branch.footerNote}</div>` : ""}
+${branch.footerNote ? `<div class="notes-box">${esc(branch.footerNote)}</div>` : ""}
 </body>
 </html>`;
 };

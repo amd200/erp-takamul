@@ -11,7 +11,10 @@
     "desktop:install": "cd desktop && npm install",
     "desktop:build": "tsc -b && vite build --mode desktop --outDir desktop/web --emptyOutDir && node desktop/stamp.cjs",
     "desktop": "npm run desktop:build && electron desktop",
-    "desktop:dist": "npm run desktop:build && electron-builder --config desktop/electron-builder.yml --win --publish never"
+    "desktop:dist": "npm run desktop:build && electron-builder --config desktop/electron-builder.yml --win --publish never",
+    "desktop:dist:beta": "node desktop/check-beta.cjs && npm run desktop:dist -- -c.publish.channel=beta -c.publish.releaseType=prerelease -c.extraMetadata.updateChannel=beta -c.directories.output=release/beta",
+    "desktop:dist:fast": "npm run desktop:build && set ELECTRON_BUILDER_COMPRESSION_LEVEL=3&& electron-builder --config desktop/electron-builder.yml --win --publish never -c.directories.output=release/fast",
+    "desktop:dir": "npm run desktop:build && electron-builder --config desktop/electron-builder.yml --win --dir --publish never"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",

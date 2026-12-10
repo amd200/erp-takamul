@@ -16,9 +16,7 @@ export const posRoutes: RouteObject[] = [
     { path: "pos-optics", lazy: lazyPage(() => import("./pos2/pages/PosOpticsPage")) },
     // The tailoring shop's order screen: look only for now, on sample data (the back end has no tailoring data yet).
     { path: "pos-tailoring", lazy: lazyPage(() => import("@/modules/tailoring/pages/TailoringPosPage")) },
-  ] },
-  // The kitchen screen belongs with the cashier screens: full window, no back-office menu.
-  { element: <RequirePermission perm={P.sales.view} />, children: [
     { path: "pos/preparation", lazy: lazyPage(() => import("@/modules/preparation/pages/PreparationPage")) },
   ] },
+  // The kitchen screen belongs with the cashier screens: full window, no back-office menu.
 ]

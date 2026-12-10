@@ -82,6 +82,7 @@ export function InvoicePreviewDialog({ kind = "invoice", invoice, onOpenChange }
               <iframe
                 title={title}
                 srcDoc={renderDocument(doc).replace("</head>", `${FIT}</head>`)}
+                sandbox="allow-same-origin"
                 scrolling="no"
                 onLoad={(e) => { const d = e.currentTarget.contentDocument; if (d) { setHeight(d.documentElement.offsetHeight); void d.fonts.ready.then(() => setHeight(d.documentElement.offsetHeight)) } }}
                 style={{ width: pageW, height, border: 0, background: "#fff", display: "block", position: "absolute", top: 0, left: 0, transform: `scale(${scale})`, transformOrigin: "top left" }}

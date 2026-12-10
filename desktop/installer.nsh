@@ -65,6 +65,140 @@ FunctionEnd
   !endif
 !macroend
 
+; ---- Local backend (resources\local-api): stopped before files are replaced or removed, started again after an update. ----
+; The two scripts come with the backend files and may be missing (empty folder): then nothing happens. A script that fails never
+; fails the installer. The app itself still does not manage the backend.
+!define TAKAMUL_API_CMDS "resources\local-api\امر التشغيل"
+
+; Defining customCheckAppRunning makes electron-builder skip these two lines of its own, so they are repeated here.
+!include "getProcessInfo.nsh"
+Var pid
+!ifndef BUILD_UNINSTALLER
+Var TakamulStartApi
+!endif
+
+; Runs before electron-builder closes whatever still runs from the install folder (the backend would be killed there).
+!macro customCheckAppRunning
+  !ifdef BUILD_UNINSTALLER
+    ; During an update the new installer has already stopped it.
+    ${ifNot} ${isUpdated}
+      !insertmacro takamulStopApi
+    ${endIf}
+  !else
+    !insertmacro takamulStopApi
+  !endif
+  !insertmacro IS_POWERSHELL_AVAILABLE
+  !insertmacro _CHECK_APP_RUNNING
+  ; The backend is stopped and nothing is removed yet: copy its files aside.
+  !ifndef BUILD_UNINSTALLER
+    !insertmacro takamulBackupApi
+  !endif
+!macroend
+
+!macro takamulStopApi
+  Push $0
+  StrCpy $0 ""
+  !ifndef BUILD_UNINSTALLER
+    ; The installed copy: its folder can differ from the one chosen now.
+    ReadRegStr $0 SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" InstallLocation
+  !endif
+  StrCmp $0 "" 0 +2
+    StrCpy $0 $INSTDIR
+  !ifndef BUILD_UNINSTALLER
+    ; A start script already installed means this is an update of a backend: start it again at the end.
+    IfFileExists "$0\${TAKAMUL_API_CMDS}\Start-LocalApi.bat" 0 +2
+      StrCpy $TakamulStartApi "1"
+  !endif
+  IfFileExists "$0\${TAKAMUL_API_CMDS}\Stop-LocalApi.bat" 0 takamul_stop_done
+    DetailPrint "Stopping the local backend..."
+    ; Hidden; no input and no output, so a "pause" does not hang and the 60 seconds are a real limit.
+    nsExec::Exec /TIMEOUT=60000 `"$SYSDIR\cmd.exe" /c "cd /d "$0\${TAKAMUL_API_CMDS}" && .\Stop-LocalApi.bat <nul >nul 2>&1"`
+    Pop $0
+    DetailPrint "Stop-LocalApi.bat: $0"
+  takamul_stop_done:
+  Pop $0
+!macroend
+
+; ---- The backend's files are kept across an update ----
+; The update removes the whole install folder. So the installed resources\local-api is copied aside before that, and copied back over
+; the new one afterwards. Not copied (always the new build's): ERP.PL.exe and the scripts folder. The copy is outside both the
+; install folder and %TEMP%, and is deleted only after it was copied back; one left by a failed install is used by the next.
+!define TAKAMUL_API_BACKUP "$LOCALAPPDATA\${PRODUCT_NAME} update backup"
+; Put in the installed folder once it is copied: while it is there, that folder is still the original (not replaced).
+!define TAKAMUL_API_COPIED "takamul-backed-up.txt"
+
+!macro takamulBackupApi
+  Push $0
+  Push $1
+  Push $2
+  ReadRegStr $0 SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" InstallLocation
+  StrCmp $0 "" 0 +2
+    StrCpy $0 $INSTDIR
+  StrCpy $1 "$0\resources\local-api"
+  IfFileExists "$1\*.*" 0 takamul_backup_done
+  IfFileExists "${TAKAMUL_API_BACKUP}\complete" 0 takamul_backup_take
+  IfFileExists "$1\${TAKAMUL_API_COPIED}" takamul_backup_take
+  ; A copy kept from a failed install, and the folder was replaced since: the kept files win, and only the files it does not
+  ; have are added (/XC /XN /XO), so that nothing in the folder is lost either.
+  nsExec::Exec `"$SYSDIR\robocopy.exe" "$1" "${TAKAMUL_API_BACKUP}\local-api" /E /XC /XN /XO /R:5 /W:2 /XF "$1\ERP.PL.exe" /XD "$1\امر التشغيل"`
+  Pop $2
+  StrCmp $2 "error" takamul_backup_abort
+  IntCmp $2 8 takamul_backup_abort takamul_backup_done takamul_backup_abort
+
+  takamul_backup_take:
+  RMDir /r "${TAKAMUL_API_BACKUP}"
+  DetailPrint "Backing up the local backend files..."
+  nsExec::Exec `"$SYSDIR\robocopy.exe" "$1" "${TAKAMUL_API_BACKUP}\local-api" /E /R:5 /W:2 /XF "$1\ERP.PL.exe" "$1\${TAKAMUL_API_COPIED}" /XD "$1\امر التشغيل"`
+  Pop $2
+  ; robocopy: 0-7 is success, 8 and above means something was not copied.
+  StrCmp $2 "error" takamul_backup_failed
+  IntCmp $2 8 takamul_backup_failed 0 takamul_backup_failed
+  ClearErrors
+  FileOpen $2 "${TAKAMUL_API_BACKUP}\complete" w
+  IfErrors takamul_backup_failed
+  FileClose $2
+  ClearErrors
+  FileOpen $2 "$1\${TAKAMUL_API_COPIED}" w
+  IfErrors +2
+    FileClose $2
+  Goto takamul_backup_done
+
+  ; Going on would delete the only copy: stop here, with nothing removed.
+  takamul_backup_failed:
+  RMDir /r "${TAKAMUL_API_BACKUP}"
+  takamul_backup_abort:
+  StrCmp $TakamulStartApi "1" 0 +2
+    ExecShell "open" "$SYSDIR\cmd.exe" `/c "cd /d "$0\${TAKAMUL_API_CMDS}" && .\Start-LocalApi.bat <nul"` SW_HIDE
+  MessageBox MB_OK|MB_ICONSTOP "تعذّر أخذ نسخة من ملفات الخادم المحلي، فأُلغي التحديث ولم يتغيّر شيء.$\r$\nThe local backend files could not be backed up, so the update was cancelled. Nothing was changed.$\r$\n$\r$\n$1" /SD IDOK
+  SetErrorLevel 2
+  Quit
+
+  takamul_backup_done:
+  Pop $2
+  Pop $1
+  Pop $0
+!macroend
+
+!macro takamulRestoreApi
+  Push $0
+  IfFileExists "${TAKAMUL_API_BACKUP}\complete" 0 takamul_restore_done
+  DetailPrint "Restoring the local backend files..."
+  ; /IS /IT: also overwrite a new file that looks the same (same size and time).
+  nsExec::Exec `"$SYSDIR\robocopy.exe" "${TAKAMUL_API_BACKUP}\local-api" "$INSTDIR\resources\local-api" /E /IS /IT /R:5 /W:2`
+  Pop $0
+  StrCmp $0 "error" takamul_restore_failed
+  IntCmp $0 8 takamul_restore_failed 0 takamul_restore_failed
+  RMDir /r "${TAKAMUL_API_BACKUP}"
+  Goto takamul_restore_done
+
+  takamul_restore_failed:
+  ; The copy stays for the next install; the backend is not started on files that are not the customer's.
+  StrCpy $TakamulStartApi "0"
+  MessageBox MB_OK|MB_ICONEXCLAMATION "تعذّر استرجاع ملفات الخادم المحلي. النسخة محفوظة هنا:$\r$\nThe local backend files could not be restored. They are kept here:$\r$\n$\r$\n${TAKAMUL_API_BACKUP}" /SD IDOK
+  takamul_restore_done:
+  Pop $0
+!macroend
+
 !macro customInstall
   Push $0
   Push $1
@@ -93,6 +227,15 @@ FunctionEnd
   MessageBox MB_OK|MB_ICONEXCLAMATION "تعذّر تثبيت SQL Server LocalDB (الرمز $0). سيكتمل تثبيت البرنامج، ويمكن تثبيت LocalDB لاحقًا.$\r$\nSQL Server LocalDB could not be installed (code $0). The app will still be installed.$\r$\n$\r$\n$2" /SD IDOK
 
   takamul_localdb_done:
+
+  !insertmacro takamulRestoreApi
+
+  ; Start the backend again after an update only (not on a first install: it may still need to be set up).
+  ; Not waited for: the script may keep running with the backend.
+  StrCmp $TakamulStartApi "1" 0 takamul_start_done
+  IfFileExists "$INSTDIR\${TAKAMUL_API_CMDS}\Start-LocalApi.bat" 0 takamul_start_done
+    ExecShell "open" "$SYSDIR\cmd.exe" `/c "cd /d "$INSTDIR\${TAKAMUL_API_CMDS}" && .\Start-LocalApi.bat <nul"` SW_HIDE
+  takamul_start_done:
   Pop $2
   Pop $1
   Pop $0

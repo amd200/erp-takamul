@@ -112,7 +112,7 @@ ${header(b, meta("الرقم الضريبي", b?.taxNumber || "-", "VAT No.") + 
 
 /** سند مطالبة: a payment-reminder letter for the invoice's total. */
 export function claimVoucherDoc(o: SalesOrderDto, { branch: b, customerPhone }: VoucherOptions): PrintDoc {
-  const date = dateText(o.orderDate)
+  const date = esc(dateText(o.orderDate))
   const amount = o.grandTotal ?? 0
   const customer = o.customerName || "-"
   const row = (label: string, value: string) => `<div class="row"><span class="label"><span>${label}</span><span>:</span></span><span class="val">${value}</span></div>`
