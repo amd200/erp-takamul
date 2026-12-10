@@ -2583,7 +2583,6 @@
     "orderType": "Order type",
     "serviceEmployee": "Service employee",
     "price": "Price",
-    "off": "off",
     "credit": "On credit",
     "destination": "Receiving treasury",
     "splitBetween": "Split between treasuries",
