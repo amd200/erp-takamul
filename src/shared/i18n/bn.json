@@ -3751,7 +3751,11 @@
       "title": "App bondho hocche",
       "running": "Bondho korar age database backup save hocche...",
       "retry": "Abar cheshta korun",
-      "closeWithout": "Backup chhara bondho korun"
+      "closeWithout": "Backup chhara bondho korun",
+      "ask": "Bondho korar age database backup nite chan?",
+      "yes": "Hyan",
+      "no": "Na",
+      "cancel": "Batil"
     },
     "err": {
       "invalid_path": "Backup poth sothik noy.",
@@ -3764,7 +3768,8 @@
       "unauthorized": "Apnar session shesh hoyeche. Abar login kore cheshta korun.",
       "forbidden": "Backup shudhu local server cholche emon computer theke kora jay.",
       "noFolder": "Backup folder thik kora jayni.",
-      "generic": "Backup toiri kora jayni."
+      "generic": "Backup toiri kora jayni.",
+      "unreachable": "Local server-er sathe jogajog kora jacche na. Eti cholche kina dekhe abar cheshta korun."
     }
   },
   "sync": {

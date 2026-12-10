@@ -138,7 +138,8 @@ app.whenReady().then(() => {
     ipcMain.handle("backup-path", () => newBackupPath())
     ipcMain.handle("backup-done", () => pruneBackups(config.backupKeep))
 
-    // Backup on close: the window asks the web app to make a backup first; the web app closes it when done, or when the user chooses to close without one.
+    // Backup on close: the web app asks the user whether to back up first (yes: back up then close, no: close, cancel: stay open).
+    // Closing for "restart and update" does not ask: it backs up first, since the new version may change the database.
     // If the web app does not answer (still loading, or stuck), the window closes anyway: the user is never trapped.
     let allowClose = false
     let ackTimer = null
@@ -146,11 +147,12 @@ app.whenReady().then(() => {
       if (allowClose || config.backupOnClose === false) return
       e.preventDefault()
       if (ackTimer) return // already asked
-      win.webContents.send("before-close")
+      win.webContents.send("before-close", !restartForUpdate)
       ackTimer = setTimeout(() => { allowClose = true; win.close() }, 4000)
     })
     ipcMain.on("close-ack", () => { clearTimeout(ackTimer); ackTimer = true })
     ipcMain.on("close-now", () => { allowClose = true; win.close() })
+    ipcMain.on("close-cancel", () => { ackTimer = null; restartForUpdate = false })
 
     // Auto-update: see startUpdates. "Restart and update" closes the window the normal way, so the backup on close still runs first.
     ipcMain.handle("update-pending", () => updateReady)

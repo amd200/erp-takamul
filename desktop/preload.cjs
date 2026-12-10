@@ -10,12 +10,14 @@ contextBridge.exposeInMainWorld("desktop", {
     newPath: () => ipcRenderer.invoke("backup-path"),
     /** After a successful backup: deletes the oldest backups beyond the number kept. */
     done: () => ipcRenderer.invoke("backup-done"),
-    /** Called when the user closes the window (backup on close is on); returns the unsubscribe function. */
-    onBeforeClose: (fn) => { const h = () => fn(); ipcRenderer.on("before-close", h); return () => ipcRenderer.removeListener("before-close", h) },
+    /** Called when the user closes the window (backup on close is on); `ask` is false when no question is wanted. Returns the unsubscribe function. */
+    onBeforeClose: (fn) => { const h = (_e, ask) => fn(ask); ipcRenderer.on("before-close", h); return () => ipcRenderer.removeListener("before-close", h) },
     /** Tells the window the close request was received, so it waits instead of closing after a few seconds. */
     ackClose: () => ipcRenderer.send("close-ack"),
     /** Closes the window now (after the backup, or without one). */
     closeNow: () => ipcRenderer.send("close-now"),
+    /** The user chose to stay: the window stays open, and the next close asks again. */
+    cancelClose: () => ipcRenderer.send("close-cancel"),
   },
   /** Auto-update: a new version is downloaded and waiting for a restart (packaged app only). */
   update: {

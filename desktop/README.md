@@ -13,6 +13,9 @@ npm run desktop        # build web (mode "desktop") + open in Electron
 npm run desktop:dist   # Windows installer (NSIS) -> release/ (max compression: the one to publish)
 npm run desktop:dist:fast   # same installer, lighter compression (larger file) -> release/fast/, for local tries
 npm run desktop:dist:beta   # installer for the beta channel -> release/beta/ (see Updates and releases)
+npm run desktop:dist:nobackend        # installer without the local backend -> release/nobackend/ (see Local backend folder)
+npm run desktop:dist:nobackend:fast   # the same, lighter compression -> release/nobackend/fast/
+npm run desktop:dist:nobackend:beta   # the same, beta channel -> release/nobackend/beta/
 npm run desktop:dir    # no installer, only release/win-unpacked (run "Takamul ERP.exe" from it)
 ```
 
@@ -80,15 +83,17 @@ Without it the installer is built without LocalDB.
 ## Install folder and backups
 The installer's default folder is `<drive>:\Takamul\app` on the first local hard drive other than the Windows drive that the
 user can write to (usually `D:`), else `%LOCALAPPDATA%\Takamul\app`. It can be changed on the folder page; an update keeps the
-folder chosen before. On closing, the app backs up the local database to `Backups` in the parent of its install folder
-(`<Takamul>\Backups`), keeping the last `backupKeep` (10) files. Turn it off with `"backupOnClose": false` in
+folder chosen before. On closing, the app asks whether to back up the local database to `Backups` in the parent of its install
+folder (`<Takamul>\Backups`), keeping the last `backupKeep` (10) files; "restart and update" backs up without asking.
+Turn it off (no question, no backup) with `"backupOnClose": false` in
 `%APPDATA%\Takamul ERP\config.json`. `TAKAMUL_ROOT` (env var) sets the Takamul folder by hand; a development run
 (`npm run desktop`) without it uses `%APPDATA%\Takamul ERP\Backups`.
 
 ## Local backend folder (`local-api`)
 Put the published local backend files in `desktop/local-api/` before building the installer. They are installed as they are to
 **`<install dir>\resources\local-api`** (by default `<drive>:\Takamul\app\resources\local-api`). Git ignores everything in the
-folder except `.gitkeep`; when it is empty or missing the installer is built without it. **The app does not start, stop or
+folder except `.gitkeep`; when it is empty or missing the installer is built without it (or build without it on purpose, below).
+**The app does not start, stop or
 manage the backend**: whoever runs it does that. Only the installer stops and starts it (below).
 
 **The release repo is public.** Anyone can download the installer and read these files, so the folder must contain **no secrets,
@@ -97,6 +102,21 @@ installation). Every release then carries these files, and the build you publish
 
 As a safety net the build always leaves out `appsettings.Local.json*`, `license.jwt`, `logs/`, `uploads/` and
 `api-directory.txt` (`electron-builder.yml`). Anything else in the folder is shipped, so check it before publishing.
+
+### Building without the backend
+`npm run desktop:dist:nobackend` builds the installer without `local-api`, whatever is in `desktop/local-api` (nothing to move or
+delete). It is `electron-builder.yml` minus that one entry (`electron-builder.nobackend.cjs`), with the same app id, version, file
+names and update channel, so it is released the same way, from `release/nobackend/` (`latest.yml` or `beta.yml` included).
+**Upload the `.exe`, `.blockmap` and `.yml` from one folder only**: both builds use the same file names.
+
+On a computer that has the backend, updating to this build keeps the whole `resources\local-api` folder, `ERP.PL.exe` and the
+scripts included: the backend is stopped, the folder is copied aside and back, and it is started again with the installed
+`Start-LocalApi.bat`. It cannot keep running during the update, because the install folder is removed. A computer without the
+backend does not get one.
+
+**Do not publish it as the same version as a with-backend build**, and remember that customers who should receive a newer backend
+do not get it from this build. Installers built before this change do not keep `ERP.PL.exe` and the scripts: publish only builds
+made with the current `installer.nsh`.
 
 ### Stop and start around an update
 The installer runs two scripts from the backend folder, `local-api\امر التشغيل\`:
@@ -113,14 +133,29 @@ The installer runs two scripts from the backend folder, `local-api\امر الت
 - Both run hidden, from their own folder, with no input (`pause` returns at once). Stop is waited for, up to 60 seconds; its
   output is discarded. Start is not waited for.
 - The installer is not elevated: a script that needs admin rights (stopping a Windows service, for example) will not work as it is.
-- Anything still running from the install folder after Stop is force-closed by the installer (electron-builder's own behaviour).
-- If the install is cancelled or fails after Stop ran, the backend stays stopped: run `Start-LocalApi.bat` by hand.
+- After Stop the installer waits for the installed `ERP.PL.exe` and its `Start-LocalApi.ps1` PowerShell to end; after 10 seconds it
+  ends them by force, and it gives up after 30. A backend that runs from another folder is not touched.
+- Anything still running from the install folder is then force-closed by the installer (electron-builder's own behaviour).
+- If the update is given up by the installer's own checks (below), it starts the backend again. If it is cancelled or fails any
+  other way, run `Start-LocalApi.bat` by hand.
+
+### A file that is still open
+The old version's uninstaller moves every installed file away and gives up with *"Failed to uninstall old application files: 2"*
+when one is held open (a log held by a backend that was not stopped is enough). The installer therefore looks for such a file
+before anything is removed:
+
+- If an `ERP.PL.exe` that it cannot end is running (started as administrator), it asks to close it with one admin (UAC) prompt.
+- Otherwise, or if that is refused, it names the file and offers Retry or Cancel. Cancel changes nothing and starts the backend
+  again.
+- A silent update (auto-update) gives up without a message and is tried again later.
+
+This works for the first update from an older build too, because the new installer runs these steps before the old uninstaller.
 
 ### The backend's files are kept across an update
 An update removes the whole install folder, so the installer copies the installed `resources\local-api` aside after Stop and
 before anything is removed, and copies it back after the new files are in place, before Start.
 
-**Only `ERP.PL.exe` and the `امر التشغيل` scripts come from the new build.** Every other file that the computer already has is put
+**Only `ERP.PL.exe` and the `امر التشغيل` scripts come from the new build** (when it ships them). Every other file that the computer already has is put
 back as it was (settings, license, attachments, and also any DLL, `wwwroot` file or `appsettings.json`). Files that exist only in
 the new build are added.
 
@@ -133,5 +168,4 @@ the new build are added.
   silent update shows no message; it is tried again later.
 - **Not kept:** on uninstall, and with "install for all users" (the installer skips the copy there: keep the default per-user
   install).
-- **Never publish a release with an empty `desktop/local-api`:** the computer's data files come back, but `ERP.PL.exe` and the
-  scripts are not in the new build, so after the update the backend is gone.
+- A build with an empty or missing `desktop/local-api` behaves like `desktop:dist:nobackend`: the installed backend is kept as it is.

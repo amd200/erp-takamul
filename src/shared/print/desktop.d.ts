@@ -8,10 +8,12 @@ interface Window {
       newPath: () => Promise<string | null>
       /** After a successful backup: deletes the oldest backups beyond the number kept. */
       done: () => Promise<void>
-      /** Runs `fn` when the user closes the window (backup on close is on); returns the unsubscribe function. */
-      onBeforeClose: (fn: () => void) => () => void
+      /** Runs `fn` when the user closes the window (backup on close is on); `ask` is false when closing to install an update. */
+      onBeforeClose: (fn: (ask: boolean) => void) => () => void
       ackClose: () => void
       closeNow: () => void
+      /** Stays open: the next close asks again. */
+      cancelClose: () => void
     }
     /** Auto-update of the packaged app (desktop/preload.cjs). */
     update: {

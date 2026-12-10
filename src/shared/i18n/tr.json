@@ -3752,7 +3752,11 @@
       "title": "Uygulama kapatılıyor",
       "running": "Kapatmadan önce veritabanı yedeği kaydediliyor...",
       "retry": "Tekrar dene",
-      "closeWithout": "Yedeksiz kapat"
+      "closeWithout": "Yedeksiz kapat",
+      "ask": "Kapatmadan önce veritabanı yedeği almak istiyor musunuz?",
+      "yes": "Evet",
+      "no": "Hayır",
+      "cancel": "İptal"
     },
     "err": {
       "invalid_path": "Yedekleme yolu geçersiz.",
@@ -3765,7 +3769,8 @@
       "unauthorized": "Oturumunuzun süresi doldu. Lütfen yeniden giriş yapıp tekrar deneyin.",
       "forbidden": "Yedekleme yalnızca yerel sunucuyu çalıştıran bilgisayardan yapılabilir.",
       "noFolder": "Yedekler klasörü belirlenemedi.",
-      "generic": "Yedek oluşturulamadı."
+      "generic": "Yedek oluşturulamadı.",
+      "unreachable": "Yerel sunucuya ulaşılamadı. Çalıştığından emin olup tekrar deneyin."
     }
   },
   "sync": {

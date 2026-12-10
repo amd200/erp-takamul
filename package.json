@@ -14,6 +14,9 @@
     "desktop:dist": "npm run desktop:build && electron-builder --config desktop/electron-builder.yml --win --publish never",
     "desktop:dist:beta": "node desktop/check-beta.cjs && npm run desktop:dist -- -c.publish.channel=beta -c.publish.releaseType=prerelease -c.extraMetadata.updateChannel=beta -c.directories.output=release/beta",
     "desktop:dist:fast": "npm run desktop:build && set ELECTRON_BUILDER_COMPRESSION_LEVEL=3&& electron-builder --config desktop/electron-builder.yml --win --publish never -c.directories.output=release/fast",
+    "desktop:dist:nobackend": "npm run desktop:build && electron-builder --config desktop/electron-builder.nobackend.cjs --win --publish never",
+    "desktop:dist:nobackend:fast": "npm run desktop:build && set ELECTRON_BUILDER_COMPRESSION_LEVEL=3&& electron-builder --config desktop/electron-builder.nobackend.cjs --win --publish never -c.directories.output=release/nobackend/fast",
+    "desktop:dist:nobackend:beta": "node desktop/check-beta.cjs && npm run desktop:dist:nobackend -- -c.publish.channel=beta -c.publish.releaseType=prerelease -c.extraMetadata.updateChannel=beta -c.directories.output=release/nobackend/beta",
     "desktop:dir": "npm run desktop:build && electron-builder --config desktop/electron-builder.yml --win --dir --publish never"
   },
   "dependencies": {

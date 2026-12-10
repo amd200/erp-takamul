@@ -77,6 +77,56 @@ Var pid
 Var TakamulStartApi
 !endif
 
+!ifndef BUILD_UNINSTALLER
+; In: a folder. Out: the first file under it that something holds open in a way that stops it from being moved, or "".
+; The old version's uninstaller moves every installed file away and gives up with "error 2" on the first such file, so it
+; is looked for before. It asks for the same access a move needs (DELETE); only a sharing violation (32) counts.
+Function TakamulFindLocked
+  Exch $R0
+  Push $R1
+  Push $R2
+  Push $R3
+  Push $R4
+  Push $R5
+  Push $R6
+  StrCpy $R3 ""
+  FindFirst $R1 $R2 "$R0\*.*"
+  takamul_find_loop:
+    StrCmp $R2 "" takamul_find_done
+    StrCmp $R2 "." takamul_find_next
+    StrCmp $R2 ".." takamul_find_next
+    StrCpy $R6 "$R0\$R2"
+    IfFileExists "$R6\*.*" 0 takamul_find_file
+      Push $R6
+      Call TakamulFindLocked
+      Pop $R3
+      StrCmp $R3 "" takamul_find_next takamul_find_done
+    takamul_find_file:
+    System::Call 'kernel32::CreateFileW(w R6, i 0x10000, i 7, p 0, i 3, i 0, p 0) p.R4 ?e'
+    Pop $R5
+    StrCmp $R4 "-1" takamul_find_failed
+      System::Call 'kernel32::CloseHandle(p R4)'
+      Goto takamul_find_next
+    takamul_find_failed:
+    IntCmp $R5 32 0 takamul_find_next takamul_find_next
+      StrCpy $R3 $R6
+      Goto takamul_find_done
+  takamul_find_next:
+    FindNext $R1 $R2
+    Goto takamul_find_loop
+  takamul_find_done:
+  FindClose $R1
+  StrCpy $R0 $R3
+  Pop $R6
+  Pop $R5
+  Pop $R4
+  Pop $R3
+  Pop $R2
+  Pop $R1
+  Exch $R0
+FunctionEnd
+!endif
+
 ; Runs before electron-builder closes whatever still runs from the install folder (the backend would be killed there).
 !macro customCheckAppRunning
   !ifdef BUILD_UNINSTALLER
@@ -89,8 +139,9 @@ Var TakamulStartApi
   !endif
   !insertmacro IS_POWERSHELL_AVAILABLE
   !insertmacro _CHECK_APP_RUNNING
-  ; The backend is stopped and nothing is removed yet: copy its files aside.
+  ; The backend is stopped and nothing is removed yet: make sure that nothing holds a file, then copy its files aside.
   !ifndef BUILD_UNINSTALLER
+    !insertmacro takamulCheckLocks
     !insertmacro takamulBackupApi
   !endif
 !macroend
@@ -117,12 +168,111 @@ Var TakamulStartApi
     DetailPrint "Stop-LocalApi.bat: $0"
   takamul_stop_done:
   Pop $0
+  !insertmacro takamulWaitApi
 !macroend
 
+!define TAKAMUL_POWERSHELL "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe"
+
+; $1 = the installed resources\local-api\ ; handed to the PowerShell commands as an environment variable, so that no
+; character of the path has to be quoted.
+!macro takamulSetApiDir
+  StrCpy $1 ""
+  !ifndef BUILD_UNINSTALLER
+    ReadRegStr $1 SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" InstallLocation
+  !endif
+  StrCmp $1 "" 0 +2
+    StrCpy $1 $INSTDIR
+  StrCpy $1 "$1\resources\local-api\"
+  System::Call 'kernel32::SetEnvironmentVariableW(w "TAKAMUL_DIR", w r1)'
+!macroend
+
+; The script returns before the process is gone, and may not stop it at all. Wait for the installed ERP.PL.exe (and the
+; PowerShell that runs its Start-LocalApi.ps1) to end; after 10 seconds end them by force, and give up after 30.
+; Only processes of the installed folder: a backend that runs from another folder is not touched.
+!macro takamulWaitApi
+  Push $0
+  Push $1
+  !insertmacro takamulSetApiDir
+  IfFileExists "$1ERP.PL.exe" 0 +3
+    nsExec::Exec /TIMEOUT=60000 `"${TAKAMUL_POWERSHELL}" -NoProfile -NonInteractive -Command "$$d = $$env:TAKAMUL_DIR; for ($$i = 0; $$i -lt 30; $$i++) { $$p = @(Get-CimInstance Win32_Process | Where-Object { ($$_.Name -eq 'ERP.PL.exe' -and $$_.ExecutablePath -and $$_.ExecutablePath.StartsWith($$d, 5)) -or ($$_.Name -eq 'powershell.exe' -and $$_.ProcessId -ne $$PID -and $$_.CommandLine -like '*Start-LocalApi.ps1*' -and $$_.CommandLine.IndexOf($$d, 5) -ge 0) }); if ($$p.Count -eq 0) { exit 0 }; if ($$i -ge 10) { $$p | Sort-Object Name -Descending | ForEach-Object { taskkill.exe /f /t /pid $$_.ProcessId | Out-Null } }; Start-Sleep -Seconds 1 }; exit 1"`
+    Pop $0
+  Pop $1
+  Pop $0
+!macroend
+
+!ifndef BUILD_UNINSTALLER
+; Start the installed backend again when the update is given up after it was stopped.
+!macro takamulRestartApi
+  StrCmp $TakamulStartApi "1" 0 +5
+    Push $0
+    ReadRegStr $0 SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" InstallLocation
+    ExecShell "open" "$SYSDIR\cmd.exe" `/c "cd /d "$0\${TAKAMUL_API_CMDS}" && .\Start-LocalApi.bat <nul"` SW_HIDE
+    Pop $0
+!macroend
+
+; Nothing was removed yet: when a file of the installed copy is held open, say which and stop here, instead of letting the
+; old uninstaller fail halfway with "error 2". A silent update gives up without a message and is tried again later.
+!macro takamulCheckLocks
+  Push $0
+  Push $1
+  Push $2
+  takamul_lock_check:
+  ReadRegStr $0 SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" InstallLocation
+  StrCmp $0 "" takamul_lock_ok
+  Push $0
+  Call TakamulFindLocked
+  Pop $2
+  StrCmp $2 "" takamul_lock_ok
+  DetailPrint "File is open: $2"
+
+  ; An ERP.PL.exe that was started as administrator cannot be seen or ended without that right.
+  !insertmacro takamulSetApiDir
+  nsExec::Exec /TIMEOUT=30000 `"${TAKAMUL_POWERSHELL}" -NoProfile -NonInteractive -Command "if (Get-CimInstance Win32_Process | Where-Object { $$_.Name -eq 'ERP.PL.exe' -and (-not $$_.ExecutablePath -or $$_.ExecutablePath.StartsWith($$env:TAKAMUL_DIR, 5)) }) { exit 3 }"`
+  Pop $0
+  StrCmp $0 "3" 0 takamul_lock_ask
+  MessageBox MB_YESNO|MB_ICONEXCLAMATION "الخادم المحلي (ERP.PL.exe) ما زال يعمل، غالبًا بصلاحية المدير. هل تريد إغلاقه؟ سيطلب Windows الإذن.$\r$\nThe local backend (ERP.PL.exe) is still running, probably as administrator. Close it? Windows will ask for permission." /SD IDNO IDNO takamul_lock_ask
+  nsExec::Exec /TIMEOUT=120000 `"${TAKAMUL_POWERSHELL}" -NoProfile -NonInteractive -Command "$$a = @('/f', '/t'); Get-CimInstance Win32_Process | Where-Object { $$_.Name -eq 'ERP.PL.exe' -and (-not $$_.ExecutablePath -or $$_.ExecutablePath.StartsWith($$env:TAKAMUL_DIR, 5)) } | ForEach-Object { $$a += '/pid'; $$a += $$_.ProcessId }; Start-Process taskkill.exe -ArgumentList $$a -Verb RunAs -WindowStyle Hidden -Wait"`
+  Pop $0
+  Sleep 2000
+  ReadRegStr $0 SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" InstallLocation
+  Push $0
+  Call TakamulFindLocked
+  Pop $2
+  StrCmp $2 "" takamul_lock_ok
+
+  takamul_lock_ask:
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "لا يمكن التحديث لأن ملفًا من النسخة الحالية ما زال مفتوحًا:$\r$\n$2$\r$\n$\r$\nأغلق البرنامج الذي يستخدمه (أو ERP.PL.exe من Task Manager) ثم أعد المحاولة. لم يتغيّر شيء.$\r$\nA file of the installed version is still open. Close the program that uses it (or ERP.PL.exe in Task Manager), then retry. Nothing was changed." /SD IDCANCEL IDRETRY takamul_lock_retry
+  !insertmacro takamulRestartApi
+  SetErrorLevel 2
+  Quit
+
+  takamul_lock_retry:
+  !insertmacro takamulWaitApi
+  Goto takamul_lock_check
+
+  takamul_lock_ok:
+  Pop $2
+  Pop $1
+  Pop $0
+!macroend
+
+; The old uninstaller failed anyway (replaces electron-builder's own check): the same message, and the backend runs again.
+!macro customUnInstallCheck
+  IfErrors takamul_uninstall_checked
+  IntCmp $R0 0 takamul_uninstall_checked
+    !insertmacro takamulRestartApi
+    MessageBox MB_OK|MB_ICONEXCLAMATION "$(uninstallFailed): $R0" /SD IDOK
+    SetErrorLevel 2
+    Quit
+  takamul_uninstall_checked:
+!macroend
+!endif
+
 ; ---- The backend's files are kept across an update ----
-; The update removes the whole install folder. So the installed resources\local-api is copied aside before that, and copied back over
-; the new one afterwards. Not copied (always the new build's): ERP.PL.exe and the scripts folder. The copy is outside both the
-; install folder and %TEMP%, and is deleted only after it was copied back; one left by a failed install is used by the next.
+; The update removes the whole install folder. So the whole installed resources\local-api is copied aside before that, and copied back
+; afterwards. ERP.PL.exe and the scripts folder are not copied back when the new build ships its own; a build without the backend
+; ships neither, and everything comes back. The copy is outside both the install folder and %TEMP%, and is deleted only after it
+; was copied back; one left by a failed install is used by the next.
 !define TAKAMUL_API_BACKUP "$LOCALAPPDATA\${PRODUCT_NAME} update backup"
 ; Put in the installed folder once it is copied: while it is there, that folder is still the original (not replaced).
 !define TAKAMUL_API_COPIED "takamul-backed-up.txt"
@@ -140,7 +290,19 @@ Var TakamulStartApi
   IfFileExists "$1\${TAKAMUL_API_COPIED}" takamul_backup_take
   ; A copy kept from a failed install, and the folder was replaced since: the kept files win, and only the files it does not
   ; have are added (/XC /XN /XO), so that nothing in the folder is lost either.
-  nsExec::Exec `"$SYSDIR\robocopy.exe" "$1" "${TAKAMUL_API_BACKUP}\local-api" /E /XC /XN /XO /R:5 /W:2 /XF "$1\ERP.PL.exe" /XD "$1\امر التشغيل"`
+  nsExec::Exec `"$SYSDIR\robocopy.exe" "$1" "${TAKAMUL_API_BACKUP}\local-api" /E /XC /XN /XO /R:5 /W:2`
+  Pop $2
+  StrCmp $2 "error" takamul_backup_abort
+  IntCmp $2 8 takamul_backup_abort 0 takamul_backup_abort
+  ; The program files are the exception: the ones installed now replace the kept ones.
+  IfFileExists "$1\ERP.PL.exe" 0 takamul_backup_scripts
+  nsExec::Exec `"$SYSDIR\robocopy.exe" "$1" "${TAKAMUL_API_BACKUP}\local-api" ERP.PL.exe /IS /IT /R:5 /W:2`
+  Pop $2
+  StrCmp $2 "error" takamul_backup_abort
+  IntCmp $2 8 takamul_backup_abort 0 takamul_backup_abort
+  takamul_backup_scripts:
+  IfFileExists "$1\امر التشغيل\*.*" 0 takamul_backup_done
+  nsExec::Exec `"$SYSDIR\robocopy.exe" "$1\امر التشغيل" "${TAKAMUL_API_BACKUP}\local-api\امر التشغيل" /E /IS /IT /R:5 /W:2`
   Pop $2
   StrCmp $2 "error" takamul_backup_abort
   IntCmp $2 8 takamul_backup_abort takamul_backup_done takamul_backup_abort
@@ -148,7 +310,7 @@ Var TakamulStartApi
   takamul_backup_take:
   RMDir /r "${TAKAMUL_API_BACKUP}"
   DetailPrint "Backing up the local backend files..."
-  nsExec::Exec `"$SYSDIR\robocopy.exe" "$1" "${TAKAMUL_API_BACKUP}\local-api" /E /R:5 /W:2 /XF "$1\ERP.PL.exe" "$1\${TAKAMUL_API_COPIED}" /XD "$1\امر التشغيل"`
+  nsExec::Exec `"$SYSDIR\robocopy.exe" "$1" "${TAKAMUL_API_BACKUP}\local-api" /E /R:5 /W:2 /XF "$1\${TAKAMUL_API_COPIED}"`
   Pop $2
   ; robocopy: 0-7 is success, 8 and above means something was not copied.
   StrCmp $2 "error" takamul_backup_failed
@@ -181,10 +343,17 @@ Var TakamulStartApi
 
 !macro takamulRestoreApi
   Push $0
+  Push $1
   IfFileExists "${TAKAMUL_API_BACKUP}\complete" 0 takamul_restore_done
   DetailPrint "Restoring the local backend files..."
+  ; What the new build ships stays as shipped (nothing, in a build without the backend).
+  StrCpy $1 ""
+  IfFileExists "$INSTDIR\resources\local-api\ERP.PL.exe" 0 +2
+    StrCpy $1 `/XF "${TAKAMUL_API_BACKUP}\local-api\ERP.PL.exe"`
+  IfFileExists "$INSTDIR\${TAKAMUL_API_CMDS}\*.*" 0 +2
+    StrCpy $1 `$1 /XD "${TAKAMUL_API_BACKUP}\local-api\امر التشغيل"`
   ; /IS /IT: also overwrite a new file that looks the same (same size and time).
-  nsExec::Exec `"$SYSDIR\robocopy.exe" "${TAKAMUL_API_BACKUP}\local-api" "$INSTDIR\resources\local-api" /E /IS /IT /R:5 /W:2`
+  nsExec::Exec `"$SYSDIR\robocopy.exe" "${TAKAMUL_API_BACKUP}\local-api" "$INSTDIR\resources\local-api" /E /IS /IT /R:5 /W:2 $1`
   Pop $0
   StrCmp $0 "error" takamul_restore_failed
   IntCmp $0 8 takamul_restore_failed 0 takamul_restore_failed
@@ -196,6 +365,7 @@ Var TakamulStartApi
   StrCpy $TakamulStartApi "0"
   MessageBox MB_OK|MB_ICONEXCLAMATION "تعذّر استرجاع ملفات الخادم المحلي. النسخة محفوظة هنا:$\r$\nThe local backend files could not be restored. They are kept here:$\r$\n$\r$\n${TAKAMUL_API_BACKUP}" /SD IDOK
   takamul_restore_done:
+  Pop $1
   Pop $0
 !macroend
 

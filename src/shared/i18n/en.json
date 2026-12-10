@@ -3753,7 +3753,11 @@
       "title": "Closing the app",
       "running": "Saving a database backup before closing...",
       "retry": "Retry",
-      "closeWithout": "Close without backup"
+      "closeWithout": "Close without backup",
+      "ask": "Do you want to take a database backup before closing?",
+      "yes": "Yes",
+      "no": "No",
+      "cancel": "Cancel"
     },
     "err": {
       "invalid_path": "The backup path is invalid.",
@@ -3766,7 +3770,8 @@
       "unauthorized": "Your session has expired. Please sign in again and retry.",
       "forbidden": "Backup is only available from the computer that runs the local server.",
       "noFolder": "The backups folder could not be determined.",
-      "generic": "The backup could not be created."
+      "generic": "The backup could not be created.",
+      "unreachable": "Could not reach the local server. Make sure it is running, then retry."
     }
   },
   "sync": {

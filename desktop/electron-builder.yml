@@ -6,6 +6,7 @@ directories:
 files:
   - "**/*"
   - "!electron-builder.yml"
+  - "!electron-builder.nobackend.cjs"
   - "!README.md"
   # No source maps in the installed app (dependencies ship their own).
   - "!**/*.map"
