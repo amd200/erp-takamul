@@ -1,3 +1,4 @@
+import { collectPages, fetchAllPages } from "@/shared/http/paged"
 import { http } from "@/shared/http/request"
 import type {
   Branched, Page, DailyPurchasesReport, DailySalesReport, EmployeeSalesReport, ExpensesReport, InventoryStockReport, ItemSalesReport, MovementReport, NetSalesReport, PartyInvoicesReport, ProductPurchasesReport, ProductsPurchasesReport, ProductsSalesReport, ProfitReport, PurchaseInvoiceRow, SalesInvoicesReport, SalesReturnsReport, Sort, Statement, StockAlertsReport, TopSellingReport, CustomerMovementParams, CustomerMovementResponse, CustomerMovementItem,
@@ -32,17 +33,35 @@ export const customerSalesDetails = (p: Branched & Page & { customerId: number |
 export const supplierPurchaseDetails = (p: Branched & Page & { supplierId: number | string; from: string; to: string }) => http<PartyInvoicesReport>(`${BASE}/SupplierPurchaseDetails`, { params: p })
 
 /** GET /reports/CustomerMovement: what a customer bought, product by product, with their running totals. */
+const movementParams = (p: Omit<CustomerMovementParams, "page" | "pageSize">) => ({ CustomerId: p.customerId, From: p.from, To: p.to, SortBy: p.sortBy ?? "date", SortDescending: p.sortDescending ?? true })
 export const customerMovement = (p: CustomerMovementParams) => http<CustomerMovementResponse>("/reports/CustomerMovement", {
-  params: { CustomerId: p.customerId, From: p.from, To: p.to, Page: p.page, PageSize: p.pageSize, SortBy: p.sortBy ?? "date", SortDescending: p.sortDescending ?? true },
+  params: { ...movementParams(p), Page: p.page, PageSize: p.pageSize },
 })
 
 /** Every page of the customer movement, for printing and Excel. */
-export async function customerMovementAll(p: Omit<CustomerMovementParams, "page" | "pageSize">) {
-  const items: CustomerMovementItem[] = []
-  for (let page = 1; page < 500; page++) {
-    const res = await customerMovement({ ...p, page, pageSize: 100 })
-    items.push(...(res.items ?? []))
-    if (!res.items?.length || items.length >= res.totalCount) break
-  }
-  return items
-}
+export const customerMovementAll = (p: Omit<CustomerMovementParams, "page" | "pageSize">) =>
+  fetchAllPages<CustomerMovementItem>("/reports/CustomerMovement", { pageSize: 500, params: movementParams(p) })
+
+// Every row of a server-paged report, for printing, PDF and Excel.
+const EXPORT_SIZE = 200
+type Unpaged<F extends (p: never) => unknown> = Omit<Parameters<F>[0], "Page" | "PageSize">
+
+export const salesReturnsAll = (p: Unpaged<typeof salesReturns>) => collectPages((Page) => salesReturns({ ...p, Page, PageSize: EXPORT_SIZE }))
+export const employeeSalesAll = (p: Unpaged<typeof employeeSales>) => collectPages((Page) => employeeSales({ ...p, Page, PageSize: EXPORT_SIZE }))
+export const netSalesAll = (p: Unpaged<typeof netSales>) => collectPages((Page) => netSales({ ...p, Page, PageSize: EXPORT_SIZE }))
+export const inventoryStockAll = (p: Unpaged<typeof inventoryStock>) => collectPages((Page) => inventoryStock({ ...p, Page, PageSize: EXPORT_SIZE }))
+export const customerStatementAll = (p: Unpaged<typeof customerStatement>) => collectPages((Page) => customerStatement({ ...p, Page, PageSize: EXPORT_SIZE }))
+export const supplierStatementAll = (p: Unpaged<typeof supplierStatement>) => collectPages((Page) => supplierStatement({ ...p, Page, PageSize: EXPORT_SIZE }))
+export const customerSalesDetailsAll = (p: Unpaged<typeof customerSalesDetails>) => collectPages((Page) => customerSalesDetails({ ...p, Page, PageSize: EXPORT_SIZE }))
+export const supplierPurchaseDetailsAll = (p: Unpaged<typeof supplierPurchaseDetails>) => collectPages((Page) => supplierPurchaseDetails({ ...p, Page, PageSize: EXPORT_SIZE }))
+/** The expenses report names its rows `data`. */
+export const expensesReportAll = (p: Unpaged<typeof expensesReport>) =>
+  collectPages(async (Page) => {
+    const r = await expensesReport({ ...p, Page, PageSize: EXPORT_SIZE })
+    return { items: r.data, totalCount: r.totalCount }
+  })
+export const topSellingAll = (p: Unpaged<typeof topSelling>) =>
+  collectPages(async (Page) => {
+    const r = await topSelling({ ...p, Page, PageSize: EXPORT_SIZE })
+    return Array.isArray(r) ? { items: [] } : r
+  })

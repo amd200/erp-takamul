@@ -1,4 +1,4 @@
-import { FileText, Receipt } from "lucide-react"
+import { Receipt } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { formatDateTime, formatDay } from "@/lib/format"
 import { currentBranchId } from "@/shared/auth/currentBranchId"
@@ -6,7 +6,8 @@ import { useAppSettings } from "@/modules/settings"
 import { purchaseInvoices } from "../service"
 import type { PurchaseInvoiceRow } from "../types"
 import { money } from "../output"
-import { PagedReport, slice } from "../components/PagedReport"
+import { PagedReport, slice, type Sort } from "../components/PagedReport"
+import type { Fiscal } from "../useFiscalFilters"
 
 /**
  * Purchases by invoice number, laid out as in the current system. The server answers a bare list with no totals,
@@ -17,14 +18,16 @@ export default function PurchasesByInvoiceReport() {
   const exempt = useAppSettings().taxSetting?.taxSetting === "Exempt"
   const day = (v: string) => formatDay(v, i18n.language)
   const when = (v: string) => formatDateTime(v, i18n.language)
+  const load = (a: Fiscal, s: Sort) => purchaseInvoices({ branchid: currentBranchId(), from: a.from, to: a.to, SortBy: s.key, SortDescending: s.desc })
   return (
     <PagedReport<PurchaseInvoiceRow, { rows: PurchaseInvoiceRow[]; all: PurchaseInvoiceRow[] }>
-      id="purchases-by-invoice" title={t("reports.purchases_by_invoice")} icon={FileText} withFiscal
+      id="purchases-by-invoice" title={t("reports.purchases_by_invoice")} withFiscal
       filterText={(a) => `${t("reports.fiscal_year")}: ${a.fiscalYear} | ${t("reports.from")}: ${day(a.from)} | ${t("reports.to")}: ${day(a.to)}`}
       read={async (a, page, size, s) => {
-        const all = await purchaseInvoices({ branchid: currentBranchId(), from: a.from, to: a.to, SortBy: s.key, SortDescending: s.desc })
+        const all = await load(a, s)
         return { rows: slice(all, page, size), all }
       }}
+      readAll={async (a, s) => load(a, s)}
       rowsOf={(r) => r.rows} totalOf={(r) => r.all.length} rowKey={(r) => r.orderNumber}
       cards={(r) => [{ title: t("reports.total_invoices"), value: (r?.all.length ?? 0).toLocaleString("en-US"), icon: Receipt, color: "blue" }]}
       columns={[

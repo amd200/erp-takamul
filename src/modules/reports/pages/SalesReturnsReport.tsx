@@ -2,7 +2,7 @@ import { Receipt, RotateCcw } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { formatDateTime, formatDay } from "@/lib/format"
 import { currentBranchId } from "@/shared/auth/currentBranchId"
-import { salesReturns } from "../service"
+import { salesReturns, salesReturnsAll } from "../service"
 import type { SalesReturnRow } from "../types"
 import { money } from "../output"
 import { PagedReport } from "../components/PagedReport"
@@ -14,9 +14,10 @@ export default function SalesReturnsReport() {
   const when = (v: string) => formatDateTime(v, i18n.language)
   return (
     <PagedReport<SalesReturnRow, Awaited<ReturnType<typeof salesReturns>>>
-      id="sales-returns" title={t("reports.sales_returns_report")} icon={RotateCcw}
+      id="sales-returns" title={t("reports.sales_returns_report")}
       filterText={(a) => `${t("reports.from")}: ${day(a.from)} | ${t("reports.to")}: ${day(a.to)}`}
       read={(a, page, size, s) => salesReturns({ branchid: currentBranchId(), From: a.from, To: a.to, Page: page, PageSize: size, SortBy: s.key, SortDescending: s.desc })}
+      readAll={(a, s) => salesReturnsAll({ branchid: currentBranchId(), From: a.from, To: a.to, SortBy: s.key, SortDescending: s.desc })}
       rowsOf={(r) => r.items} totalOf={(r) => r.totalCount} rowKey={(r) => r.returnId}
       cards={(r) => [
         { title: t("reports.total_returns"), value: money(r?.totalGrand), suffix: t("reports.sar"), color: "red", icon: RotateCcw },

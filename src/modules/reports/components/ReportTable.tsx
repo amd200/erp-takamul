@@ -9,9 +9,7 @@ export function ReportTable<T extends object>({ rows, columns, loading, searched
   const { t } = useTranslation()
   const empty: ReactNode = null
   return (
-    <div className="rounded-xl border border-border">
-      <DataTable rows={rows} columns={columns} rowKey={rowKey} loading={loading} server={server} pageSize={pageSize} empty={empty}
-        emptyText={searched ? t("reports.no_data") : t("reports.click_search_to_view")} />
-    </div>
+    <DataTable rows={rows} columns={columns} rowKey={rowKey} loading={loading} server={server} pageSize={pageSize} empty={empty}
+      emptyText={searched ? t("reports.no_data") : t("reports.click_search_to_view")} />
   )
 }

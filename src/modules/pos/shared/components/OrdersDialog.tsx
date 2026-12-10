@@ -11,7 +11,7 @@ import { errorToast } from "@/shared/api/errors"
 import { editorLineOf, lineAmounts } from "@/modules/sales/totals"
 import { useInvoiceOutput } from "@/modules/sales/print/useInvoiceOutput"
 import { useAppSettings } from "@/modules/settings"
-import { useKitchenBon } from "../hooks/useKitchenBon"
+import { isLocalOrder, useKitchenBon } from "../hooks/useKitchenBon"
 import { invoicePaperOf } from "@/modules/sales/print/paper"
 import { dineInLineOf } from "../lib/cart"
 import { useDeleteHeld, usePosOrders } from "../../queries"
@@ -162,7 +162,7 @@ export function OrdersDialog({ open, onOpenChange, onlySuspended = false, onDisc
                         <span className="flex items-center gap-1 text-[12px] font-bold text-foreground">{(o.grandTotal ?? 0).toFixed(2)}<CurrencySymbol size={11} /></span>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
-                        {o.orderStatus !== "Cancelled" && (
+                        {o.orderStatus !== "Cancelled" && isLocalOrder(o) && (
                           <button type="button" title={t("pos2.printPrepTicket")} aria-label={t("pos2.printPrepTicket")} className={icon} onClick={() => reprint(o)}><ChefHat size={15} /></button>
                         )}
                         {notificationsOn && !held && o.orderStatus === "Confirmed" && !o.isHolding && (

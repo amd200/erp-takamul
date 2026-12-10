@@ -1,4 +1,4 @@
-import { FileDown, Loader2, RefreshCw } from "lucide-react"
+import { FileDown, Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { formatClock } from "@/lib/format"
 import { Button } from "@/components/ui/button"
@@ -18,10 +18,10 @@ export default function ShiftsReport() {
   const status = (r: Shift) => (r.status === "Open" ? t("reports.shift_status_open") : t("reports.shift_status_closed"))
   return (
     <PagedReport<Shift, { rows: Shift[]; total: number }>
-      id="shifts" title={t("reports.shifts_report")} icon={RefreshCw} dates={false}
+      id="shifts" title={t("reports.shifts_report")} dates={false}
       filterText={() => t("reports.all_shifts")}
-      exportAll={false}
       read={async (_, page, size) => { const all = (await shiftsApi.list()).data; return { rows: slice(all, page, size), total: all.length } }}
+      readAll={async () => (await shiftsApi.list()).data}
       rowsOf={(r) => r.rows} totalOf={(r) => r.total} rowKey={(r) => r.id}
       cards={() => []}
       columns={[

@@ -21,32 +21,33 @@ export type RowItem = {
 
 const menuItem = "flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm text-foreground"
 
+/** Row actions as icon buttons with tooltips, side by side. */
+export function RowButtons({ items }: { items: (RowItem | false | null | undefined)[] }) {
+  return (items.filter(Boolean) as RowItem[]).map((i) => (
+    <Tooltip key={i.key}>
+      <TooltipTrigger asChild>
+        {i.to ? (
+          <Button asChild variant="ghost" size="icon" aria-label={i.label}><Link to={i.to}>{i.icon}</Link></Button>
+        ) : (
+          <Button type="button" variant={i.destructive ? "ghost-destructive" : "ghost"} size="icon" aria-label={i.label} disabled={i.disabled} onClick={i.onSelect}>{i.loading ? <Loader2 className="animate-spin" /> : i.icon}</Button>
+        )}
+      </TooltipTrigger>
+      <TooltipContent>{i.label}</TooltipContent>
+    </Tooltip>
+  ))
+}
+
 /**
  * The actions at the end of a table row: up to two show as icon buttons, more than two collapse into one "⋯" menu (icon + text each).
- * Pass falsy for an action the user may not take.
+ * Pass falsy for an action the user may not take. `collapse` keeps even one or two actions inside the menu.
  */
-export function RowMenu({ items }: { items: (RowItem | false | null | undefined)[] }) {
+export function RowMenu({ items, collapse }: { items: (RowItem | false | null | undefined)[]; collapse?: boolean }) {
   const { t } = useTranslation()
   const list = items.filter(Boolean) as RowItem[]
   if (list.length === 0) return null
 
-  if (list.length <= 2) {
-    return (
-      <div className="flex justify-center gap-0.5">
-        {list.map((i) => (
-          <Tooltip key={i.key}>
-            <TooltipTrigger asChild>
-              {i.to ? (
-                <Button asChild variant="ghost" size="icon" aria-label={i.label}><Link to={i.to}>{i.icon}</Link></Button>
-              ) : (
-                <Button type="button" variant={i.destructive ? "ghost-destructive" : "ghost"} size="icon" aria-label={i.label} disabled={i.disabled} onClick={i.onSelect}>{i.loading ? <Loader2 className="animate-spin" /> : i.icon}</Button>
-              )}
-            </TooltipTrigger>
-            <TooltipContent>{i.label}</TooltipContent>
-          </Tooltip>
-        ))}
-      </div>
-    )
+  if (list.length <= 2 && !collapse) {
+    return <div className="flex justify-center gap-0.5"><RowButtons items={list} /></div>
   }
 
   const normal = list.filter((i) => !i.destructive)

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { FileText, PackageMinus, PackagePlus, Scale } from "lucide-react"
+import { PackageMinus, PackagePlus, Scale } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { formatDateTime, formatDay } from "@/lib/format"
 import { Button } from "@/components/ui/button"
@@ -10,7 +10,8 @@ import type { Product } from "@/modules/products/types"
 import { productMovement } from "../service"
 import type { MovementRow } from "../types"
 import { money } from "../output"
-import { PagedReport, slice } from "../components/PagedReport"
+import { PagedReport, slice, type Sort } from "../components/PagedReport"
+import type { Fiscal } from "../useFiscalFilters"
 
 /** The stock movements of one item between two dates, laid out as in the current system. */
 export default function ItemMovementReport() {
@@ -18,27 +19,29 @@ export default function ItemMovementReport() {
   const [product, setProduct] = useState<Product | null>(null)
   const [applied, setApplied] = useState<Product | null>(null)
   const productFilter = (
-    <div className="space-y-2">
-      <Label className="text-xs font-medium">{t("reports.product")}</Label>
+    <div className="flex flex-col gap-2">
+      <Label className="text-xs font-medium text-muted-foreground">{t("reports.product")}</Label>
       <ProductSearchPicker accept={(p) => p.productType !== "Branched"} onPick={setProduct}>
         <Button type="button" variant="outline" className="h-10 w-full justify-start font-normal"><span className="truncate">{product?.productNameAr ?? t("reports.select_product")}</span></Button>
       </ProductSearchPicker>
     </div>
   )
+  const load = (a: Fiscal, s: Sort) => productMovement({ branchid: currentBranchId(), productId: applied!.id, from: a.from, to: a.to, SortBy: s.key, SortDescending: s.desc })
   return (
     <PagedReport<MovementRow, { rows: MovementRow[]; all: Awaited<ReturnType<typeof productMovement>> }>
-      id="item-movement" title={t("reports.item_movement_report")} icon={FileText} extra={productFilter} dep={applied?.id} enabled={!!applied} defaultSort={{ key: "transDate", desc: false }}
+      id="item-movement" title={t("reports.item_movement_report")} extra={productFilter} dep={applied?.id} enabled={!!applied} defaultSort={{ key: "transDate", desc: false }}
       onSearch={() => setApplied(product)} onClear={() => { setProduct(null); setApplied(null) }}
       filterText={(a) => `${applied?.productNameAr ?? ""} | ${t("reports.from")}: ${formatDay(a.from, i18n.language)} | ${t("reports.to")}: ${formatDay(a.to, i18n.language)}`}
       read={async (a, page, size, s) => {
-        const all = await productMovement({ branchid: currentBranchId(), productId: applied!.id, from: a.from, to: a.to, SortBy: s.key, SortDescending: s.desc })
+        const all = await load(a, s)
         return { rows: slice(all.data, page, size), all }
       }}
+      readAll={async (a, s) => (await load(a, s)).data}
       rowsOf={(r) => r.rows} totalOf={(r) => r.all.totalCount} rowKey={(r, i) => `${r.invoiceNo}-${i}`}
       cards={(r) => [
         { title: t("reports.total_qty_in"), value: money(r?.all.totals.totalQtyIn), icon: PackagePlus, color: "blue" },
         { title: t("reports.total_qty_out"), value: money(r?.all.totals.totalQtyOut), icon: PackageMinus, color: "red" },
-        { title: t("reports.net_quantity"), value: money(r?.all.totals.netQty), icon: Scale, color: "purple" },
+        { title: t("reports.net_quantity"), value: money(r?.all.totals.netQty), icon: Scale, color: "purple", main: true },
       ]}
       columns={[
         { id: "transDate", sortable: true, header: t("reports.trans_date"), cell: (r) => <span className="text-sm whitespace-nowrap">{formatDateTime(r.transDate, i18n.language)}</span> },

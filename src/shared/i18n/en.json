@@ -2193,7 +2193,11 @@
     "total_purchases_operations": "Total Purchases Operations",
     "total_quantity": "Total Quantity",
     "unit": "Unit",
-    "order_number": "Order number"
+    "order_number": "Order number",
+    "quarter_1": "First quarter",
+    "quarter_2": "Second quarter",
+    "quarter_3": "Third quarter",
+    "quarter_4": "Fourth quarter"
   },
   "auth": {
     "loginTitle": "Sign in",
@@ -2938,7 +2942,8 @@
     "empty": "No expenses",
     "emptyHint": "Record your first expense to take it out of a treasury.",
     "deleteTitle": "Delete expense",
-    "deleteBody": "The expense \"{{name}}\" will be deleted and its amount returned to the treasury."
+    "deleteBody": "The expense \"{{name}}\" will be deleted and its amount returned to the treasury.",
+    "time": "Time"
   },
   "expenseItems": {
     "title": "Expense items",

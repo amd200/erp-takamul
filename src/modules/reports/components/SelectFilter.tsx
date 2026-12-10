@@ -10,10 +10,10 @@ export function SelectFilter({ label, value, onChange, options, placeholder, all
 }) {
   const { t } = useTranslation()
   return (
-    <div className="space-y-2">
-      <Label className="text-xs font-medium">{label}</Label>
+    <div className="flex flex-col gap-2">
+      <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="w-full"><SelectValue placeholder={placeholder} /></SelectTrigger>
+        <SelectTrigger className="h-10! w-full"><SelectValue placeholder={placeholder} /></SelectTrigger>
         <SelectContent>
           {all && <SelectItem value={ALL}>{t("reports.all")}</SelectItem>}
           {options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}

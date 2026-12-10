@@ -27,7 +27,7 @@ const addMonths = (v: Ymd, n: number): Ymd => {
 const localToday = (): Ymd => { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth(), d: n.getDate() } }
 
 // Western digits for Arabic, Turkish and Urdu (like the rest of the app); Latin-script Bangla uses English month and day names.
-const localeOf = (lang: string) => (lang === "ar" || lang === "tr" || lang === "ur" ? `${lang}-u-nu-latn` : "en-GB")
+export const localeOf = (lang: string) => (lang === "ar" || lang === "tr" || lang === "ur" ? `${lang}-u-nu-latn` : "en-GB")
 
 type Props = {
   value?: string

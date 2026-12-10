@@ -4,19 +4,21 @@ import { currentBranchId } from "@/shared/auth/currentBranchId"
 import { stockAlerts } from "../service"
 import type { StockAlertRow } from "../types"
 import { money } from "../output"
-import { PagedReport, slice } from "../components/PagedReport"
+import { PagedReport, slice, type Sort } from "../components/PagedReport"
 
 /** Items at or under their reorder point, laid out as in the current system. */
 export default function LowStockReport() {
   const { t } = useTranslation()
+  const load = (s: Sort) => stockAlerts({ branchid: currentBranchId(), SortBy: s.key, SortDescending: s.desc })
   return (
     <PagedReport<StockAlertRow, { rows: StockAlertRow[]; all: Awaited<ReturnType<typeof stockAlerts>> }>
-      id="low-stock" title={t("reports.low_stock_alerts")} icon={AlertTriangle} dates={false}
+      id="low-stock" title={t("reports.low_stock_alerts")} dates={false}
       filterText={() => t("reports.low_stock_alerts")}
       read={async (_, page, size, s) => {
-        const all = await stockAlerts({ branchid: currentBranchId(), SortBy: s.key, SortDescending: s.desc })
+        const all = await load(s)
         return { rows: slice(all.data, page, size), all }
       }}
+      readAll={async (_, s) => (await load(s)).data}
       rowsOf={(r) => r.rows} totalOf={(r) => r.all.totalCount} rowKey={(r) => r.productId}
       cards={(r) => [
         { title: t("reports.total_items"), value: (r?.all.totals.productsCount ?? 0).toLocaleString("en-US"), icon: Package, color: "blue" },

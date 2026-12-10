@@ -6,8 +6,9 @@ import { EmptyState } from "@/components/EmptyState"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { DatePicker } from "@/components/ui/date-picker"
+import { Input } from "@/components/ui/input"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { DataTable, type Column } from "@/components/DataTable"
 import { useTableSort } from "@/components/useTableSort"
@@ -21,7 +22,7 @@ import { P } from "@/shared/permissions/permissions"
 import { useTreasuryList } from "@/modules/treasuries/queries"
 import { BranchSection } from "@/modules/branches/BranchSection"
 import { useFormBranch } from "@/modules/branches/useFormBranch"
-import { emptyExpense, expenseSchema, type ExpenseForm } from "../schema"
+import { emptyExpense, expenseSchema, nowTime, type ExpenseForm } from "../schema"
 import { useDeleteExpense, useExpenseItems, useExpenses, useSaveExpense } from "../queries"
 import type { Expense } from "../types"
 
@@ -39,7 +40,7 @@ export function ExpenseDialog({ open, onOpenChange, expense }: { open: boolean; 
     if (!open) return
     key.current = newIdempotencyKey()
     form.reset(expense
-      ? { name: expense.name ?? "", amount: expense.amount ?? 0, date: (expense.date ?? "").slice(0, 10), treasuryId: expense.treasuryId ?? 0, itemId: expense.itemId ?? null, notes: expense.notes ?? "" }
+      ? { name: expense.name ?? "", amount: expense.amount ?? 0, date: (expense.date ?? "").slice(0, 10), time: (expense.date ?? "").slice(11, 16) || nowTime(), treasuryId: expense.treasuryId ?? 0, itemId: expense.itemId ?? null, notes: expense.notes ?? "" }
       : emptyExpense())
   }, [open, expense, form])
 
@@ -56,7 +57,8 @@ export function ExpenseDialog({ open, onOpenChange, expense }: { open: boolean; 
   const treasuryOptions = treasuries.map((x) => ({ value: String(x.id), label: `${x.name} — ${x.currentBalance == null ? "—" : formatMoney(x.currentBalance)}` }))
   // Stopped items stay selectable on the expense that already uses one.
   const itemOptions = items.filter((x) => x.isActive !== false || x.id === expense?.itemId).map((x) => ({ value: String(x.id), label: x.name ?? "" }))
-  const submit = form.handleSubmit((data) => !over && save.mutate({ id: expense?.id, data, key: key.current }, { onSuccess: () => onOpenChange(false), onError: renewIfReused(key) }))
+  // The picked day and time are sent together in `date`, as local time (no zone), like the current system.
+  const submit = form.handleSubmit(({ time, ...data }) => !over && save.mutate({ id: expense?.id, data: { ...data, date: `${data.date}T${time}:00` }, key: key.current }, { onSuccess: () => onOpenChange(false), onError: renewIfReused(key) }))
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -66,20 +68,27 @@ export function ExpenseDialog({ open, onOpenChange, expense }: { open: boolean; 
           <form id="expense-form" onSubmit={submit} noValidate>
             <FieldGroup className="gap-4">
               {formBranch.show && <BranchSection value={formBranch.branchId} onChange={changeBranch} />}
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-4">
                 <Controller control={form.control} name="date" render={({ field, fieldState }) => (
                   <Field data-invalid={!!fieldState.error}>
                     <FieldLabel htmlFor="expense-date">{t("common.date")}</FieldLabel>
                     <DatePicker id="expense-date" value={field.value} onChange={field.onChange} onBlur={field.onBlur} />
                   </Field>
                 )} />
+                <Controller control={form.control} name="time" render={({ field, fieldState }) => (
+                  <Field data-invalid={!!fieldState.error}>
+                    <FieldLabel htmlFor="expense-time">{t("expenses.time")}</FieldLabel>
+                    <Input id="expense-time" type="time" className="h-10" dir="ltr" aria-invalid={!!fieldState.error} {...field} />
+                    {fieldState.error?.message && <FieldError>{t(fieldState.error.message)}</FieldError>}
+                  </Field>
+                )} />
                 <FormSelect control={form.control} name="itemId" numeric label={t("expenses.item")} options={itemOptions} allowEmpty={t("expenses.noItem")} />
-                <FormInput control={form.control} name="name" label={t("expenses.name")} placeholder={t("expenses.namePlaceholder")} required />
+                <FormInput control={form.control} name="notes" label={t("common.notes")} />
               </div>
               <div className="grid gap-3 sm:grid-cols-3">
                 <FormSelect control={form.control} name="treasuryId" numeric required label={t("expenses.treasury")} options={treasuryOptions} placeholder={t("expenses.pickTreasury")} />
                 <FormInput control={form.control} name="amount" type="number" required label={t("expenses.amount")} />
-                <FormTextarea control={form.control} name="notes" label={t("common.notes")} className="[&_textarea]:h-10 [&_textarea]:min-h-10" />
+                <FormTextarea control={form.control} name="name" label={t("expenses.name")} placeholder={t("expenses.namePlaceholder")} required />
               </div>
               {over && <p className="text-sm text-destructive">{t("treasuries.errors.insufficient")}</p>}
             </FieldGroup>

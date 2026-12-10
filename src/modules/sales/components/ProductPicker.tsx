@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react"
 import { enteredPrice, invoiceTaxCalcOf } from "@/modules/products/pricing"
-import { ScanBarcode } from "lucide-react"
+import { PackagePlus, ScanBarcode } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
@@ -9,6 +10,9 @@ import { useQueryClient } from "@tanstack/react-query"
 import { rememberProduct, useProductSearch } from "@/modules/products/lookup"
 import { useFindByBarcode } from "@/modules/products/queries"
 import { useUnits } from "@/modules/units/queries"
+import { QuickProductDialog } from "@/modules/products/components/QuickProductDialog"
+import { Can } from "@/shared/permissions/usePermission"
+import { P } from "@/shared/permissions/permissions"
 import type { Product } from "@/modules/products/types"
 import { categoryDiscountOf } from "../categoryDiscount"
 import type { InvoiceLine } from "../types"
@@ -17,7 +21,7 @@ import type { InvoiceLine } from "../types"
  * One box to add invoice lines, as in the current system: type a name and the matching items drop down under the box
  * (searched on the server); scan or type a barcode and press Enter to add it (sale units and branch variants included).
  */
-export function ProductPicker({ onAdd, purchase, noCategoryDiscount }: { onAdd: (line: InvoiceLine) => void; /** Lines that do not show a discount (quotations) do not take the category one either. */ noCategoryDiscount?: boolean; /** Buying: lines carry the cost, before tax, and raw materials can be picked. */ purchase?: boolean }) {
+export function ProductPicker({ onAdd, purchase, noCategoryDiscount, quickAdd }: { onAdd: (line: InvoiceLine) => void; /** A "new item" button beside the box, as on the purchases screen; the saved item is added to the lines. */ quickAdd?: boolean; /** Lines that do not show a discount (quotations) do not take the category one either. */ noCategoryDiscount?: boolean; /** Buying: lines carry the cost, before tax, and raw materials can be picked. */ purchase?: boolean }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const { mutateAsync: findByBarcode } = useFindByBarcode()
@@ -25,6 +29,7 @@ export function ProductPicker({ onAdd, purchase, noCategoryDiscount }: { onAdd: 
   const [q, setQ] = useState("")
   const [active, setActive] = useState(0)
   const [notFound, setNotFound] = useState(false)
+  const [addingItem, setAddingItem] = useState(false)
 
   const unitName = (id: number) => units.find((u) => u.id === id)?.name ?? ""
   const base = (p: Product, unitId = p.baseUnitId ?? 0): Omit<InvoiceLine, "productName" | "unitName" | "unitPrice"> =>
@@ -58,9 +63,18 @@ export function ProductPicker({ onAdd, purchase, noCategoryDiscount }: { onAdd: 
     reset()
   }
 
+  const addSaved = async (code: string) => {
+    const hit = await findByBarcode({ code, accept: sellable })
+    if (!hit || hit.unit) return
+    rememberProduct(qc, hit.product)
+    onAdd(lineOf(hit.product))
+  }
+
   return (
     <div>
       <label htmlFor="item-code" className="mb-2 block text-sm font-semibold">{t("sales.pickItem")}</label>
+      <div className="flex items-center gap-3">
+      <div className="min-w-0 flex-1">
       <Popover open={byName}>
         <PopoverAnchor asChild>
           <div className="relative w-full">
@@ -94,6 +108,17 @@ export function ProductPicker({ onAdd, purchase, noCategoryDiscount }: { onAdd: 
           </ul>
         </PopoverContent>
       </Popover>
+      </div>
+      {quickAdd && (
+        <Can perm={P.products.add}>
+          <Button type="button" variant="outline" size="icon-lg" className="shrink-0" aria-label={t("pos3.addItem")} title={t("pos3.addItem")} onClick={() => setAddingItem(true)}><PackagePlus /></Button>
+          {/* React sends a submit up through the dialog's portal, so it is stopped here or it would also save the invoice around it. */}
+          <div className="contents" onSubmit={(e) => e.stopPropagation()}>
+            <QuickProductDialog open={addingItem} onOpenChange={setAddingItem} onSaved={(code) => void addSaved(code)} />
+          </div>
+        </Can>
+      )}
+      </div>
       {notFound && <span className="mt-1 block text-xs text-destructive">{t("sales.barcodeNotFound")}</span>}
     </div>
   )
