@@ -6,14 +6,11 @@ import type { OrderRequestDetails, OrderRequestItem } from "../types"
 /** An order line: prices on the server's order are before tax, and the server's own tax and total are kept for display. */
 const printLineOf = (d: OrderRequestItem): InvoiceLine => {
   const gross = (d.unitPrice ?? 0) * d.quantity
-  const percent = d.discountPercentage ?? 0
-  const discount = percent > 0 ? (gross * percent) / 100 : d.discountValue ?? 0
   const total = d.lineTotal ?? 0
   return {
     productId: d.productId ?? 0, unitId: d.unitId ?? 0, productName: d.productName ?? "", unitName: "", quantity: d.quantity,
     unitPrice: d.unitPrice ?? 0, taxPercentage: d.taxPercentage ?? 0, taxCalculation: 3,
-    discountKind: percent > 0 ? "percent" : "value", discount: percent > 0 ? percent : discount,
-    amounts: { discount, tax: total - (gross - discount), total },
+    amounts: { tax: total - gross, total },
   }
 }
 

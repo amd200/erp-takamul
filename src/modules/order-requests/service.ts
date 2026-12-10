@@ -29,7 +29,7 @@ export const orderRequestBody = (c: { lines: CartLine[]; customerId: number; not
   notes: c.note.trim() || null,
   items: c.lines.map((l) => ({
     productId: l.productId, quantity: l.quantity,
-    discountPercentage: l.discountKind === "percent" ? l.discount : 0, discountValue: l.discountKind === "value" ? l.discount : 0,
+
     notes: l.notes.trim() || null, additionIds: l.extras.map((e) => e.id),
   })),
 })

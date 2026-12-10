@@ -1,19 +1,19 @@
 import { http } from "@/shared/http/request"
 import type { PagedResult } from "@/shared/http/paged"
 import { idempotencyHeaders, retryWhileInProgress } from "@/shared/http/idempotency"
-import type { InvoiceLine } from "@/modules/sales/types"
+import type { SentLine } from "./screen/lines"
 import type { Purchase, PurchaseInput } from "./types"
 
 /** A day gets the current time; a date and time the user picked ("2026-10-31T14:05", from the second purchases screen) is kept. */
 const stamp = (day: string) => (day.includes("T") ? (day.length === 16 ? `${day}:00` : day) : `${day}T${new Date().toTimeString().slice(0, 8)}`)
 
-const itemBody = (l: InvoiceLine) => ({
+const itemBody = (l: SentLine) => ({
   productId: l.productId,
   unitId: l.unitId,
   quantity: l.quantity,
   unitPrice: l.taxCalculation === 2 ? Math.round((l.unitPrice / (1 + l.taxPercentage / 100)) * 10000) / 10000 : l.unitPrice,
-  discountPercentage: l.discountKind === "percent" ? l.discount : 0,
-  discountValue: l.discountKind === "value" && l.quantity > 0 ? l.discount / l.quantity : 0,
+  discountPercentage: l.discountKind === "percent" ? l.discount ?? 0 : 0,
+  discountValue: l.discountKind === "value" && l.quantity > 0 ? (l.discount ?? 0) / l.quantity : 0,
   taxId: l.taxId,
 })
 

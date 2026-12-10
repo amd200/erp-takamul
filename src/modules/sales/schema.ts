@@ -13,12 +13,9 @@ const lineFields = z.object({
   unitPrice: num().min(0, "validation.min0"),
   taxPercentage: z.number(),
   taxCalculation: z.union([z.literal(1), z.literal(2), z.literal(3)]),
-  discountKind: z.enum(["percent", "value"]),
-  discount: num().min(0, "validation.min0"),
   categoryDiscount: z.object({ kind: z.enum(["percent", "value"]), value: z.number() }).optional(),
 })
 
-/** No line discount is typed anywhere; `discount` only carries what a saved document already had (0 for every new line). */
 export const lineSchema = lineFields
 
 /** A return line is the invoice line it comes from (same fields) plus its id; only the quantity can change, and 0 means not returned. */

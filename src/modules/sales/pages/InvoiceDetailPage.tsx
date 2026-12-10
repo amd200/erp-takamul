@@ -71,7 +71,7 @@ export default function InvoiceDetailPage() {
             <Table className="min-w-[560px]">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  {[t("products.item"), t("products.quantity"), t("sales.unitPrice"), t("sales.discount"), ...(exempt ? [] : [t("sales.tax")]), t("sales.lineTotal")].map((h) => <TableHead key={h} className="text-muted-foreground">{h}</TableHead>)}
+                  {[t("products.item"), t("products.quantity"), t("sales.unitPrice"), ...(exempt ? [] : [t("sales.tax")]), t("sales.lineTotal")].map((h) => <TableHead key={h} className="text-muted-foreground">{h}</TableHead>)}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -81,7 +81,6 @@ export default function InvoiceDetailPage() {
                       <TableCell><div className="font-semibold">{l.productName}</div><div className="text-xs text-muted-foreground">{l.unitName}</div></TableCell>
                       <TableCell className="tabular-nums">{l.quantity}</TableCell>
                       <TableCell className="tabular-nums">{formatMoney(l.unitPrice ?? 0)}</TableCell>
-                      <TableCell className="tabular-nums text-muted-foreground">{l.discountValue ? formatMoney(l.discountValue) : "—"}</TableCell>
                       {!exempt && <TableCell className="tabular-nums text-muted-foreground">{formatMoney(l.taxAmount ?? 0)}</TableCell>}
                       <TableCell className="font-semibold tabular-nums">{formatMoney(l.lineTotal ?? 0)}</TableCell>
                     </TableRow>

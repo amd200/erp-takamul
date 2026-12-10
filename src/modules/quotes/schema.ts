@@ -25,9 +25,7 @@ export const quoteLineOf = (d: QuoteItemDto): InvoiceLine => ({
   unitPrice: d.priceBeforeTax ?? d.unitPrice ?? 0,
   taxPercentage: d.taxPercentage ?? 0,
   taxCalculation: 3,
-  discountKind: "value",
-  discount: 0,
-  amounts: { discount: 0, tax: d.taxAmount ?? 0, total: d.lineTotal ?? 0 },
+  amounts: { tax: d.taxAmount ?? 0, total: d.lineTotal ?? 0 },
 })
 
 const today = () => new Date().toISOString().slice(0, 10)

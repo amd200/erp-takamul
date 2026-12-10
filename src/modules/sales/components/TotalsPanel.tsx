@@ -4,7 +4,7 @@ import { CurrencySymbol, useAppSettings } from "@/modules/settings"
 import type { Totals } from "../types"
 
 /**
- * Before tax (already discounted) → tax → total, plus paid / remaining when payments apply. A tax-exempt branch sees
+ * The discount when there is one, before tax (already discounted) → tax → total, plus paid / remaining when payments apply. A tax-exempt branch sees
  * no tax rows, except on a `saved` document that was stored with tax.
  */
 export function TotalsPanel({ totals, paid, returned, saved }: { totals: Totals; paid?: number; returned?: number; saved?: boolean }) {
@@ -20,6 +20,7 @@ export function TotalsPanel({ totals, paid, returned, saved }: { totals: Totals;
   )
   return (
     <dl className="flex flex-col gap-2.5 tabular-nums">
+      {totals.discount > 0 && <Row label={t("sales.discount")} value={-totals.discount} />}
       {showTax && <Row label={t("sales.beforeTax")} value={totals.grandTotal - totals.tax} />}
       {showTax && <Row label={t("sales.tax")} value={totals.tax} />}
       <Row label={t("sales.grandTotal")} value={totals.grandTotal} strong />

@@ -11,8 +11,6 @@ const itemBody = (l: InvoiceLine) => ({
   unitId: l.unitId || null,
   quantity: l.quantity,
   unitPrice: Math.round((l.taxCalculation === 2 ? l.unitPrice / (1 + l.taxPercentage / 100) : l.unitPrice) * 10000) / 10000,
-  discountPercentage: l.discountKind === "percent" ? l.discount : 0,
-  discountValue: l.discountKind === "value" ? l.discount : 0,
   taxPercentage: l.taxPercentage,
 })
 

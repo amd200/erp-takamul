@@ -6,11 +6,10 @@ import { idempotencyHeaders, retryWhileInProgress } from "@/shared/http/idempote
 import type { InvoicePaymentItem, DebitNoteDto, DebitNoteInput, InvoiceInput, InvoiceLine, Payment, ReturnInput, SalesOrderDto, SalesReturnDto, InvoiceQuery, DebitNoteQuery } from "./types"
 
 
-// The server takes the unit price before tax and a flat discount per unit, as the POS sends them.
+// The server takes the unit price before tax, as the POS sends it.
 const itemBody = (l: InvoiceLine) => ({
   productId: l.productId, unitId: l.unitId, quantity: l.quantity,
   unitPrice: l.taxCalculation === 2 ? Math.round((l.unitPrice / (1 + l.taxPercentage / 100)) * 10000) / 10000 : l.unitPrice,
-  discountValue: l.discountKind === "value" && l.quantity > 0 ? l.discount / l.quantity : 0, discountPercentage: l.discountKind === "percent" ? l.discount : 0,
 })
 
 export const invoicesApi = {
@@ -82,11 +81,10 @@ export const returnsApi = {
     retryWhileInProgress(() => http<unknown>(`/sales-returns/${id}/refunds/${paymentId}`, { method: "DELETE", headers: idempotencyHeaders(idempotencyKey) })),
 }
 
-/** A debit note takes no discount field, so the price sent is before tax and after the line's discount (4 places, as saved). */
+/** A debit note's price is the line's own price before tax (4 places, as saved). */
 const debitUnitPrice = (l: InvoiceLine) => {
   const price = l.taxCalculation === 2 ? l.unitPrice / (1 + l.taxPercentage / 100) : l.unitPrice
-  const off = l.discountKind === "percent" ? (price * l.discount) / 100 : l.quantity > 0 ? l.discount / l.quantity : 0
-  return Math.round(Math.max(0, price - off) * 10000) / 10000
+  return Math.round(price * 10000) / 10000
 }
 
 export const debitNotesApi = {

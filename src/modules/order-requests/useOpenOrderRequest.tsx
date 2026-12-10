@@ -49,7 +49,6 @@ export function useOpenOrderRequest() {
   const linesOf = (o: OrderRequestDetails): CartLine[] => (o.items ?? []).map((i) => ({
     key: newLineKey(), productId: i.productId ?? 0, unitId: i.unitId ?? 0, productName: i.productName ?? "", unitName: units.find((u) => u.id === i.unitId)?.name ?? "",
     quantity: i.quantity, unitPrice: i.unitPrice ?? 0, taxPercentage: i.taxPercentage ?? 0, taxCalculation: 3,
-    discountKind: (i.discountPercentage ?? 0) > 0 ? "percent" : "value", discount: (i.discountPercentage ?? 0) > 0 ? i.discountPercentage ?? 0 : i.discountValue ?? 0,
     notes: i.notes ?? "", extras: (i.additionIds ?? []).map((id) => ({ id, name: additions.find((a) => a.id === id)?.additionNameAr ?? "" })), imageUrl: null,
   }))
 

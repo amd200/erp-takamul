@@ -3,17 +3,17 @@ import type { DiscountKind, InvoiceLine, ItemDto, Payment, PaymentStatus, Totals
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /**
- * One line, after its own discount: net (before tax), tax, total. With `taxInclusive` (sales.enableReverseInvoiceDiscount)
- * the line discount comes off the line total after tax (a fixed 10 off a 24 item leaves 14), and the tax is backed out of
- * what is left; the returned `discount` is then an amount that includes tax.
+ * One line: net (before tax), tax, total. The price is never changed; the only discount a line can carry is its category's
+ * (which the server applies itself). With `taxInclusive` (sales.enableReverseInvoiceDiscount) that discount comes off the
+ * line total after tax, and the tax is backed out of what is left; the returned `discount` is then an amount that includes tax.
  */
-export function lineAmounts(l: Pick<InvoiceLine, "quantity" | "unitPrice" | "taxPercentage" | "taxCalculation" | "discountKind" | "discount" | "categoryDiscount">, taxInclusive = false) {
+export function lineAmounts(l: Pick<InvoiceLine, "quantity" | "unitPrice" | "taxPercentage" | "taxCalculation" | "categoryDiscount">, taxInclusive = false) {
   const unitNet = l.taxCalculation === 2 ? l.unitPrice / (1 + l.taxPercentage / 100) : l.unitPrice;
   const gross = unitNet * (l.quantity || 0);
   const rate = l.taxCalculation === 1 ? 0 : l.taxPercentage / 100;
   const base = taxInclusive ? gross * (1 + rate) : gross;
   const c = l.categoryDiscount;
-  const want = c ? (c.kind === "percent" ? (base * c.value) / 100 : c.value * (l.quantity || 0)) : l.discountKind === "percent" ? (base * (l.discount || 0)) / 100 : l.discount || 0;
+  const want = c ? (c.kind === "percent" ? (base * c.value) / 100 : c.value * (l.quantity || 0)) : 0;
   const discount = Math.min(base, want);
   const net = taxInclusive ? (base - discount) / (1 + rate) : base - discount;
   const tax = net * rate;
@@ -52,14 +52,13 @@ export function paymentStatus(grandTotal: number, paid: number, returnedTotal = 
 
 /**
  * A saved invoice item as an editable line (held sales and debit notes start from the invoice's items). The saved unit
- * price is always before tax and the saved discount is a flat amount per unit before tax, so the line is a tax-exclusive
- * price; a line of an inclusive item (taxCalculation 2) is turned back into its price with tax. With `taxInclusive` (sales.enableReverseInvoiceDiscount) a flat discount is an amount including tax on the screen,
- * so the saved one is raised by the tax rate and the line shows the same total the server saved.
+ * price is always before tax, so the line is a tax-exclusive price; a line of an inclusive item (taxCalculation 2) is
+ * turned back into its price with tax. The price itself is kept as saved.
+ * `_taxInclusive` is not used any more; it stays only so existing callers still compile.
  */
-export const editorLineOf = (d: ItemDto, taxInclusive = false): InvoiceLine => {
+export const editorLineOf = (d: ItemDto, _taxInclusive = false): InvoiceLine => {
   const taxCalculation = d.taxCalculation === 1 || d.taxCalculation === 2 ? d.taxCalculation : 3;
   const taxPercentage = d.taxPercentage ?? 0;
-  const flat = (d.discountValue ?? 0) * d.quantity * (taxInclusive && taxCalculation !== 1 ? 1 + taxPercentage / 100 : 1);
   return {
     productId: d.productId,
     taxId: d.taxId ?? undefined,
@@ -71,6 +70,5 @@ export const editorLineOf = (d: ItemDto, taxInclusive = false): InvoiceLine => {
     unitPrice: (d.unitPrice ?? 0) * (taxCalculation === 2 ? 1 + taxPercentage / 100 : 1),
     taxPercentage,
     taxCalculation,
-    ...(d.discountPercentage ? { discountKind: "percent", discount: d.discountPercentage } : { discountKind: "value", discount: round(flat) }),
   };
 };

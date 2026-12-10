@@ -1,4 +1,5 @@
-import type { InvoiceLine, Payment } from "@/modules/sales/types"
+import type { Payment } from "@/modules/sales/types"
+import type { SentLine } from "./screen/lines"
 
 export type PurchaseItemDto = {
   productId: number
@@ -42,6 +43,6 @@ export type PurchaseInput = {
   warehouseId: number
   date: string
   notes: string
-  lines: InvoiceLine[]
+  lines: SentLine[]
   payments: Omit<Payment, "id" | "date">[]
 }

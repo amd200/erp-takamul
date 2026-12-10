@@ -33,7 +33,7 @@ export function ProductPicker({ onAdd, purchase, noCategoryDiscount, quickAdd }:
 
   const unitName = (id: number) => units.find((u) => u.id === id)?.name ?? ""
   const base = (p: Product, unitId = p.baseUnitId ?? 0): Omit<InvoiceLine, "productName" | "unitName" | "unitPrice"> =>
-    ({ productId: p.id, taxId: p.taxId ?? undefined, unitId, quantity: 1, taxPercentage: p.taxPercentage ?? 0, taxCalculation: purchase ? 3 : invoiceTaxCalcOf(p), discountKind: "value", discount: 0, ...(purchase || noCategoryDiscount ? {} : categoryDiscountOf(p)) })
+    ({ productId: p.id, taxId: p.taxId ?? undefined, unitId, quantity: 1, taxPercentage: p.taxPercentage ?? 0, taxCalculation: purchase ? 3 : invoiceTaxCalcOf(p), ...(purchase || noCategoryDiscount ? {} : categoryDiscountOf(p)) })
   const priceOf = (p: Product, factor = 1) => (purchase ? (p.costPrice ?? 0) * factor : enteredPrice(p))
 
   // A branched item only groups existing items, and those are sold on their own, so it is not listed.

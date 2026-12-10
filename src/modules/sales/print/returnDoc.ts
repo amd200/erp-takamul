@@ -5,16 +5,15 @@ import { invoiceRollDoc, type RollFlags } from "./invoiceRollDoc"
 
 export type ReturnPrintOptions = InvoiceA4Options & RollFlags
 
-/** A return line: the unit price is worked back from the line's own amounts, so it is always the price before tax. */
+/** A return line: the saved unit price, as it is (worked back from the line's amounts only when it is missing). */
 const printLineOf = (d: ReturnItemDto): InvoiceLine => {
   const tax = d.taxAmount ?? 0
-  const discount = d.discountValue ?? 0
   const total = d.lineTotal ?? 0
-  const net = total - tax + discount
+  const net = total - tax
   return {
     productId: d.productId, unitId: d.unitId ?? 0, productName: d.productName ?? "", unitName: d.unitName ?? "", quantity: d.quantity,
-    unitPrice: d.quantity > 0 ? net / d.quantity : d.unitPrice ?? 0, taxPercentage: d.taxPercentage ?? 0, taxCalculation: 3, discountKind: "value", discount,
-    amounts: { discount, tax, total },
+    unitPrice: d.unitPrice ?? (d.quantity > 0 ? net / d.quantity : 0), taxPercentage: d.taxPercentage ?? 0, taxCalculation: 3,
+    amounts: { tax, total },
   }
 }
 

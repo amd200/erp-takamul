@@ -66,8 +66,6 @@ export default function ReturnFormPage() {
         taxPercentage: l.taxPercentage ?? 0,
         // The saved unit price is always before tax, whatever the item's own tax method is.
         taxCalculation: l.taxCalculation === 1 || l.taxCalculation === 2 || l.taxCalculation === 3 ? l.taxCalculation : 1,
-        discountKind: l.discountPercentage ? ("percent" as const) : ("value" as const),
-        discount: l.discountPercentage || (l.discountValue ?? 0) * l.quantity,
       })),
       payments: paidRows.length ? paidRows : [{ treasuryId: form.getValues("payments.0.treasuryId"), amount: 0 }],
     });

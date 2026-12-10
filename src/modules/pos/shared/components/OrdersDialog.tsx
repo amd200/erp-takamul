@@ -40,8 +40,8 @@ export function useOrderToCart(done: () => void) {
       }
       if (!pos.loadHeld(inv.id, (inv.items ?? []).map((l) => ({ ...dineInLineOf(l, taxInclusive), notes: "" })), inv.customerId || null, inv.customerName ?? "", inv.notes ?? "")) return
       const s = usePosStore.getState()
-      // The saved discountAmount holds the line discounts too; those are already on the lines.
-      const lineDiscounts = (inv.items ?? []).reduce((sum, l) => sum + lineAmounts(editorLineOf(l)).discount, 0)
+      // The saved discountAmount holds the category discounts of the lines too; those are not the invoice's own.
+      const lineDiscounts = (inv.items ?? []).reduce((sum, l) => sum + (l.discountPercentage ? (lineAmounts(editorLineOf(l)).gross * l.discountPercentage) / 100 : (l.discountValue ?? 0) * l.quantity), 0)
       const invoiceDiscount = Math.round(((inv.discountAmount ?? 0) - lineDiscounts) * 100) / 100
       if (invoiceDiscount > 0) s.setDiscount({ kind: "value", value: invoiceDiscount })
       if (inv.orderType === "TakeAway" || inv.orderType === "Delivery") s.setOrderType(inv.orderType)
