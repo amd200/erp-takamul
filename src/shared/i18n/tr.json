@@ -3747,7 +3747,9 @@
     "failedHint": "İnternet bağlantısını kontrol edip tekrar deneyin.",
     "retry": "Tekrar dene",
     "restart": "Yeniden başlat ve güncelle",
-    "later": "Daha sonra"
+    "later": "Daha sonra",
+    "installingTitle": "Güncellemeler yükleniyor",
+    "installingHint": "Lütfen bekleyin, bu bir dakika sürebilir."
   },
   "localBackup": {
     "title": "Yerel veritabanı yedeği",

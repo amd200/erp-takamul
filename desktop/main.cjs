@@ -86,7 +86,88 @@ const UPDATE_LOG_MAX = 256 * 1024
 let updater = null
 let updateState = null // null (nothing new) or { status: "downloading" | "downloaded" | "error", version, percent }
 let restartForUpdate = false // the user chose "restart and update": install once the window has closed (after the backup)
+let installTexts = null // { title, message, rtl } for the small window shown while the update installs (sent by the web app, in its language)
 let checkForUpdate = () => {}
+
+/**
+ * The small "Installing Updates / Please wait" window with a moving bar, shown while the silent installer runs. The installer has no
+ * window of its own (quitAndInstall is silent), and this app is gone by then, so the window is a separate detached PowerShell form.
+ * It closes when the installer has ended (it waits up to 60 seconds for it to start, and gives up after 5 minutes at most).
+ */
+function showInstallProgress() {
+  if (process.platform !== "win32") return
+  try {
+    const script = path.join(app.getPath("temp"), "takamul-update-progress.ps1")
+    // UTF-8 with a BOM: Windows PowerShell 5 reads the Arabic text only that way.
+    fs.writeFileSync(script, "\ufeff" + INSTALL_PROGRESS_PS, "utf8")
+    const { title, message, rtl } = installTexts || {}
+    // The logo, copied out because PowerShell cannot read a file inside app.asar. Without it the window just has no picture.
+    const icon = path.join(app.getPath("temp"), "takamul-update-progress.ico")
+    try { fs.writeFileSync(icon, fs.readFileSync(path.join(__dirname, "icon.ico"))) } catch (e) { logUpdate(`progress logo: ${e.message}`) }
+    const child = require("node:child_process").spawn(
+      path.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
+      ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", script],
+      { detached: true, stdio: "ignore", windowsHide: true, env: { ...process.env, TAKAMUL_TITLE: title || "Installing Updates", TAKAMUL_MESSAGE: message || "Please wait, this may take a minute.", TAKAMUL_RTL: rtl ? "1" : "0", TAKAMUL_ICON: icon } },
+    )
+    child.unref()
+  } catch (e) { logUpdate(`progress window: ${e.message}`) }
+}
+
+const INSTALL_PROGRESS_PS = `
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+[System.Windows.Forms.Application]::EnableVisualStyles()
+$rtl = $env:TAKAMUL_RTL -eq '1'
+$form = New-Object System.Windows.Forms.Form
+$form.Text = 'Takamul ERP'
+$form.ClientSize = New-Object System.Drawing.Size(440, 150)
+$form.StartPosition = 'CenterScreen'
+$form.FormBorderStyle = 'FixedDialog'
+$form.MaximizeBox = $false
+$form.MinimizeBox = $false
+$form.ControlBox = $false
+$form.TopMost = $true
+$form.BackColor = [System.Drawing.Color]::White
+if ($rtl) { $form.RightToLeft = 'Yes'; $form.RightToLeftLayout = $true }
+$title = New-Object System.Windows.Forms.Label
+$title.Text = $env:TAKAMUL_TITLE
+$title.Font = New-Object System.Drawing.Font('Segoe UI', 14)
+$title.ForeColor = [System.Drawing.Color]::FromArgb(30, 58, 95)
+$title.SetBounds(88, 18, 328, 32)
+$msg = New-Object System.Windows.Forms.Label
+$msg.Text = $env:TAKAMUL_MESSAGE
+$msg.Font = New-Object System.Drawing.Font('Segoe UI', 10)
+$msg.SetBounds(88, 54, 328, 40)
+$bar = New-Object System.Windows.Forms.ProgressBar
+$bar.Style = 'Marquee'
+$bar.MarqueeAnimationSpeed = 30
+$bar.SetBounds(24, 96, 392, 18)
+$form.Controls.AddRange(@($title, $msg, $bar))
+if ($env:TAKAMUL_ICON -and (Test-Path -LiteralPath $env:TAKAMUL_ICON)) {
+  $form.Icon = New-Object System.Drawing.Icon($env:TAKAMUL_ICON)
+  $logo = New-Object System.Windows.Forms.PictureBox
+  # The sizes inside icon.ico are PNG pictures, which Icon.ToBitmap() draws as noise: take the 128px one as it is.
+  $bytes = [System.IO.File]::ReadAllBytes($env:TAKAMUL_ICON)
+  $entry = 0..([BitConverter]::ToUInt16($bytes, 4) - 1) | ForEach-Object { 6 + 16 * $_ } | Where-Object { $bytes[$_] -ge 96 } | Select-Object -First 1
+  $stream = New-Object System.IO.MemoryStream($bytes, [BitConverter]::ToInt32($bytes, $entry + 12), [BitConverter]::ToInt32($bytes, $entry + 8))
+  $logo.Image = [System.Drawing.Image]::FromStream($stream)
+  $logo.SizeMode = 'Zoom'
+  $logo.SetBounds(24, 24, 48, 48)
+  $form.Controls.Add($logo)
+}
+$started = Get-Date
+$seen = $false
+$timer = New-Object System.Windows.Forms.Timer
+$timer.Interval = 500
+$timer.Add_Tick({
+  $running = @(Get-Process -Name 'Takamul-ERP-Setup*' -ErrorAction SilentlyContinue).Count -gt 0
+  if ($running) { $seen = $true }
+  $waited = ((Get-Date) - $started).TotalSeconds
+  if (($seen -and -not $running) -or (-not $seen -and $waited -gt 60) -or $waited -gt 300) { $form.Close() }
+})
+$timer.Start()
+[System.Windows.Forms.Application]::Run($form)
+`
 
 /** Appends one line to update.log; the previous log is kept as update.log.old once it grows too big. */
 function logUpdate(text) {
@@ -196,7 +277,12 @@ app.whenReady().then(() => {
     // Auto-update: see startUpdates. "Restart and update" closes the window the normal way, so the backup on close still runs first.
     ipcMain.handle("update-state", () => updateState)
     ipcMain.on("update-retry", () => checkForUpdate(true))
-    ipcMain.on("update-restart", () => { if (updateState?.status !== "downloaded") return; restartForUpdate = true; win.close() })
+    ipcMain.on("update-restart", (_e, texts) => {
+      if (updateState?.status !== "downloaded") return
+      if (texts && typeof texts.title === "string" && typeof texts.message === "string") installTexts = { title: texts.title.slice(0, 80), message: texts.message.slice(0, 160), rtl: texts.rtl === true }
+      restartForUpdate = true
+      win.close()
+    })
     startUpdates(() => win)
     win.webContents.on("render-process-gone", () => { allowClose = true })
     win.maximize()
@@ -211,7 +297,7 @@ app.whenReady().then(() => {
 })
 
 app.on("window-all-closed", () => {
-  // Not silent: the installer shows its progress bar, closes by itself and starts the app again (installer.nsh).
-  if (restartForUpdate && updater) updater.quitAndInstall(false, true)
+  // Silent (/S): the installer has no window; showInstallProgress shows the small progress window, and the app starts again (--force-run).
+  if (restartForUpdate && updater) { showInstallProgress(); updater.quitAndInstall(true, true) }
   else app.quit() // an update already downloaded installs now (autoInstallOnAppQuit), without starting the app again
 })

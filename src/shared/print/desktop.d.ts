@@ -30,8 +30,8 @@ interface Window {
       status: () => Promise<DesktopUpdateState | null>
       /** After a failed download: tries again. */
       retry: () => void
-      /** Closes the window (backup on close still runs), installs the update and starts the app again. */
-      restart: () => void
+      /** Closes the window (backup on close still runs), installs the update and starts the app again; `texts` are shown in the small progress window while it installs. */
+      restart: (texts: { title: string; message: string; rtl: boolean }) => void
     }
   }
 }

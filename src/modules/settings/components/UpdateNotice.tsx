@@ -11,7 +11,7 @@ const TOAST_ID = "desktop-update"
  * installs when the app is closed.
  */
 export function UpdateNotice() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   useEffect(() => {
     const update = window.desktop?.update
@@ -51,13 +51,13 @@ export function UpdateNotice() {
         toast.success(t("desktopUpdate.title"), {
           ...common,
           description: t("desktopUpdate.ready", { version }),
-          action: { label: t("desktopUpdate.restart"), onClick: () => update.restart() },
+          action: { label: t("desktopUpdate.restart"), onClick: () => update.restart({ title: t("desktopUpdate.installingTitle"), message: t("desktopUpdate.installingHint"), rtl: i18n.dir() === "rtl" }) },
         })
     }
     const unsubscribe = update.onStatus(show)
     void update.status().then((state) => state && show(state))
     return unsubscribe
-  }, [t])
+  }, [t, i18n])
 
   return null
 }

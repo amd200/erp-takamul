@@ -27,7 +27,7 @@ contextBridge.exposeInMainWorld("desktop", {
     status: () => ipcRenderer.invoke("update-state"),
     /** After a failed download: tries again. */
     retry: () => ipcRenderer.send("update-retry"),
-    /** Closes the window (the backup on close still runs), then installs the update and starts the app again. */
-    restart: () => ipcRenderer.send("update-restart"),
+    /** Closes the window (the backup on close still runs), then installs the update and starts the app again. `texts` is { title, message, rtl } for the small progress window shown while it installs. */
+    restart: (texts) => ipcRenderer.send("update-restart", texts),
   },
 })

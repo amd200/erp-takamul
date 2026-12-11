@@ -3746,7 +3746,9 @@
     "failedHint": "Internet connection check kore abar chesta korun.",
     "retry": "Abar chesta korun",
     "restart": "Restart kore update korun",
-    "later": "Pore"
+    "later": "Pore",
+    "installingTitle": "Update install hocche",
+    "installingHint": "Onugroho kore opekkha korun, ekta minute lagte pare."
   },
   "localBackup": {
     "title": "Local database backup",
