@@ -3752,6 +3752,19 @@
   },
   "desktopTray": {
     "open": "App kholun",
+    "autoStart": "Windows-er shathe chalu korun",
+    "openData": "Data folder kholun",
+    "openBackups": "Backup folder kholun",
+    "keepAwake": "Screen on rakhun",
+    "version": "Version",
+    "checkUpdate": "Ekhoni update check korun",
+    "updateNone": "Kono update nei. Apni shorboshesh version byabohar korchhen.",
+    "updateAvailable": "Notun version ({{version}}) paoa gechhe ebong download hochhe. Prostut hole apnake jana hobe.",
+    "updateFailed": "Update check kora gelo na. Internet connection dekhe abar chesta korun.",
+    "jumpPos": "Notun invoice",
+    "jumpInvoices": "POS invoice",
+    "jumpShifts": "Shift",
+    "pendingOrders": "Opekkhoman order: {{count}}",
     "quit": "Sompurno bondho korun"
   },
   "localBackup": {

@@ -8,8 +8,10 @@ import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { ThemeProvider } from "@/shared/theme/ThemeProvider"
 import { router } from "./router"
+import { DesktopRoute } from "./DesktopRoute"
 import { CloseBackupDialog } from "@/modules/settings/components/CloseBackupDialog"
 import { TrayTexts } from "@/modules/settings/components/TrayTexts"
+import { TaskbarBadge } from "@/modules/order-requests/components/TaskbarBadge"
 import { UpdateNotice } from "@/modules/settings/components/UpdateNotice"
 
 // Payment-failure simulator for testing: always in dev; on a built app only after opening a link with ?sim=1 (remembered for the tab).
@@ -41,7 +43,7 @@ export function App() {
           <TooltipProvider delayDuration={300}>
             <RouterProvider router={router} />
             {/* Desktop app: backup of the local database when the window is closed, the notice of a downloaded update, and the tray menu texts. */}
-            {window.desktop && <><CloseBackupDialog /><UpdateNotice /><TrayTexts /></>}
+            {window.desktop && <><CloseBackupDialog /><UpdateNotice /><TrayTexts /><TaskbarBadge /><DesktopRoute /></>}
             {PosSimPanel && <Suspense fallback={null}><PosSimPanel /></Suspense>}
             <Toaster position={dir === "rtl" ? "bottom-left" : "bottom-right"} />
           </TooltipProvider>

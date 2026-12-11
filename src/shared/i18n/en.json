@@ -3754,6 +3754,19 @@
   },
   "desktopTray": {
     "open": "Open the app",
+    "autoStart": "Start with Windows",
+    "openData": "Open data folder",
+    "openBackups": "Open backups folder",
+    "keepAwake": "Keep the screen on",
+    "version": "Version",
+    "checkUpdate": "Check for updates now",
+    "updateNone": "No update available. You are using the latest version.",
+    "updateAvailable": "A new version ({{version}}) is available and is being downloaded. You will be notified when it is ready.",
+    "updateFailed": "Could not check for updates. Check your internet connection and try again.",
+    "jumpPos": "New invoice",
+    "jumpInvoices": "POS invoices",
+    "jumpShifts": "Shifts",
+    "pendingOrders": "Pending orders: {{count}}",
     "quit": "Quit completely"
   },
   "localBackup": {

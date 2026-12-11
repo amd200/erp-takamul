@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, nativeImage, shell, dialog, ipcMain } = require("electron")
+const { app, BrowserWindow, Tray, Menu, nativeImage, shell, dialog, ipcMain, powerSaveBlocker } = require("electron")
 const fs = require("node:fs")
 const path = require("node:path")
 const { createServer } = require("./server.cjs")
@@ -30,6 +30,14 @@ function takamulRoot() {
 }
 const backupFolder = () => { const root = takamulRoot(); return root ? path.join(root, "Backups") : null }
 
+/** Opens a folder in the system file explorer (`create`: makes it first when missing, as the backup feature does). */
+function openFolder(folder, create = false) {
+  if (!folder) return
+  try { if (create) fs.mkdirSync(folder, { recursive: true }) } catch { /* openPath reports the failure */ }
+  shell.openPath(folder).then((error) => { if (error) dialog.showErrorBox("Takamul ERP", error) })
+}
+let folderTexts = { data: "Open data folder", backups: "Open backups folder" }
+
 const pad = (n) => String(n).padStart(2, "0")
 const stampOf = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`
 
@@ -55,16 +63,58 @@ function pruneBackups(keep) {
 // One copy only: a second launch just brings the running one (possibly hidden in the tray) back.
 const gotLock = app.requestSingleInstanceLock()
 if (!gotLock) app.quit()
+// The installed app does not start with remote debugging: any local program could then drive the signed-in app.
+if (app.isPackaged && ["remote-debugging-port", "remote-debugging-pipe"].some((s) => app.commandLine.hasSwitch(s))) app.exit(0)
 
 // Tray: closing the window hides it and the app keeps running (sync, printing, update download); only the tray menu's "quit" (or the
 // system, or an update install) really ends it. `quitting` is true from the moment the app is really going away: the window then closes
 // the normal way (backup on close first). The menu texts come from the web app in its language (see TrayTexts.tsx).
 let tray = null
-let showMainWindow = () => {} // set once the main window exists
+let showMainWindow = (route) => { if (route) pendingRoute = route } // replaced once the main window exists
 let quitting = false
-let trayTexts = { open: "Open Takamul ERP", quit: "Quit" }
+let trayTexts = { open: "Open Takamul ERP", autoStart: "Start with Windows", keepAwake: "Keep the screen on", quit: "Quit" }
+// Texts of the manual update check (tray menu item and its result message); the web app sends them in its language (TrayTexts.tsx).
+let updateTexts = { version: "Version", check: "Check for updates now", none: "No update available. You are using the latest version.", available: "A new version ({{version}}) is available and is being downloaded.", failed: "Could not check for updates. Check your internet connection and try again." }
+// Start with Windows: the login item runs the app with --hidden, so it starts in the tray instead of opening the window.
+const HIDDEN_ARG = "--hidden"
+const startHidden = process.argv.includes(HIDDEN_ARG)
+const canAutoStart = () => app.isPackaged && process.platform === "win32" // an unpackaged run would register electron.exe itself
+const autoStartOn = () => canAutoStart() && app.getLoginItemSettings({ args: [HIDDEN_ARG] }).openAtLogin
+const setAutoStart = (on) => app.setLoginItemSettings({ openAtLogin: on, args: [HIDDEN_ARG] })
+// Keep the screen on: a tray checkbox; the choice is saved in the user config.json (keepAwake) and applied again at the next start.
+let awakeId = null
+const keepAwakeOn = () => awakeId !== null && powerSaveBlocker.isStarted(awakeId)
+const setKeepAwake = (on, save = true) => {
+  if (on && !keepAwakeOn()) awakeId = powerSaveBlocker.start("prevent-display-sleep")
+  if (!on && awakeId !== null) { powerSaveBlocker.stop(awakeId); awakeId = null }
+  if (!save) return
+  const userFile = path.join(app.getPath("userData"), "config.json")
+  try {
+    let user = {}
+    try { user = JSON.parse(fs.readFileSync(userFile, "utf8")) } catch { /* new file */ }
+    fs.writeFileSync(userFile, JSON.stringify({ ...user, keepAwake: on }, null, 2))
+  } catch { /* the choice just is not remembered */ }
+}
+// Jump List (right click on the taskbar icon, Windows): quick tasks that start the app with --route=<name>. A running copy gets them through
+// "second-instance"; the window then goes to that screen (the web app asks for it, see DesktopRoute.tsx). Only these names are accepted.
+// "pos" is the cashier screen the branch chose: the web app picks which one (setting "postype").
+const JUMP_ROUTES = { home: "/", pos: "pos", invoices: "/sales/pos-invoices", shifts: "/shifts" }
+let jumpTexts = { home: "Open the app", pos: "New invoice", invoices: "POS invoices", shifts: "Shifts" }
+const routeOf = (argv) => {
+  const arg = argv.find((a) => a.startsWith("--route="))
+  const name = arg ? arg.slice("--route=".length) : ""
+  return Object.hasOwn(JUMP_ROUTES, name) ? JUMP_ROUTES[name] : null
+}
+let pendingRoute = routeOf(process.argv) // the screen the app was started for; taken by the web app once it is running
+/** Sets the Jump List tasks, in the web app's language (Windows keeps the list as it was set, so it is set again whenever the texts change). */
+const applyJumpList = () => {
+  if (!canAutoStart()) return // packaged Windows app only: an unpackaged run would start electron.exe itself
+  try {
+    app.setUserTasks(Object.keys(JUMP_ROUTES).map((name) => ({ program: process.execPath, arguments: `--route=${name}`, iconPath: process.execPath, iconIndex: 0, title: jumpTexts[name], description: jumpTexts[name] })))
+  } catch { /* no Jump List: the tray still works */ }
+}
 app.on("before-quit", () => { quitting = true })
-app.on("will-quit", () => { if (tray) tray.destroy() })
+app.on("will-quit", () => { if (awakeId !== null) setKeepAwake(false, false); if (tray) tray.destroy() })
 
 const originOf = (url) => { try { return new URL(url).origin } catch { return null } }
 
@@ -100,6 +150,7 @@ let updateState = null // null (nothing new) or { status: "downloading" | "downl
 let restartForUpdate = false // the user chose "restart and update": install once the window has closed (after the backup)
 let installTexts = null // { title, message, rtl } for the small window shown while the update installs (sent by the web app, in its language)
 let checkForUpdate = () => {}
+let checkUpdateNow = async () => "failed" // the tray's manual check: resolves "none" | "available" | "failed" (set by startUpdates)
 
 /**
  * The small "Installing Updates / Please wait" window with a moving bar, shown while the silent installer runs. The installer has no
@@ -233,6 +284,14 @@ function startUpdates(getWindow) {
       run()
     } else if (!busy()) run()
   }
+  checkUpdateNow = async () => {
+    if (busy()) return "available" // already downloading or downloaded: nothing to check
+    try {
+      const r = await updater.checkForUpdates() // the same check as the automatic one; "update-available" starts the download and tells the web app
+      r?.downloadPromise?.catch(() => {})
+      return (r?.isUpdateAvailable ?? r?.updateInfo?.version !== app.getVersion()) ? "available" : "none"
+    } catch (e) { logUpdate(`manual check: ${e?.message || e}`); return "failed" }
+  }
   setTimeout(checkForUpdate, UPDATE_FIRST_CHECK_MS) // not while the app is starting
   setInterval(checkForUpdate, UPDATE_CHECK_MS)
 }
@@ -304,35 +363,99 @@ app.whenReady().then(() => {
     // The main window is gone for good: close the customer and preparation windows too, so the app can end.
     win.on("closed", () => { for (const w of BrowserWindow.getAllWindows()) w.destroy() })
 
+    let shownOnce = false
     const showWindow = () => {
       if (win.isDestroyed()) return
+      if (!shownOnce) { shownOnce = true; win.maximize() }
       if (win.isMinimized()) win.restore()
       win.show()
       win.focus()
     }
+    // Tray "check for updates now": one check at a time, the result is shown in a message box.
+    let checkingNow = false
+    const manualUpdateCheck = async () => {
+      if (checkingNow) return
+      checkingNow = true
+      try {
+        const result = await checkUpdateNow()
+        const version = updateState?.version || ""
+        const message = result === "available" ? updateTexts.available.replace("{{version}}", version) : result === "none" ? updateTexts.none : updateTexts.failed
+        const parent = win.isDestroyed() || !win.isVisible() ? undefined : win
+        await dialog.showMessageBox(parent, { type: result === "failed" ? "warning" : "info", title: "Takamul ERP", message, buttons: ["OK"], noLink: true })
+      } finally { checkingNow = false }
+    }
+    const updateMenuItems = () => [
+      { label: `${updateTexts.version} ${app.getVersion()}`, enabled: false },
+      { label: updateTexts.check, click: manualUpdateCheck },
+    ]
+    // The window's menu bar (hidden until Alt is pressed): the app's own menu first, then the standard Edit / View / Window menus.
+    // Other items for the "Takamul ERP" menu go into appMenuItems().
+    const keepAwakeItem = () => ({ label: trayTexts.keepAwake, type: "checkbox", checked: keepAwakeOn(), click: (item) => { setKeepAwake(item.checked); buildTrayMenu() } })
+    const autoStartItems = () => canAutoStart() ? [{ label: trayTexts.autoStart, type: "checkbox", checked: autoStartOn(), click: (item) => { setAutoStart(item.checked); buildTrayMenu() } }] : []
+    const folderItems = () => [
+      { label: folderTexts.data, click: () => openFolder(takamulRoot()) },
+      { label: folderTexts.backups, click: () => openFolder(backupFolder(), true) },
+    ]
+    const appMenuItems = () => [...autoStartItems(), keepAwakeItem(), { type: "separator" }, ...updateMenuItems(), { type: "separator" }, ...folderItems()]
+    // No Help menu (Electron's default one has only links to its own site). It is also the application menu, so no window (child windows included) falls back to the default.
+    const buildWindowMenu = () => {
+      const menu = Menu.buildFromTemplate([
+        { label: "Takamul ERP", submenu: appMenuItems() },
+        { role: "editMenu" }, { role: "viewMenu" }, { role: "windowMenu" },
+      ])
+      Menu.setApplicationMenu(menu)
+      win.setMenu(menu)
+    }
     // The real quit: the window is shown first so the backup question (and its progress) is seen, then it closes the normal way.
     const requestQuit = () => { quitting = true; showWindow(); win.close() }
-    const buildTrayMenu = () => tray.setContextMenu(Menu.buildFromTemplate([
+    const buildTrayMenu = () => { buildWindowMenu(); tray.setContextMenu(Menu.buildFromTemplate([
       { label: trayTexts.open, click: showWindow },
+      ...autoStartItems(),
+      keepAwakeItem(),
+      { type: "separator" },
+      ...updateMenuItems(),
+      { type: "separator" },
+      ...folderItems(),
       { type: "separator" },
       { label: trayTexts.quit, click: requestQuit },
-    ]))
+    ])) }
     tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "icon.ico")))
     tray.setToolTip("Takamul ERP")
     tray.on("click", showWindow)
+    if (config.keepAwake === true) setKeepAwake(true, false)
     buildTrayMenu()
     ipcMain.on("tray-texts", (_e, texts) => {
       if (!texts || typeof texts.open !== "string" || typeof texts.quit !== "string") return
-      trayTexts = { open: texts.open.slice(0, 60), quit: texts.quit.slice(0, 60) }
+      trayTexts = { open: texts.open.slice(0, 60), autoStart: typeof texts.autoStart === "string" ? texts.autoStart.slice(0, 60) : trayTexts.autoStart, keepAwake: typeof texts.keepAwake === "string" ? texts.keepAwake.slice(0, 60) : trayTexts.keepAwake, quit: texts.quit.slice(0, 60) }
       buildTrayMenu()
     })
-    showMainWindow = showWindow
-    win.maximize()
-    win.once("ready-to-show", () => win.show())
+    ipcMain.on("folder-texts", (_e, t) => {
+      if (!t || typeof t.data !== "string" || typeof t.backups !== "string") return
+      folderTexts = { data: t.data.slice(0, 60), backups: t.backups.slice(0, 60) }
+      buildTrayMenu()
+    })
+    ipcMain.on("update-texts", (_e, t) => {
+      if (!t || ![t.version, t.check, t.none, t.available, t.failed].every((x) => typeof x === "string")) return
+      updateTexts = { version: t.version.slice(0, 40), check: t.check.slice(0, 60), none: t.none.slice(0, 200), available: t.available.slice(0, 200), failed: t.failed.slice(0, 200) }
+      buildTrayMenu()
+    })
+    // Jump List: the web app takes the pending screen when it starts, and is told (no data, it asks) when a new one arrives while it runs.
+    ipcMain.handle("route-take", () => { const r = pendingRoute; pendingRoute = null; return r })
+    ipcMain.on("jump-texts", (_e, t) => {
+      if (!t || !Object.keys(JUMP_ROUTES).every((k) => typeof t[k] === "string")) return
+      jumpTexts = Object.fromEntries(Object.keys(JUMP_ROUTES).map((k) => [k, t[k].slice(0, 60)]))
+      applyJumpList()
+    })
+    applyJumpList()
+    showMainWindow = (route) => {
+      showWindow()
+      if (route) { pendingRoute = route; if (!win.isDestroyed() && !win.webContents.isLoading()) win.webContents.send("route-pending") }
+    }
+    win.once("ready-to-show", () => { if (!startHidden) showWindow() }) // started by Windows: stay in the tray
     win.loadURL(origin)
   })
 
-  app.on("second-instance", () => showMainWindow())
+  app.on("second-instance", (_e, argv) => showMainWindow(routeOf(argv)))
 })
 
 app.on("window-all-closed", () => {

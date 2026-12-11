@@ -19,8 +19,22 @@ contextBridge.exposeInMainWorld("desktop", {
     /** The user chose to stay: the window stays open, and the next close asks again. */
     cancelClose: () => ipcRenderer.send("close-cancel"),
   },
-  /** The tray icon's menu texts, in the web app's language: { open, quit }. */
+  /** The tray icon's menu texts, in the web app's language: { open, autoStart, keepAwake, quit }. */
   setTrayTexts: (texts) => ipcRenderer.send("tray-texts", texts),
+  /** The tray menu texts of the "open data folder" and "open backups folder" items: { data, backups }. */
+  setFolderTexts: (texts) => ipcRenderer.send("folder-texts", texts),
+  /** The texts of the tray's "check for updates now" item and its result messages, in the web app's language: { version, check, none, available, failed }. */
+  setUpdateTexts: (texts) => ipcRenderer.send("update-texts", texts),
+  /** The texts of the Jump List tasks (right click on the taskbar icon), in the web app's language: { home, pos, invoices, shifts }. */
+  setJumpTexts: (texts) => ipcRenderer.send("jump-texts", texts),
+  /** The screen a Jump List task asked for ("pos" = the cashier screen, or a path), taken once; null when there is none. */
+  route: {
+    take: () => ipcRenderer.invoke("route-take"),
+    /** Runs `fn` when a task asks for a screen while the app is running (then `take` gives it); returns the unsubscribe function. */
+    onPending: (fn) => { const h = () => fn(); ipcRenderer.on("route-pending", h); return () => ipcRenderer.removeListener("route-pending", h) },
+  },
+  /** The badge on the taskbar icon (Windows overlay icon): `count` waiting orders, `png` its picture as a data URL (null removes the badge), `description` its accessible text. */
+  setBadgeCount: (count, png, description) => ipcRenderer.send("badge-count", count, png, description),
   /** Auto-update (packaged app only): the state is null, or { status: "downloading" | "downloaded" | "error", version, percent }. */
   update: {
     /** Runs `fn(state)` on every change; returns the unsubscribe function. */

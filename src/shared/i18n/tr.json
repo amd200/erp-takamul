@@ -3753,6 +3753,19 @@
   },
   "desktopTray": {
     "open": "Uygulamayı aç",
+    "autoStart": "Windows ile başlat",
+    "openData": "Veri klasörünü aç",
+    "openBackups": "Yedekler klasörünü aç",
+    "keepAwake": "Ekranı açık tut",
+    "version": "Sürüm",
+    "checkUpdate": "Güncellemeleri şimdi denetle",
+    "updateNone": "Güncelleme yok. En son sürümü kullanıyorsunuz.",
+    "updateAvailable": "Yeni bir sürüm ({{version}}) bulundu ve indiriliyor. Hazır olduğunda bilgilendirileceksiniz.",
+    "updateFailed": "Güncellemeler denetlenemedi. İnternet bağlantınızı kontrol edip yeniden deneyin.",
+    "jumpPos": "Yeni fatura",
+    "jumpInvoices": "Kasa faturaları",
+    "jumpShifts": "Vardiyalar",
+    "pendingOrders": "Bekleyen siparişler: {{count}}",
     "quit": "Tamamen kapat"
   },
   "localBackup": {
