@@ -19,6 +19,8 @@ contextBridge.exposeInMainWorld("desktop", {
     /** The user chose to stay: the window stays open, and the next close asks again. */
     cancelClose: () => ipcRenderer.send("close-cancel"),
   },
+  /** The tray icon's menu texts, in the web app's language: { open, quit }. */
+  setTrayTexts: (texts) => ipcRenderer.send("tray-texts", texts),
   /** Auto-update (packaged app only): the state is null, or { status: "downloading" | "downloaded" | "error", version, percent }. */
   update: {
     /** Runs `fn(state)` on every change; returns the unsubscribe function. */

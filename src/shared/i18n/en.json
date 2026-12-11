@@ -3752,6 +3752,10 @@
     "installingTitle": "Installing Updates",
     "installingHint": "Please wait, this may take a minute."
   },
+  "desktopTray": {
+    "open": "Open the app",
+    "quit": "Quit completely"
+  },
   "localBackup": {
     "title": "Local database backup",
     "closing": {

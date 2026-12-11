@@ -22,6 +22,8 @@ interface Window {
       /** Stays open: the next close asks again. */
       cancelClose: () => void
     }
+    /** The tray icon's menu texts, in the web app's language. */
+    setTrayTexts: (texts: { open: string; quit: string }) => void
     /** Auto-update of the packaged app (desktop/preload.cjs). */
     update: {
       /** Runs `fn` on every change of the update state; returns the unsubscribe function. */

@@ -3750,6 +3750,10 @@
     "installingTitle": "Update install hocche",
     "installingHint": "Onugroho kore opekkha korun, ekta minute lagte pare."
   },
+  "desktopTray": {
+    "open": "App kholun",
+    "quit": "Sompurno bondho korun"
+  },
   "localBackup": {
     "title": "Local database backup",
     "closing": {

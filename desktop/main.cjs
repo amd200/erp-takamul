@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, dialog, ipcMain } = require("electron")
+const { app, BrowserWindow, Tray, Menu, nativeImage, shell, dialog, ipcMain } = require("electron")
 const fs = require("node:fs")
 const path = require("node:path")
 const { createServer } = require("./server.cjs")
@@ -52,7 +52,19 @@ function pruneBackups(keep) {
   for (const n of names.slice(keep)) { try { fs.unlinkSync(path.join(folder, n)) } catch { /* in use or no right: keep it */ } }
 }
 
-if (!app.requestSingleInstanceLock()) app.quit()
+// One copy only: a second launch just brings the running one (possibly hidden in the tray) back.
+const gotLock = app.requestSingleInstanceLock()
+if (!gotLock) app.quit()
+
+// Tray: closing the window hides it and the app keeps running (sync, printing, update download); only the tray menu's "quit" (or the
+// system, or an update install) really ends it. `quitting` is true from the moment the app is really going away: the window then closes
+// the normal way (backup on close first). The menu texts come from the web app in its language (see TrayTexts.tsx).
+let tray = null
+let showMainWindow = () => {} // set once the main window exists
+let quitting = false
+let trayTexts = { open: "Open Takamul ERP", quit: "Quit" }
+app.on("before-quit", () => { quitting = true })
+app.on("will-quit", () => { if (tray) tray.destroy() })
 
 const originOf = (url) => { try { return new URL(url).origin } catch { return null } }
 
@@ -229,6 +241,7 @@ function startUpdates(getWindow) {
 const builtAt = () => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "build.json"), "utf8")).built } catch { return "unknown build" } }
 
 app.whenReady().then(() => {
+  if (!gotLock) return
   const config = loadConfig()
   const server = createServer({ webRoot: WEB_ROOT, serverUrl: config.serverUrl })
   const origin = `http://127.0.0.1:${config.appPort}`
@@ -264,6 +277,7 @@ app.whenReady().then(() => {
     let allowClose = false
     let ackTimer = null
     win.on("close", (e) => {
+      if (!quitting && !allowClose) { e.preventDefault(); win.hide(); return } // the close button hides to the tray
       if (allowClose || config.backupOnClose === false) return
       e.preventDefault()
       if (ackTimer) return // already asked
@@ -272,7 +286,7 @@ app.whenReady().then(() => {
     })
     ipcMain.on("close-ack", () => { clearTimeout(ackTimer); ackTimer = true })
     ipcMain.on("close-now", () => { allowClose = true; win.close() })
-    ipcMain.on("close-cancel", () => { ackTimer = null; restartForUpdate = false })
+    ipcMain.on("close-cancel", () => { ackTimer = null; restartForUpdate = false; quitting = false })
 
     // Auto-update: see startUpdates. "Restart and update" closes the window the normal way, so the backup on close still runs first.
     ipcMain.handle("update-state", () => updateState)
@@ -281,19 +295,44 @@ app.whenReady().then(() => {
       if (updateState?.status !== "downloaded") return
       if (texts && typeof texts.title === "string" && typeof texts.message === "string") installTexts = { title: texts.title.slice(0, 80), message: texts.message.slice(0, 160), rtl: texts.rtl === true }
       restartForUpdate = true
+      quitting = true
       win.close()
     })
     startUpdates(() => win)
     win.webContents.on("render-process-gone", () => { allowClose = true })
+    win.on("session-end", () => { quitting = true; allowClose = true }) // Windows shutdown or log off: never hold it back
+    // The main window is gone for good: close the customer and preparation windows too, so the app can end.
+    win.on("closed", () => { for (const w of BrowserWindow.getAllWindows()) w.destroy() })
+
+    const showWindow = () => {
+      if (win.isDestroyed()) return
+      if (win.isMinimized()) win.restore()
+      win.show()
+      win.focus()
+    }
+    // The real quit: the window is shown first so the backup question (and its progress) is seen, then it closes the normal way.
+    const requestQuit = () => { quitting = true; showWindow(); win.close() }
+    const buildTrayMenu = () => tray.setContextMenu(Menu.buildFromTemplate([
+      { label: trayTexts.open, click: showWindow },
+      { type: "separator" },
+      { label: trayTexts.quit, click: requestQuit },
+    ]))
+    tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "icon.ico")))
+    tray.setToolTip("Takamul ERP")
+    tray.on("click", showWindow)
+    buildTrayMenu()
+    ipcMain.on("tray-texts", (_e, texts) => {
+      if (!texts || typeof texts.open !== "string" || typeof texts.quit !== "string") return
+      trayTexts = { open: texts.open.slice(0, 60), quit: texts.quit.slice(0, 60) }
+      buildTrayMenu()
+    })
+    showMainWindow = showWindow
     win.maximize()
     win.once("ready-to-show", () => win.show())
     win.loadURL(origin)
   })
 
-  app.on("second-instance", () => {
-    const win = BrowserWindow.getAllWindows()[0]
-    if (win) { if (win.isMinimized()) win.restore(); win.focus() }
-  })
+  app.on("second-instance", () => showMainWindow())
 })
 
 app.on("window-all-closed", () => {

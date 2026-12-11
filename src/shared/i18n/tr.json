@@ -3751,6 +3751,10 @@
     "installingTitle": "Güncellemeler yükleniyor",
     "installingHint": "Lütfen bekleyin, bu bir dakika sürebilir."
   },
+  "desktopTray": {
+    "open": "Uygulamayı aç",
+    "quit": "Tamamen kapat"
+  },
   "localBackup": {
     "title": "Yerel veritabanı yedeği",
     "closing": {
