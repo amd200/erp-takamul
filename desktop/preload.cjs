@@ -33,8 +33,6 @@ contextBridge.exposeInMainWorld("desktop", {
     /** Runs `fn` when a task asks for a screen while the app is running (then `take` gives it); returns the unsubscribe function. */
     onPending: (fn) => { const h = () => fn(); ipcRenderer.on("route-pending", h); return () => ipcRenderer.removeListener("route-pending", h) },
   },
-  /** The badge on the taskbar icon (Windows overlay icon): `count` waiting orders, `png` its picture as a data URL (null removes the badge), `description` its accessible text. */
-  setBadgeCount: (count, png, description) => ipcRenderer.send("badge-count", count, png, description),
   /** Auto-update (packaged app only): the state is null, or { status: "downloading" | "downloaded" | "error", version, percent }. */
   update: {
     /** Runs `fn(state)` on every change; returns the unsubscribe function. */

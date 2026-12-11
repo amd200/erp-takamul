@@ -447,13 +447,6 @@ app.whenReady().then(() => {
       applyJumpList()
     })
     applyJumpList()
-    // Taskbar badge: the web app draws the picture (a red circle with the waiting orders count) and sends it; Windows shows it over the icon.
-    ipcMain.on("badge-count", (_e, count, png, description) => {
-      if (win.isDestroyed() || process.platform !== "win32") return
-      const text = typeof description === "string" ? description.slice(0, 100) : ""
-      const ok = Number.isInteger(count) && count > 0 && typeof png === "string" && png.length < 20000 && png.startsWith("data:image/png;base64,")
-      win.setOverlayIcon(ok ? nativeImage.createFromDataURL(png) : null, ok ? text : "")
-    })
     showMainWindow = (route) => {
       showWindow()
       if (route) { pendingRoute = route; if (!win.isDestroyed() && !win.webContents.isLoading()) win.webContents.send("route-pending") }

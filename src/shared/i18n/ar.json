@@ -3766,7 +3766,6 @@
     "jumpPos": "فاتورة جديدة",
     "jumpInvoices": "فواتير نقطة البيع",
     "jumpShifts": "الورديات",
-    "pendingOrders": "الطلبات المعلّقة: {{count}}",
     "quit": "إغلاق نهائي"
   },
   "localBackup": {

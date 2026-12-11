@@ -12,16 +12,6 @@ import { customerKeys } from "@/modules/customers/keys"
 
 export const useOrderRequestPage = (q: { page: number; pageSize: number; searchTerm?: string; from?: string; to?: string; sortBy?: string; sortDescending?: boolean }) =>
   useQuery({ queryKey: orderRequestKeys.page(q), queryFn: () => orderRequestsApi.list(q), placeholderData: keepPreviousData })
-/** How many orders are still waiting (not yet turned into an invoice), among the latest 100; refreshed every minute. */
-export const usePendingOrdersCount = (enabled: boolean) =>
-  useQuery({
-    queryKey: orderRequestKeys.pending,
-    queryFn: () => orderRequestsApi.list({ page: 1, pageSize: 100 }),
-    select: (r) => r.items.filter((o) => !o.salesOrderId && o.status !== "Invoiced").length,
-    enabled,
-    refetchInterval: 60_000,
-    retry: false,
-  })
 export const useOrderRequest = (id: number | null) => useQuery({ queryKey: orderRequestKeys.detail(id ?? 0), queryFn: () => orderRequestsApi.get(id!), enabled: id != null })
 
 export function useMarkReady() {

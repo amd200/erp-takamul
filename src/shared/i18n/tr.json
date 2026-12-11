@@ -3765,7 +3765,6 @@
     "jumpPos": "Yeni fatura",
     "jumpInvoices": "Kasa faturaları",
     "jumpShifts": "Vardiyalar",
-    "pendingOrders": "Bekleyen siparişler: {{count}}",
     "quit": "Tamamen kapat"
   },
   "localBackup": {

@@ -3766,7 +3766,6 @@
     "jumpPos": "New invoice",
     "jumpInvoices": "POS invoices",
     "jumpShifts": "Shifts",
-    "pendingOrders": "Pending orders: {{count}}",
     "quit": "Quit completely"
   },
   "localBackup": {

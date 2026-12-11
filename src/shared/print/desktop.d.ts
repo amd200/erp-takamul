@@ -37,8 +37,6 @@ interface Window {
       /** Runs `fn` when a task asks for a screen while the app runs (then `take` gives it); returns the unsubscribe function. */
       onPending: (fn: () => void) => () => void
     }
-    /** The badge on the taskbar icon: the count of waiting orders, its picture (a PNG data URL, null at zero) and the text read by screen readers. */
-    setBadgeCount: (count: number, png: string | null, description: string) => void
     /** Auto-update of the packaged app (desktop/preload.cjs). */
     update: {
       /** Runs `fn` on every change of the update state; returns the unsubscribe function. */
