@@ -79,7 +79,8 @@ html{width:100%}body{width:100%;max-width:80mm;margin:0 auto;padding:0;overflow-
 .info-row .title,.total-row .label{flex:0 0 auto;max-width:55%}.info-row .value{flex:1 1 auto;overflow-wrap:anywhere}
 .logo-box{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px 0 4px}
 .logo-box img{max-height:65px;max-width:100%;height:auto;object-fit:contain;margin-bottom:4px}
-.branch-name{font-size:10pt;font-weight:700;margin-top:4px}
+/* Full width, not the text's own: the PDF capture keeps the measured width and draws a hair wider, so a snug box wraps over the next line. */
+.branch-name{align-self:stretch;font-size:10pt;font-weight:700;margin-top:4px}
 .row-value{font-size:9pt;font-weight:700;margin-top:2px}
 .title-line{text-align:center;font-size:8pt;font-weight:700;padding:4px 0}
 .info-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 4px;font-size:8pt;font-weight:700;line-height:1.25}
