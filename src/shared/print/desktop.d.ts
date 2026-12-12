@@ -25,7 +25,7 @@ interface Window {
     /** The tray icon's menu texts, in the web app's language. */
     /** The tray menu texts of the open-folder items, in the web app's language. */
     setFolderTexts: (texts: { data: string; backups: string }) => void
-    setTrayTexts: (texts: { open: string; autoStart: string; keepAwake: string; quit: string }) => void
+    setTrayTexts: (texts: { open: string; autoStart: string; keepAwake: string; lowPerf: string; lowPerfAsk: string; restartNow: string; restartLater: string; quit: string }) => void
     /** The tray's "check for updates now" texts, in the web app's language. */
     setUpdateTexts: (texts: { version: string; check: string; none: string; available: string; failed: string }) => void
     /** The Jump List tasks' texts (right click on the taskbar icon), in the web app's language. */

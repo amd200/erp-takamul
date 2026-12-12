@@ -6,7 +6,7 @@ export function TrayTexts() {
   const { t, i18n } = useTranslation()
   useEffect(() => {
     window.desktop?.setFolderTexts({ data: t("desktopTray.openData"), backups: t("desktopTray.openBackups") })
-    window.desktop?.setTrayTexts({ open: t("desktopTray.open"), autoStart: t("desktopTray.autoStart"), keepAwake: t("desktopTray.keepAwake"), quit: t("desktopTray.quit") })
+    window.desktop?.setTrayTexts({ open: t("desktopTray.open"), autoStart: t("desktopTray.autoStart"), keepAwake: t("desktopTray.keepAwake"), lowPerf: t("desktopTray.lowPerf"), lowPerfAsk: t("desktopTray.lowPerfAsk"), restartNow: t("desktopTray.restartNow"), restartLater: t("desktopTray.restartLater"), quit: t("desktopTray.quit") })
   }, [t, i18n.language])
   useEffect(() => {
     window.desktop?.setUpdateTexts({ version: t("desktopTray.version"), check: t("desktopTray.checkUpdate"), none: t("desktopTray.updateNone"), available: t("desktopTray.updateAvailable"), failed: t("desktopTray.updateFailed") })

@@ -1,5 +1,11 @@
 const { contextBridge, ipcRenderer } = require("electron")
 
+// Low performance mode: the page gets the "low-perf" class (its CSS turns off animations, shadows and blur).
+if (ipcRenderer.sendSync("low-perf") === true) {
+  const mark = () => document.documentElement.classList.add("low-perf")
+  if (document.documentElement) mark(); else document.addEventListener("DOMContentLoaded", mark)
+}
+
 // What the web app may ask of the desktop shell (nothing else of Electron is exposed).
 contextBridge.exposeInMainWorld("desktop", {
   /** The backend address from config.json; the web app calls it directly (no local proxy). */
@@ -19,7 +25,7 @@ contextBridge.exposeInMainWorld("desktop", {
     /** The user chose to stay: the window stays open, and the next close asks again. */
     cancelClose: () => ipcRenderer.send("close-cancel"),
   },
-  /** The tray icon's menu texts, in the web app's language: { open, autoStart, keepAwake, quit }. */
+  /** The tray icon's menu texts, in the web app's language: { open, autoStart, keepAwake, lowPerf, lowPerfAsk, restartNow, restartLater, quit }. */
   setTrayTexts: (texts) => ipcRenderer.send("tray-texts", texts),
   /** The tray menu texts of the "open data folder" and "open backups folder" items: { data, backups }. */
   setFolderTexts: (texts) => ipcRenderer.send("folder-texts", texts),

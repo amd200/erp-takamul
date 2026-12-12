@@ -72,7 +72,7 @@ if (app.isPackaged && ["remote-debugging-port", "remote-debugging-pipe"].some((s
 let tray = null
 let showMainWindow = (route) => { if (route) pendingRoute = route } // replaced once the main window exists
 let quitting = false
-let trayTexts = { open: "Open Takamul ERP", autoStart: "Start with Windows", keepAwake: "Keep the screen on", quit: "Quit" }
+let trayTexts = { open: "Open Takamul ERP", autoStart: "Start with Windows", keepAwake: "Keep the screen on", lowPerf: "Low performance mode", lowPerfAsk: "The change takes effect after the app restarts. Restart now?", restartNow: "Restart now", restartLater: "Later", quit: "Quit" }
 // Texts of the manual update check (tray menu item and its result message); the web app sends them in its language (TrayTexts.tsx).
 let updateTexts = { version: "Version", check: "Check for updates now", none: "No update available. You are using the latest version.", available: "A new version ({{version}}) is available and is being downloaded.", failed: "Could not check for updates. Check your internet connection and try again." }
 // Start with Windows: the login item runs the app with --hidden, so it starts in the tray instead of opening the window.
@@ -84,17 +84,27 @@ const setAutoStart = (on) => app.setLoginItemSettings({ openAtLogin: on, args: [
 // Keep the screen on: a tray checkbox; the choice is saved in the user config.json (keepAwake) and applied again at the next start.
 let awakeId = null
 const keepAwakeOn = () => awakeId !== null && powerSaveBlocker.isStarted(awakeId)
-const setKeepAwake = (on, save = true) => {
-  if (on && !keepAwakeOn()) awakeId = powerSaveBlocker.start("prevent-display-sleep")
-  if (!on && awakeId !== null) { powerSaveBlocker.stop(awakeId); awakeId = null }
-  if (!save) return
+/** Saves one setting in the user config.json (the other settings stay as they are). */
+const saveUserSetting = (key, value) => {
   const userFile = path.join(app.getPath("userData"), "config.json")
   try {
     let user = {}
     try { user = JSON.parse(fs.readFileSync(userFile, "utf8")) } catch { /* new file */ }
-    fs.writeFileSync(userFile, JSON.stringify({ ...user, keepAwake: on }, null, 2))
+    fs.writeFileSync(userFile, JSON.stringify({ ...user, [key]: value }, null, 2))
   } catch { /* the choice just is not remembered */ }
 }
+const setKeepAwake = (on, save = true) => {
+  if (on && !keepAwakeOn()) awakeId = powerSaveBlocker.start("prevent-display-sleep")
+  if (!on && awakeId !== null) { powerSaveBlocker.stop(awakeId); awakeId = null }
+  if (save) saveUserSetting("keepAwake", on)
+}
+// Low performance mode (weak computers): a menu checkbox saved in the user config.json (lowPerf). On: the GPU acceleration is off (it can only be
+// changed before the app is ready, so the change needs a restart) and the web app gets the "low-perf" class (no animations, shadows or blur).
+let lowPerfSaved = false
+try { lowPerfSaved = JSON.parse(fs.readFileSync(path.join(app.getPath("userData"), "config.json"), "utf8")).lowPerf === true } catch { /* off */ }
+const lowPerfActive = lowPerfSaved // what this run started with
+if (lowPerfActive) app.disableHardwareAcceleration()
+let relaunchAfterQuit = false
 // Jump List (right click on the taskbar icon, Windows): quick tasks that start the app with --route=<name>. A running copy gets them through
 // "second-instance"; the window then goes to that screen (the web app asks for it, see DesktopRoute.tsx). Only these names are accepted.
 // "pos" is the cashier screen the branch chose: the web app picks which one (setting "postype").
@@ -114,7 +124,7 @@ const applyJumpList = () => {
   } catch { /* no Jump List: the tray still works */ }
 }
 app.on("before-quit", () => { quitting = true })
-app.on("will-quit", () => { if (awakeId !== null) setKeepAwake(false, false); if (tray) tray.destroy() })
+app.on("will-quit", () => { if (awakeId !== null) setKeepAwake(false, false); if (tray) tray.destroy(); if (relaunchAfterQuit) app.relaunch() })
 
 const originOf = (url) => { try { return new URL(url).origin } catch { return null } }
 
@@ -308,6 +318,7 @@ app.whenReady().then(() => {
 
   // The web app asks for the backend address when it starts (preload.cjs), and calls it directly.
   ipcMain.on("server-url", (e) => { e.returnValue = config.serverUrl })
+  ipcMain.on("low-perf", (e) => { e.returnValue = lowPerfActive })
   // A local backend usually has a self-signed certificate: accept it for localhost only, never for another host.
   const serverHost = new URL(config.serverUrl).hostname
   const isLocal = ["localhost", "127.0.0.1", "[::1]", "::1"].includes(serverHost)
@@ -391,12 +402,22 @@ app.whenReady().then(() => {
     // The window's menu bar (hidden until Alt is pressed): the app's own menu first, then the standard Edit / View / Window menus.
     // Other items for the "Takamul ERP" menu go into appMenuItems().
     const keepAwakeItem = () => ({ label: trayTexts.keepAwake, type: "checkbox", checked: keepAwakeOn(), click: (item) => { setKeepAwake(item.checked); buildTrayMenu() } })
+    // Changing it asks to restart (the GPU setting is read at the start); "later" keeps the choice for the next start.
+    const lowPerfItem = () => ({ label: trayTexts.lowPerf, type: "checkbox", checked: lowPerfSaved, click: async (item) => {
+      lowPerfSaved = item.checked
+      saveUserSetting("lowPerf", lowPerfSaved)
+      buildTrayMenu()
+      if (lowPerfSaved === lowPerfActive) return
+      showWindow()
+      const { response } = await dialog.showMessageBox(win, { type: "question", title: "Takamul ERP", message: trayTexts.lowPerfAsk, buttons: [trayTexts.restartNow, trayTexts.restartLater], defaultId: 0, cancelId: 1, noLink: true })
+      if (response === 0) { relaunchAfterQuit = true; requestQuit() }
+    } })
     const autoStartItems = () => canAutoStart() ? [{ label: trayTexts.autoStart, type: "checkbox", checked: autoStartOn(), click: (item) => { setAutoStart(item.checked); buildTrayMenu() } }] : []
     const folderItems = () => [
       { label: folderTexts.data, click: () => openFolder(takamulRoot()) },
       { label: folderTexts.backups, click: () => openFolder(backupFolder(), true) },
     ]
-    const appMenuItems = () => [...autoStartItems(), keepAwakeItem(), { type: "separator" }, ...updateMenuItems(), { type: "separator" }, ...folderItems()]
+    const appMenuItems = () => [...autoStartItems(), keepAwakeItem(), lowPerfItem(), { type: "separator" }, ...updateMenuItems(), { type: "separator" }, ...folderItems()]
     // No Help menu (Electron's default one has only links to its own site). It is also the application menu, so no window (child windows included) falls back to the default.
     const buildWindowMenu = () => {
       const menu = Menu.buildFromTemplate([
@@ -412,6 +433,7 @@ app.whenReady().then(() => {
       { label: trayTexts.open, click: showWindow },
       ...autoStartItems(),
       keepAwakeItem(),
+      lowPerfItem(),
       { type: "separator" },
       ...updateMenuItems(),
       { type: "separator" },
@@ -426,7 +448,7 @@ app.whenReady().then(() => {
     buildTrayMenu()
     ipcMain.on("tray-texts", (_e, texts) => {
       if (!texts || typeof texts.open !== "string" || typeof texts.quit !== "string") return
-      trayTexts = { open: texts.open.slice(0, 60), autoStart: typeof texts.autoStart === "string" ? texts.autoStart.slice(0, 60) : trayTexts.autoStart, keepAwake: typeof texts.keepAwake === "string" ? texts.keepAwake.slice(0, 60) : trayTexts.keepAwake, quit: texts.quit.slice(0, 60) }
+      trayTexts = { open: texts.open.slice(0, 60), autoStart: typeof texts.autoStart === "string" ? texts.autoStart.slice(0, 60) : trayTexts.autoStart, keepAwake: typeof texts.keepAwake === "string" ? texts.keepAwake.slice(0, 60) : trayTexts.keepAwake, ...Object.fromEntries(["lowPerf", "lowPerfAsk", "restartNow", "restartLater"].map((k) => [k, typeof texts[k] === "string" ? texts[k].slice(0, 200) : trayTexts[k]])), quit: texts.quit.slice(0, 60) }
       buildTrayMenu()
     })
     ipcMain.on("folder-texts", (_e, t) => {
