@@ -1,19 +1,16 @@
 import type { ReactNode } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
 import { useTranslation } from "react-i18next"
-import { Barcode } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { FormInput, FormSelect } from "@/components/form/FormFields"
 import { SectionCard } from "@/components/SectionCard"
 import { useUnits } from "@/modules/units/queries"
 import { useCategories } from "@/modules/categories/queries"
 import { kindRules, type ProductForm } from "../schema"
-
-const randomBarcode = () => String(6221100000000 + Math.floor(Math.random() * 99999))
+import { GenerateBarcodeButton } from "./GenerateBarcodeButton"
 
 export function BasicInfoSection({ branchField }: { branchField?: ReactNode }) {
   const { t } = useTranslation()
-  const { control, setValue } = useFormContext<ProductForm>()
+  const { control } = useFormContext<ProductForm>()
   const type = useWatch({ control, name: "productType" })
   const { data: categories = [] } = useCategories()
   const { data: units = [] } = useUnits()
@@ -36,7 +33,7 @@ export function BasicInfoSection({ branchField }: { branchField?: ReactNode }) {
         {rules.ownBarcodeAndPrice ? (
           <div className={"grid gap-4 sm:col-span-2 lg:grid-cols-3"}>
             <FormInput control={control} name="barcode" label={t("products.barcode")} dir="ltr" required
-              end={<Button type="button" size="icon-lg" className="shrink-0 border-success/30 bg-success-soft text-success hover:bg-success/20 hover:text-success" aria-label={t("products.generate")} title={t("products.generate")} onClick={() => setValue("barcode", randomBarcode(), { shouldValidate: true })}><Barcode size={16} /></Button>} />
+              end={<GenerateBarcodeButton name="barcode" />} />
             {category}
             {rules.unitInBasic && (
               <FormSelect control={control} name="baseUnitId" numeric required label={t("products.baseUnit")}
