@@ -17,6 +17,8 @@ export const useProductPage = (q: ProductQuery) =>
 export const useProduct = (id: number | undefined, type?: ProductType) =>
   useQuery({ queryKey: productKeys.detail(id ?? 0, type), queryFn: () => productsApi.get(id!, type), enabled: id != null })
 
+export const useRawMaterials = () => useQuery({ queryKey: productKeys.rawMaterials, queryFn: productsApi.rawMaterials })
+
 /**
  * The item a scanned or typed barcode belongs to, read on demand (`mutateAsync({ code, accept })`). `accept` picks among
  * the matches; `unit` is the sale unit the code belongs to, or null when it is the item's own barcode. Resolves null when nothing fits.

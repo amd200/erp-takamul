@@ -7,5 +7,6 @@ export const productKeys = {
   search: (term: string, type: ProductType | undefined, size: number) => ["products", "search", term, type ?? null, size] as const,
   byId: (id: number) => ["products", "by-id", id] as const,
   posGrid: (term: string, categoryId: number | null | undefined) => ["products", "pos-grid", term, categoryId ?? undefined] as const,
+  rawMaterials: ["products", "raw-materials"] as const,
   preparedCost: (components: unknown) => ["products", "prepared-cost", components] as const,
 }

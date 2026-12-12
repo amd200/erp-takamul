@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { FormInput, FormSelect } from "@/components/form/FormFields"
 import { SectionCard } from "@/components/SectionCard"
 import { formatMoney } from "@/lib/format"
-import { useProduct } from "../queries"
+import { useRawMaterials } from "../queries"
 import type { ProductForm } from "../schema"
 import { ProductSearchPicker } from "./ProductSearchPicker"
 import { RepeatRows } from "./RepeatRows"
@@ -59,7 +59,8 @@ function ComponentUnit({ index, productId }: { index: number; productId: number 
   const { control, setValue } = useFormContext<ProductForm>()
   const name = `components.${index}.unitId` as const
   const unitId = useWatch({ control, name })
-  const { data: material } = useProduct(productId || undefined, "RawMatrial")
+  const { data: materials } = useRawMaterials()
+  const material = materials?.find((m) => m.id === productId)
   const options = [{ value: String(material?.baseUnitId), label: material?.baseUnitName ?? "" }]
   if (material?.purchaseUnitId && material.purchaseUnitId !== material.baseUnitId)
     options.push({ value: String(material.purchaseUnitId), label: material.purchaseUnitName ?? "" })
