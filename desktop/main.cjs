@@ -164,7 +164,9 @@ let checkUpdateNow = async () => "failed" // the tray's manual check: resolves "
 
 /**
  * The small "Installing Updates / Please wait" window with a moving bar, shown while the silent installer runs. The installer has no
- * window of its own (quitAndInstall is silent), and this app is gone by then, so the window is a separate detached PowerShell form.
+ * window of its own (quitAndInstall is silent), and this app is gone by then, so the window is a separate PowerShell form.
+ * It is started through `cmd /c start`: PowerShell spawned "detached" from Electron ends without running the script. The call waits
+ * for cmd only (`start` returns at once), so the app cannot quit before the form's process exists.
  * It closes when the installer has ended (it waits up to 60 seconds for it to start, and gives up after 5 minutes at most).
  */
 function showInstallProgress() {
@@ -177,12 +179,14 @@ function showInstallProgress() {
     // The logo, copied out because PowerShell cannot read a file inside app.asar. Without it the window just has no picture.
     const icon = path.join(app.getPath("temp"), "takamul-update-progress.ico")
     try { fs.writeFileSync(icon, fs.readFileSync(path.join(__dirname, "icon.ico"))) } catch (e) { logUpdate(`progress logo: ${e.message}`) }
-    const child = require("node:child_process").spawn(
-      path.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
-      ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", script],
-      { detached: true, stdio: "ignore", windowsHide: true, env: { ...process.env, TAKAMUL_TITLE: title || "Installing Updates", TAKAMUL_MESSAGE: message || "Please wait, this may take a minute.", TAKAMUL_RTL: rtl ? "1" : "0", TAKAMUL_ICON: icon } },
+    const system32 = path.join(process.env.SystemRoot || "C:\\Windows", "System32")
+    // The script is named without its folder (cwd), so no character of the temp path goes through cmd.
+    const started = require("node:child_process").spawnSync(
+      path.join(system32, "cmd.exe"),
+      ["/d", "/c", "start", "", "/min", path.join(system32, "WindowsPowerShell", "v1.0", "powershell.exe"), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", path.basename(script)],
+      { cwd: path.dirname(script), stdio: "ignore", windowsHide: true, timeout: 10000, env: { ...process.env, TAKAMUL_TITLE: title || "Installing Updates", TAKAMUL_MESSAGE: message || "Please wait, this may take a minute.", TAKAMUL_RTL: rtl ? "1" : "0", TAKAMUL_ICON: icon } },
     )
-    child.unref()
+    if (started.error || started.status !== 0) logUpdate(`progress window: ${started.error?.message || `cmd exit ${started.status}`}`)
   } catch (e) { logUpdate(`progress window: ${e.message}`) }
 }
 
