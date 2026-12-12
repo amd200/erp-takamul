@@ -57,7 +57,7 @@ export type PreparedProductDto = ProductDto & {
   components?: { componentProductId: number; componentNameAr?: string; quantity: number; unitId: number }[] | null
 }
 export type RawMaterialDto = Common & {
-  costPrice?: number | null; baseUnitId?: number | null; purchaseUnitId?: number | null; conversionFactor?: number | null; minStockLevel?: number | null
+  costPrice?: number | null; baseUnitId?: number | null; baseUnitName?: string | null; purchaseUnitId?: number | null; purchaseUnitName?: string | null; conversionFactor?: number | null; minStockLevel?: number | null
 }
 export type BranchedProductDto = Common & {
   children?: { id: number; productCode?: number; productNameAr: string; productNameEn?: string | null; barcode?: string | null; costPrice?: number | null; sellingPrice?: number | null }[] | null

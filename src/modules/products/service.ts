@@ -90,6 +90,9 @@ export const productsApi = {
   /** Every item. Only the demo reports still need the whole catalog; screens search (`page`) or read by id (`get`). */
   list: () => fetchAllPages<Product>("/Products"),
 
+  /** Every raw material, each with its base and purchase units (ids and names). */
+  rawMaterials: () => fetchAllPages<Product>("/Products/raw-material"),
+
   /** Full details from the kind's own endpoint. Without a known kind, the generic record tells it first. */
   get: async (id: number, knownType?: ProductType): Promise<Product> => {
     const type = knownType ?? (await http<Product>(`/Products/${id}`)).productType ?? "Direct";

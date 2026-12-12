@@ -8,6 +8,7 @@ import { SectionCard } from "@/components/SectionCard"
 import { useUnits } from "@/modules/units/queries"
 import { kindRules, type ProductForm } from "../schema"
 import { RepeatRows } from "./RepeatRows"
+import { GenerateBarcodeButton } from "./GenerateBarcodeButton"
 
 export function StockUnitsSection() {
   const { t } = useTranslation()
@@ -57,7 +58,7 @@ export function StockUnitsSection() {
               <>
                 <FormSelect control={control} name={`units.${i}.unitId`} numeric label={t("products.unit")} labelHidden options={unitOptions} />
                 <FormInput control={control} name={`units.${i}.conversionFactor`} type="number" label={t("products.factor")} labelHidden />
-                <FormInput control={control} name={`units.${i}.barcode`} dir="ltr" label={t("products.barcode")} labelHidden />
+                <FormInput control={control} name={`units.${i}.barcode`} dir="ltr" label={t("products.barcode")} labelHidden end={<GenerateBarcodeButton name={`units.${i}.barcode`} />} />
                 <FormInput control={control} name={`units.${i}.sellingPrice`} type="number" label={t("products.sellingPrice")} labelHidden />
               </>
             )}
