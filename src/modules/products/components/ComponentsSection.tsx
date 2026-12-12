@@ -1,11 +1,12 @@
-import { useFieldArray, useFormContext, useFormState } from "react-hook-form"
+import { useEffect } from "react"
+import { useFieldArray, useFormContext, useFormState, useWatch } from "react-hook-form"
 import { Plus } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { FormInput, FormSelect } from "@/components/form/FormFields"
 import { SectionCard } from "@/components/SectionCard"
 import { formatMoney } from "@/lib/format"
-import { useUnits } from "@/modules/units/queries"
+import { useProduct } from "../queries"
 import type { ProductForm } from "../schema"
 import { ProductSearchPicker } from "./ProductSearchPicker"
 import { RepeatRows } from "./RepeatRows"
@@ -19,7 +20,6 @@ export function ComponentsSection({ computedCost }: { computedCost: number }) {
   const { control } = useFormContext<ProductForm>()
   const { errors } = useFormState({ control, name: "components" })
   const rows = useFieldArray({ control, name: "components" })
-  const { data: units = [] } = useUnits()
   const rootError = errors.components?.message ?? errors.components?.root?.message
 
   return (
@@ -44,12 +44,30 @@ export function ComponentsSection({ computedCost }: { computedCost: number }) {
         renderRow={(i) => (
           <>
             <span className="flex h-10 items-center font-medium">{rows.fields[i].componentNameAr || `#${rows.fields[i].componentProductId}`}</span>
-            <FormSelect control={control} name={`components.${i}.unitId`} numeric label={t("products.unit")} labelHidden
-              options={units.map((u) => ({ value: String(u.id), label: u.name }))} />
+            <ComponentUnit index={i} productId={rows.fields[i].componentProductId} />
             <FormInput control={control} name={`components.${i}.quantity`} type="number" label={t("products.quantityPerItem")} labelHidden />
           </>
         )}
       />
     </SectionCard>
   )
+}
+
+/** Only the material's own units (base and purchase): the server rejects any other one. */
+function ComponentUnit({ index, productId }: { index: number; productId: number }) {
+  const { t } = useTranslation()
+  const { control, setValue } = useFormContext<ProductForm>()
+  const name = `components.${index}.unitId` as const
+  const unitId = useWatch({ control, name })
+  const { data: material } = useProduct(productId || undefined, "RawMatrial")
+  const options = [{ value: String(material?.baseUnitId), label: material?.baseUnitName ?? "" }]
+  if (material?.purchaseUnitId && material.purchaseUnitId !== material.baseUnitId)
+    options.push({ value: String(material.purchaseUnitId), label: material.purchaseUnitName ?? "" })
+
+  // A saved unit the material no longer has is cleared, so it has to be picked again.
+  useEffect(() => {
+    if (material && unitId && unitId !== material.baseUnitId && unitId !== material.purchaseUnitId) setValue(name, 0)
+  }, [material, unitId, name, setValue])
+
+  return <FormSelect control={control} name={name} numeric label={t("products.unit")} labelHidden disabled={!material} options={material ? options : []} />
 }
